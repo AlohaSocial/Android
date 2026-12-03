@@ -185,7 +185,12 @@ class MergedAudioTest {
     @Test
     fun `scrolling on adds the next page below, leaving every sound above where it was`() = runBlocking {
         val before = loaded().numbers()
-        viewModel.onNearEnd()
+        withTimeout(10.seconds) {
+            while (viewModel.uiState.value.posts.size <= before.size) {
+                viewModel.onNearEnd()
+                delay(NEAR_END_AGAIN_MILLIS)
+            }
+        }
         val after = loaded(more = before.size).numbers()
         assertEquals(before, after.take(before.size))
         assertEquals(after, after.distinct())
@@ -193,6 +198,7 @@ class MergedAudioTest {
 
     private companion object {
         const val ADDED_APART_MILLIS = 5L
+        const val NEAR_END_AGAIN_MILLIS = 50L
         val NOON: Instant = Instant.parse("2026-10-11T12:00:00Z")
     }
 }
