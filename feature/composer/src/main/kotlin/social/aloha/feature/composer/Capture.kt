@@ -55,7 +55,7 @@ internal object CaptureFiles {
 
     /** Lets go of a capture that was never taken. */
     fun discard(context: Context, uri: Uri) {
-        runCatching { context.contentResolver.delete(uri, null, null) }
+        val _ = runCatching { context.contentResolver.delete(uri, null, null) }
     }
 
     private const val AUTHORITY = ".composer.captures"

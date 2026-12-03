@@ -141,7 +141,7 @@ class PushRegistrarTest {
         nextcloudPushes("devices", "webpush")
         ok()
         // the distributor's keys live in the AndroidKeyStore, which Robolectric lacks; the route is chosen before
-        runCatching { registrar.register(account) }
+        val _ = runCatching { registrar.register(account) }
         val sent = List(3) { checkNotNull(server.takeRequest(1, TimeUnit.SECONDS)) }.last()
         assertEquals("DELETE /api/v1/push/subscription", "${sent.method} ${sent.url.encodedPath}")
         assertNull(push.endpoint(account.id))
@@ -165,7 +165,7 @@ class PushRegistrarTest {
         push.rememberEndpoint(account.id, "https://ntfy.example/up1")
         nextcloudPushes("devices")
         ok()
-        runCatching { registrar.register(account) }
+        val _ = runCatching { registrar.register(account) }
         val sent = List(2) { checkNotNull(server.takeRequest(1, TimeUnit.SECONDS)) }.last()
         assertEquals("DELETE /ocs/v2.php/apps/notifications/api/v2/webpush", "${sent.method} ${sent.url.encodedPath}")
         assertNull(push.endpoint(PushInstance.nextcloud(account.id)))

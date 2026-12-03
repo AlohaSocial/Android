@@ -85,7 +85,9 @@ class WatchAccountAnswer internal constructor(
                 accounts.token(held.id)?.value?.takeIf { WatchHandover.digest(it) == digest }?.let { held to it }
             }
         }
-        refused?.let { (account, token) -> renew(account, token) }
+        if (refused != null) {
+            val _ = renew(refused.first, refused.second)
+        }
         val account = refused?.first ?: accounts.activeAccount.value ?: accounts.all().firstOrNull() ?: return null
         val token = accounts.token(account.id) ?: return null
         settings.update(account.id) { it.copy(handedToWatch = true) }

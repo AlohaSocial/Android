@@ -102,7 +102,9 @@ internal class MediaPreparation(
 ) {
     fun copy(uri: Uri): Picked? = resolver.copyPicked(uri, directory)?.also {
         // a photo or video just taken is kept once, here, not twice
-        if (uri.authority == captures) runCatching { resolver.delete(uri, null, null) }
+        if (uri.authority == captures) {
+            val _ = runCatching { resolver.delete(uri, null, null) }
+        }
     }
 
     /**
