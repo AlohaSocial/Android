@@ -428,7 +428,7 @@ internal class ProfileViewModel @AssistedInject constructor(
                 if (last == null && outcome.reachedEnd) control.update { it.copy(reachedEnd = it.reachedEnd + tab) }
                 viewModelScope.launch { timelines.refill(reader, key, plan, outcome) }
                 if (outcome.profileSync == ProfileSync.Pending) {
-                    syncPolls.getOrPut(key) {
+                    val _ = syncPolls.getOrPut(key) {
                         timelines.followProfileSync(reader, key)
                             .onEach { sync -> control.update { it.copy(profileSync = sync) } }
                             .onCompletion { syncPolls.remove(key, currentCoroutineContext().job) }

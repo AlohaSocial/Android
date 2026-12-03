@@ -237,7 +237,7 @@ internal fun HomeScreen(
         feeds.associate { it.id to kept.getOrPut(it.id) { LazyListState() } }
     }
     val reduced = rememberReducedMotion()
-    val turnTo = { page: Int ->
+    fun turnTo(page: Int) {
         scope.launch { if (reduced) pager.scrollToPage(page) else pager.animateScrollToPage(page) }
     }
     val current = feeds[pager.currentPage.coerceIn(0, feeds.lastIndex)]

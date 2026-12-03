@@ -187,7 +187,9 @@ private fun Content(
             keepPinned = listState.firstVisibleItemIndex >= tabsAt
             actions.onTab(tab)
         }
-        val swipeTo = { tab: ProfileTab? -> tab?.let { choose(if (it == ProfileTab.Posts) timeline else it) } }
+        val swipeTo: (ProfileTab?) -> Unit = { tab ->
+            if (tab != null) choose(if (tab == ProfileTab.Posts) timeline else tab)
+        }
         val pinned by remember(tabsAt) { derivedStateOf { listState.firstVisibleItemIndex >= tabsAt } }
         val reduced = rememberReducedMotion()
         LaunchedEffect(state.tab) {

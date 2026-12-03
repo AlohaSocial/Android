@@ -41,7 +41,7 @@ public data class ProfileHighlights(
             }
         }
 
-    private companion object {
+    internal companion object {
         const val RECENT_WEEKS = 4
         const val BUSIER = 1.5
         const val SLOWER = 0.5
