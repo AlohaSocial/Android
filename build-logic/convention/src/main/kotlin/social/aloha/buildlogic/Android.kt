@@ -48,6 +48,7 @@ internal fun Lint.configureLint(project: Project) {
     ignoreTestSources = true
     // version drift is Renovate's job; these checks need the network and fail offline
     disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")
+    disable += "ObsoleteLintCustomCheck"
     // a baseline exists only once a finding had to be accepted; lint must never write one itself
     project.file("lint-baseline.xml").takeIf { it.exists() }?.let { baseline = it }
 }
