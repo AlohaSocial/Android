@@ -34,7 +34,7 @@ jobs:
         with:
           cache-provider: basic # MIT; the default 'enhanced' provider is proprietary
       - name: Android platform 37
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" > /dev/null
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;37.0.0" > /dev/null
       - name: Write checksums for every configuration CI resolves
         run: >
           ./gradlew --write-verification-metadata sha256,pgp --export-keys

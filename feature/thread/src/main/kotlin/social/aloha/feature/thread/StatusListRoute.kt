@@ -161,8 +161,7 @@ private fun ReactionRow(reaction: Reaction) {
                 Text(reaction.name, style = MaterialTheme.typography.headlineSmall)
             }
         },
-        headlineContent = { Text(reaction.count.toString(), style = MaterialTheme.typography.titleMedium) },
-    )
+    ) { Text(reaction.count.toString(), style = MaterialTheme.typography.titleMedium) }
 }
 
 private val EMOJI = 32.dp

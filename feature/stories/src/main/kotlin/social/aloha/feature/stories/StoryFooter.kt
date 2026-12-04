@@ -209,14 +209,13 @@ private fun AudienceSheet(id: String, actions: StoryActions, onDismiss: () -> Un
             else -> LazyColumn {
                 items(shown.reactions, key = { "r" + it.id }) { reaction ->
                     ListItem(
-                        headlineContent = { Text(reaction.account.bestDisplayName) },
                         supportingContent = {
                             Text(listOfNotNull(reaction.reaction, reaction.comment).joinToString(" "))
                         },
-                    )
+                    ) { Text(reaction.account.bestDisplayName) }
                 }
                 items(shown.viewers, key = { "v" + it.id }) { viewer ->
-                    ListItem(headlineContent = { Text(viewer.bestDisplayName) })
+                    ListItem { Text(viewer.bestDisplayName) }
                 }
             }
         }

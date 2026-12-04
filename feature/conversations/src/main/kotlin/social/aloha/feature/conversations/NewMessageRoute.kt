@@ -98,11 +98,10 @@ internal fun NewMessageScreen(
                 ListItem(
                     modifier = Modifier.clickable { onPick(person) },
                     leadingContent = { Avatar(person.smallAvatar, AVATAR) },
-                    headlineContent = { Text(person.bestDisplayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     supportingContent = {
                         Text(person.qualifiedHandle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     },
-                )
+                ) { Text(person.bestDisplayName, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
     }

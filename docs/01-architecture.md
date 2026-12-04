@@ -67,7 +67,7 @@ The convention plugins in `build-logic/convention` keep every module's build fil
 | `aloha.screenshot` | Roborazzi on Robolectric with the accessibility checks; registers `alohaScreenshotTests` |
 | `aloha.architecture` | Root project only: `alohaArchitectureCheck` and `alohaStringsCheck` |
 
-`social/aloha/buildlogic/Android.kt` applies what every Android module shares: namespace `social.aloha.<path>`, `compileSdk` 37 and `minSdk` 26 from the version catalog, Lint with warnings as errors, Kotlin warnings as errors, explicit API mode for `:core:*`, and pseudolocales in debug builds. `targetSdk` is 36.
+`social/aloha/buildlogic/Android.kt` applies what every Android module shares: namespace `social.aloha.<path>`, `compileSdk` 37.1 and `minSdk` 26 from the version catalog, Lint with warnings as errors, Kotlin warnings as errors, explicit API mode for `:core:*`, and pseudolocales in debug builds. `targetSdk` is 36.
 
 ## Flavours
 

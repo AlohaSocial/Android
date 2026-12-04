@@ -173,17 +173,13 @@ private fun SegmentText(
         }
     }
     val colors = MaterialTheme.colorScheme
-    val highlight = remember(colors, overFrom) {
-        val over = SpanStyle(color = colors.onErrorContainer, background = colors.errorContainer)
-        HighlightTransformation(colors.primary, over, overFrom)
-    }
+    val over = SpanStyle(color = colors.onErrorContainer, background = colors.errorContainer)
     TextField(
-        value = value,
+        value = highlighted(value, colors.primary, over, overFrom),
         onValueChange = onText,
         readOnly = readOnly,
         label = label?.let { { Text(it) } },
         placeholder = { Text(stringResource(hint)) },
-        visualTransformation = highlight,
         colors = TextFieldDefaults.colors(
             focusedContainerColor = Color.Transparent,
             unfocusedContainerColor = Color.Transparent,

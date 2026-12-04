@@ -5,7 +5,9 @@ package social.aloha.feature.timeline
 
 import android.app.Application
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
@@ -96,6 +98,7 @@ class TimelineKeyboardTest {
 
     private fun show() {
         compose.setContent {
+            LocalInputModeManager.current.requestInputMode(InputMode.Keyboard)
             AlohaTheme { TimelineScreen(state(), actions, actions, onCompose = { done += "compose" }) }
         }
     }

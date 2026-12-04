@@ -189,7 +189,7 @@ private val InterestSettings.learningNow: Boolean
     get() = learning && !paused && !instancePaused
 
 private fun LazyListScope.tags(tags: List<InterestTag>, section: String) {
-    items(tags, key = { "$section:${it.id}" }) { tag -> ListItem(headlineContent = { Text("#${tag.tag}") }) }
+    items(tags, key = { "$section:${it.id}" }) { tag -> ListItem { Text("#${tag.tag}") } }
 }
 
 @Composable

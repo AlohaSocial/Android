@@ -30,7 +30,7 @@ jobs:
         with:
           cache-disabled: true # a release builds from nothing another run could have written
       - name: Android platform 37
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" > /dev/null
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;37.0.0" > /dev/null
       - name: Assemble
         run: ./gradlew assembleGenericRelease assembleGplayRelease
       - name: Upload

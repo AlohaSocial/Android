@@ -179,19 +179,15 @@ internal fun AddToCollectionScreen(
         LazyColumn(Modifier.padding(padding).fillMaxSize()) {
             item(key = "new") {
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.collections_new)) },
                     leadingContent = { Icon(AlohaIcons.Add, contentDescription = null) },
                     modifier = Modifier.clickable(onClick = onCreate),
-                )
+                ) { Text(stringResource(R.string.collections_new)) }
                 HorizontalDivider()
             }
             items(state.collections, key = { it.id }) { collection ->
                 val added = collection.id in state.added
                 val addedText = stringResource(R.string.add_to_collection_added)
                 ListItem(
-                    headlineContent = {
-                        Text(collection.title.ifBlank { stringResource(R.string.collections_untitled) })
-                    },
                     supportingContent = {
                         val count = collection.postCount
                         Text(pluralStringResource(R.plurals.collections_posts, count, count))
@@ -203,7 +199,9 @@ internal fun AddToCollectionScreen(
                     },
                     modifier = Modifier.clickable(enabled = !added) { onAdd(collection) }
                         .semantics { if (added) stateDescription = addedText },
-                )
+                ) {
+                    Text(collection.title.ifBlank { stringResource(R.string.collections_untitled) })
+                }
                 HorizontalDivider()
             }
             item(key = "footer") {

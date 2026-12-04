@@ -125,7 +125,6 @@ internal fun AccountExportScreen(
 private fun ExportRow(item: ExportItem, working: Boolean, enabled: Boolean, onSave: () -> Unit) {
     val title = stringResource(item.title())
     ListItem(
-        headlineContent = { Text(title) },
         supportingContent = {
             Text(stringResource(if (item.isArchive) R.string.export_archive_about else R.string.export_list_about))
         },
@@ -144,7 +143,7 @@ private fun ExportRow(item: ExportItem, working: Boolean, enabled: Boolean, onSa
                 }
             }
         },
-    )
+    ) { Text(title) }
 }
 
 private fun ExportItem.title(): Int = when (list) {

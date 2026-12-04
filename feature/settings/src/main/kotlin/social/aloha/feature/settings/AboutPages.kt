@@ -116,7 +116,6 @@ internal fun LicencesPage(onClose: () -> Unit) {
                     modifier = Modifier.clickable(enabled = page != null, role = Role.Button) {
                         page?.let { openInBrowser(context, it) }
                     },
-                    headlineContent = { Text(library.name) },
                     supportingContent = {
                         Text(
                             listOfNotNull(library.artifactVersion, library.licenses.joinToString { it.name })
@@ -124,7 +123,7 @@ internal fun LicencesPage(onClose: () -> Unit) {
                                 .joinToString(" · "),
                         )
                     },
-                )
+                ) { Text(library.name) }
                 HorizontalDivider()
             }
         }

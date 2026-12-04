@@ -24,6 +24,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.tv.material3.Surface
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import org.junit.After
@@ -55,6 +56,7 @@ class TvFocusTest {
     fun release() = player.release()
 
     private fun show(content: @Composable () -> Unit) {
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
         compose.setContent { TvTheme { Surface(Modifier.fillMaxSize()) { content() } } }
         compose.waitForIdle()
     }
@@ -158,8 +160,8 @@ class TvFocusTest {
         compose.onNode(isFocused().and(SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)))
             .assertExists()
         press(Key.DirectionDown)
-        focused("Use another server")
-        press(Key.DirectionLeft)
         focused("Sign in")
+        press(Key.DirectionRight)
+        focused("Use another server")
     }
 }

@@ -176,7 +176,6 @@ public fun AnnouncementsBanner(onOpen: () -> Unit, modifier: Modifier = Modifier
     ) {
         ListItem(
             leadingContent = { Icon(AlohaIcons.News, contentDescription = null) },
-            headlineContent = { Text(pluralStringResource(R.plurals.announcements_unread, unread, unread)) },
-        )
+        ) { Text(pluralStringResource(R.plurals.announcements_unread, unread, unread)) }
     }
 }

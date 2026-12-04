@@ -19,9 +19,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -84,7 +85,7 @@ private fun sources(state: ComposerUiState, actions: ComposerActions): List<Sour
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AttachSheet(sources: List<Source>, onDismiss: () -> Unit) {
-    val sheet = rememberModalBottomSheetState()
+    val sheet = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     val scope = rememberCoroutineScope()
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         // at a large font, or on a phone on its side, the tiles run past the sheet: they scroll

@@ -317,9 +317,8 @@ private fun Recent(recent: List<String>, onClear: () -> Unit, onSubmit: (String)
             Grouped(index, recent.size) {
                 ListItem(
                     leadingContent = { Icon(AlohaIcons.Recent, contentDescription = null) },
-                    headlineContent = { Text(query, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     modifier = Modifier.clickable { onSubmit(query) },
-                )
+                ) { Text(query, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
     }
@@ -358,9 +357,8 @@ private fun Results(
                 Grouped(index, state.hashtags.size, Modifier.padding(horizontal = AlohaSpacing.s)) {
                     ListItem(
                         leadingContent = { Icon(AlohaIcons.Hashtag, contentDescription = null) },
-                        headlineContent = { Text("#${tag.name}") },
                         modifier = Modifier.clickable { rowActions.onLink(RichLinkTarget.Hashtag(tag.name)) },
-                    )
+                    ) { Text("#${tag.name}") }
                 }
             }
         }

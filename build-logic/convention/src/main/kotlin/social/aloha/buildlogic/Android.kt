@@ -28,7 +28,8 @@ internal fun Project.alohaNamespace(): String =
 
 internal fun Project.configureAndroid(extension: CommonExtension) {
     extension.apply {
-        compileSdk = libs.version("compileSdk").toInt()
+        val (api, minor) = libs.version("compileSdk").split('.').map(String::toInt)
+        compileSdk { version = release(api) { minorApiLevel = minor } }
         namespace = alohaNamespace()
         defaultConfig.minSdk = libs.version("minSdk").toInt()
         compileOptions.sourceCompatibility = JavaVersion.VERSION_17

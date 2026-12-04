@@ -198,10 +198,9 @@ private fun FocusRow(on: Boolean, onFocus: (Boolean) -> Unit) {
     ListItem(
         modifier = Modifier.toggleable(on, role = Role.Switch, onValueChange = onFocus),
         leadingContent = { Icon(AlohaIcons.Focus, contentDescription = null) },
-        headlineContent = { Text(stringResource(R.string.focus_title)) },
         supportingContent = { Text(stringResource(R.string.focus_summary)) },
         trailingContent = { Switch(checked = on, onCheckedChange = null) },
-    )
+    ) { Text(stringResource(R.string.focus_title)) }
 }
 
 /** Every account together, the first in use; while shown, it says so as an account in use does. */
@@ -220,7 +219,6 @@ private fun AllLine(shown: Boolean, firstHandle: String, onAll: () -> Unit) {
                 Icon(AlohaIcons.Members, contentDescription = null)
             }
         },
-        headlineContent = { Text(stringResource(R.string.accounts_all)) },
         supportingContent = {
             Text(
                 stringResource(R.string.accounts_all_summary, firstHandle),
@@ -230,7 +228,7 @@ private fun AllLine(shown: Boolean, firstHandle: String, onAll: () -> Unit) {
         },
         colors = SheetRow,
         trailingContent = { if (shown) Icon(AlohaIcons.Check, contentDescription = null) },
-    )
+    ) { Text(stringResource(R.string.accounts_all)) }
 }
 
 /** The small mark on the account button while every account shows together. */
@@ -269,7 +267,6 @@ private fun AccountLine(account: SwitcherAccount, inUse: Boolean, onSwitch: () -
                 }
             },
         leadingContent = { Avatar(account.avatarUrl, LINE_AVATAR) },
-        headlineContent = { Text(account.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = {
             Column {
                 Text(account.handle, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -283,7 +280,7 @@ private fun AccountLine(account: SwitcherAccount, inUse: Boolean, onSwitch: () -
                 account.unread > 0 -> Badge()
             }
         },
-    )
+    ) { Text(account.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
 
 @Composable
@@ -291,9 +288,8 @@ private fun Action(icon: ImageVector, label: String, onClick: () -> Unit) {
     ListItem(
         modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
         leadingContent = { Icon(icon, contentDescription = null) },
-        headlineContent = { Text(label) },
         colors = SheetRow,
-    )
+    ) { Text(label) }
 }
 
 // rows sit on the sheet's own surface rather than painting one of theirs

@@ -45,7 +45,7 @@ internal object AboutSection : SettingsSection {
         }
         var page by rememberSaveable { mutableStateOf<Page?>(null) }
         Column {
-            ListItem(headlineContent = { Text(stringResource(R.string.settings_version, version)) })
+            ListItem { Text(stringResource(R.string.settings_version, version)) }
             PageRow(R.string.settings_terms) { page = Page.Terms }
             PageRow(R.string.settings_privacy) { page = Page.Privacy }
             PageRow(R.string.settings_licences) { page = Page.Licences }
@@ -74,16 +74,14 @@ internal object AboutSection : SettingsSection {
     private fun PageRow(title: Int, onClick: () -> Unit) {
         ListItem(
             modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
-            headlineContent = { Text(stringResource(title)) },
-        )
+        ) { Text(stringResource(title)) }
     }
 
     @Composable
     private fun LinkRow(title: Int, url: String, onClick: () -> Unit) {
         ListItem(
             modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
-            headlineContent = { Text(stringResource(title)) },
             supportingContent = { Text(url) },
-        )
+        ) { Text(stringResource(title)) }
     }
 }

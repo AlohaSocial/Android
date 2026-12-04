@@ -65,9 +65,8 @@ internal fun Intents(intents: List<SearchIntent>, onIntent: (SearchIntent) -> Un
                 val (icon, label) = look(intent)
                 ListItem(
                     leadingContent = { Icon(icon, contentDescription = null) },
-                    headlineContent = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     modifier = Modifier.clickable { onIntent(intent) },
-                )
+                ) { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
     }

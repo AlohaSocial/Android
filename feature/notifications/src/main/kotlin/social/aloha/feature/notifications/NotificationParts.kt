@@ -163,9 +163,8 @@ internal fun RequestsRow(pending: Int, onRequests: () -> Unit) {
     ListItem(
         modifier = Modifier.clickable(role = Role.Button, onClick = onRequests),
         leadingContent = { Icon(AlohaIcons.Filtered, contentDescription = null, modifier = Modifier.size(KIND_ICON)) },
-        headlineContent = { Text(stringResource(R.string.notifications_filtered_row)) },
         supportingContent = { Text(pluralStringResource(R.plurals.notifications_filtered_people, pending, pending)) },
-    )
+    ) { Text(stringResource(R.string.notifications_filtered_row)) }
 }
 
 /** The kinds whose post shows as a compact card rather than a preview line. */

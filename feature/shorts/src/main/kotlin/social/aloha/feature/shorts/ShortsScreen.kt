@@ -33,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -298,8 +299,9 @@ private fun Scrubber(player: Player, onPlay: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onPlay) { Icon(AlohaIcons.Play, stringResource(R.string.shorts_play), tint = Color.White) }
         val where = stringResource(R.string.shorts_position)
+        val slider = remember { SliderState() }.apply { value = position }
         Slider(
-            value = position,
+            state = slider,
             onValueChange = {
                 position = it
                 player.seekTo((it * player.duration.coerceAtLeast(0)).toLong())

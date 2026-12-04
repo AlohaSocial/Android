@@ -157,8 +157,7 @@ private fun FamiliarSheet(people: List<Familiar>, onProfile: (String) -> Unit, o
                     onProfile(person.id)
                 },
                 leadingContent = { Avatar(person.avatarUrl, FAMILIAR_AVATAR) },
-                headlineContent = { Text(person.name) },
-            )
+            ) { Text(person.name) }
         }
     }
 }

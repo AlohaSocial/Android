@@ -168,7 +168,6 @@ private fun ListRow(list: AccountList, onOpen: (AccountList) -> Unit, onEdit: ()
         leadingContent = {
             Icon(if (list.followsGroup) AlohaIcons.Group else AlohaIcons.Lists, contentDescription = null)
         },
-        headlineContent = { Text(list.title) },
         supportingContent = if (list.followsGroup) {
             { Text(stringResource(R.string.lists_group)) }
         } else {
@@ -196,7 +195,7 @@ private fun ListRow(list: AccountList, onOpen: (AccountList) -> Unit, onEdit: ()
             }
         },
         modifier = Modifier.clickable { onOpen(list) },
-    )
+    ) { Text(list.title) }
 }
 
 /**

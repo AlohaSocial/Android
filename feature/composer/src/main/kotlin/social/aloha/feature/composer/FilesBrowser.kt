@@ -281,10 +281,9 @@ private fun Listing(state: FilesUiState, actions: FilesActions, preview: suspend
 private fun FolderRow(folder: NextcloudFile, preview: suspend (NextcloudFile, Int) -> Preview?, onOpen: () -> Unit) {
     ListItem(
         leadingContent = { Thumbnail(folder, preview) },
-        headlineContent = { Text(folder.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         supportingContent = folder.modified?.let { { Text(fullDate(it)) } },
         modifier = Modifier.clickable(onClickLabel = stringResource(R.string.files_open), onClick = onOpen),
-    )
+    ) { Text(folder.name, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }
 
 @Composable
@@ -301,7 +300,6 @@ private fun FileRowItem(
             .joinToString(" · ")
     ListItem(
         leadingContent = { Thumbnail(row.file, preview) },
-        headlineContent = { Text(row.file.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         supportingContent = { Text(details) },
         trailingContent = { Checkbox(checked = selected, onCheckedChange = null, enabled = enabled) },
         modifier = Modifier.toggleable(
@@ -310,7 +308,7 @@ private fun FileRowItem(
             role = Role.Checkbox,
             onValueChange = { onToggle() },
         ),
-    )
+    ) { Text(row.file.name, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }
 
 @Composable
@@ -334,7 +332,6 @@ private fun UploadRow(upload: FilesUpload, onCancel: (FilesUpload) -> Unit) {
         leadingContent = {
             Box(Modifier.size(THUMB), contentAlignment = Alignment.Center) { Icon(AlohaIcons.Upload, null) }
         },
-        headlineContent = { Text(upload.fileName, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(AlohaSpacing.xs)) {
                 Text(stringResource(if (sending == null) R.string.files_upload_waiting else R.string.files_uploading))
@@ -351,7 +348,7 @@ private fun UploadRow(upload: FilesUpload, onCancel: (FilesUpload) -> Unit) {
                 Icon(AlohaIcons.Close, stringResource(R.string.files_upload_cancel, upload.fileName))
             }
         },
-    )
+    ) { Text(upload.fileName, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }
 
 /** The server's preview of [file] where it has one, its kind's icon until then and otherwise. */

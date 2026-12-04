@@ -78,9 +78,8 @@ private fun Report(
     val handle = target?.qualifiedHandle.orEmpty()
     ListItem(
         leadingContent = { Avatar(target?.smallAvatar, AVATAR) },
-        headlineContent = { Text(target?.bestDisplayName?.ifBlank { handle } ?: handle) },
         supportingContent = { ReportDetails(report, handle) },
-    )
+    ) { Text(target?.bestDisplayName?.ifBlank { handle } ?: handle) }
     FlowRow(Modifier.padding(horizontal = AlohaSpacing.m)) {
         if (!resolved) {
             TextButton(onClick = { actions.onAssign(report.id, !report.isAssigned) }) {
@@ -148,9 +147,8 @@ internal fun Accounts(
             val handle = account.handle
             ListItem(
                 leadingContent = { Avatar(account.account?.smallAvatar, AVATAR) },
-                headlineContent = { Text(account.account?.bestDisplayName?.ifBlank { handle } ?: handle) },
                 supportingContent = { Text(handle) },
-            )
+            ) { Text(account.account?.bestDisplayName?.ifBlank { handle } ?: handle) }
             Row(Modifier.padding(horizontal = AlohaSpacing.m)) {
                 when {
                     account.suspended -> TextButton(onClick = { actions.onLift(account) }) {

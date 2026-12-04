@@ -136,7 +136,6 @@ internal fun HashtagsScreen(
             items(state.followed, key = { "t:${it.name}" }) { tag ->
                 ListItem(
                     leadingContent = { Icon(AlohaIcons.Hashtag, contentDescription = null) },
-                    headlineContent = { Text("#${tag.name}") },
                     trailingContent = {
                         // which tag, said aloud: every row has one
                         val unfollow = stringResource(R.string.hashtags_unfollow_tag, tag.name)
@@ -146,14 +145,13 @@ internal fun HashtagsScreen(
                         ) { Text(stringResource(R.string.hashtags_unfollow)) }
                     },
                     modifier = Modifier.clickable { actions.onTag(tag.name) },
-                )
+                ) { Text("#${tag.name}") }
             }
             heading(R.string.hashtags_groups)
             item(key = "groups-note") { Note(stringResource(R.string.hashtags_groups_note)) }
             items(state.groups, key = { "g:${it.name}" }) { group ->
                 ListItem(
                     leadingContent = { Icon(AlohaIcons.Hashtag, contentDescription = null) },
-                    headlineContent = { Text(group.name) },
                     supportingContent = { Text(group.tags.joinToString(" ") { "#$it" }) },
                     trailingContent = {
                         IconButton(onClick = { editing = group }) {
@@ -161,7 +159,7 @@ internal fun HashtagsScreen(
                         }
                     },
                     modifier = Modifier.clickable { actions.onGroup(group) },
-                )
+                ) { Text(group.name) }
             }
             item(key = "new-group") {
                 TextButton(onClick = {

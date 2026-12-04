@@ -156,12 +156,11 @@ private fun People(people: List<Kept>?, failed: Boolean, none: Int, action: Int,
             items(people, key = { it.id }) { person ->
                 ListItem(
                     leadingContent = { Avatar(person.avatarUrl, AVATAR) },
-                    headlineContent = { Text(person.name.ifBlank { person.handle }) },
                     supportingContent = { Text(person.handle) },
                     trailingContent = {
                         TextButton(onClick = { onTakeBack(person.id) }) { Text(stringResource(action)) }
                     },
-                )
+                ) { Text(person.name.ifBlank { person.handle }) }
                 HorizontalDivider()
             }
         }
@@ -212,13 +211,12 @@ private fun Servers(servers: List<String>?, failed: Boolean, actions: BlockedAct
 
             else -> items(servers, key = { it }) { domain ->
                 ListItem(
-                    headlineContent = { Text(domain) },
                     trailingContent = {
                         TextButton(onClick = { actions.onUnblockServer(domain) }) {
                             Text(stringResource(R.string.blocked_unblock))
                         }
                     },
-                )
+                ) { Text(domain) }
                 HorizontalDivider()
             }
         }

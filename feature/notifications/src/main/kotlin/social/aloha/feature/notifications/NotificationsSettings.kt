@@ -220,9 +220,8 @@ internal fun SyncRows(
         QuietRows(state.quiet, onQuietHours)
         ListItem(
             modifier = Modifier.clickable(role = Role.Button, onClick = onKinds),
-            headlineContent = { Text(stringResource(R.string.settings_notification_kinds)) },
             supportingContent = { Text(stringResource(R.string.settings_notification_kinds_summary)) },
-        )
+        ) { Text(stringResource(R.string.settings_notification_kinds)) }
     }
 }
 
@@ -232,9 +231,8 @@ internal fun PushRows(state: PushUi, onDistributor: (String?) -> Unit, onFind: (
     if (state.distributors.isEmpty()) {
         ListItem(
             modifier = Modifier.clickable(role = Role.Button, onClick = onFind),
-            headlineContent = { Text(stringResource(R.string.settings_push_find)) },
             supportingContent = { Text(stringResource(R.string.settings_push_none)) },
-        )
+        ) { Text(stringResource(R.string.settings_push_find)) }
         return
     }
     ChoiceRows(
@@ -268,7 +266,6 @@ private fun DeliveryRows(digest: Digest?, onDigest: (Digest?) -> Unit) {
     digest.hours.forEach { hour ->
         ListItem(
             modifier = Modifier.clickable(role = Role.Button) { editing = hour },
-            headlineContent = { Text(stringResource(R.string.settings_digest_at, hourText(context, hour))) },
             trailingContent = {
                 if (digest.hours.size > 1) {
                     IconButton(onClick = { onDigest(digest.copy(hours = digest.hours - hour)) }) {
@@ -276,14 +273,13 @@ private fun DeliveryRows(digest: Digest?, onDigest: (Digest?) -> Unit) {
                     }
                 }
             },
-        )
+        ) { Text(stringResource(R.string.settings_digest_at, hourText(context, hour))) }
     }
     if (digest.hours.size < Digest.MOST) {
         ListItem(
             modifier = Modifier.clickable(role = Role.Button) { editing = ADDING },
             leadingContent = { Icon(AlohaIcons.Add, contentDescription = null) },
-            headlineContent = { Text(stringResource(R.string.settings_digest_add)) },
-        )
+        ) { Text(stringResource(R.string.settings_digest_add)) }
     }
     SwitchRow(
         stringResource(R.string.settings_digest_personal),
@@ -318,12 +314,10 @@ private fun QuietRows(quiet: QuietHours?, onQuietHours: (QuietHours?) -> Unit) {
     var picking by remember { mutableStateOf<Boolean?>(null) }
     ListItem(
         modifier = Modifier.clickable(role = Role.Button) { picking = true },
-        headlineContent = { Text(stringResource(R.string.settings_quiet_from, from)) },
-    )
+    ) { Text(stringResource(R.string.settings_quiet_from, from)) }
     ListItem(
         modifier = Modifier.clickable(role = Role.Button) { picking = false },
-        headlineContent = { Text(stringResource(R.string.settings_quiet_until, until)) },
-    )
+    ) { Text(stringResource(R.string.settings_quiet_until, until)) }
     picking?.let { start ->
         HourDialog(if (start) quiet.fromHour else quiet.untilHour, onDismiss = { picking = null }) { hour ->
             onQuietHours(if (start) quiet.copy(fromHour = hour) else quiet.copy(untilHour = hour))

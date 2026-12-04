@@ -48,7 +48,7 @@ A change to sign-in, sharing, shortcuts, links or the watch page should pass it 
 
 ## CI
 
-Every workflow starts with no permissions and grants each job what it needs, pins actions by commit, uses Temurin JDK 21, and installs `platforms;android-37.0` and `build-tools;37.0.0`.
+Every workflow starts with no permissions and grants each job what it needs, pins actions by commit, uses Temurin JDK 21, and installs `platforms;android-37.1` and `build-tools;37.0.0`.
 
 | Workflow | When | What it runs | Can fail a pull request |
 |---|---|---|---|

@@ -179,7 +179,6 @@ private fun Models(state: IntelligenceUi) {
     val lines = listOfNotNull(pictures, language)
     if (lines.isEmpty()) return
     ListItem(
-        headlineContent = { Text(stringResource(R.string.settings_intelligence_models)) },
         supportingContent = { Text(lines.joinToString("\n")) },
-    )
+    ) { Text(stringResource(R.string.settings_intelligence_models)) }
 }

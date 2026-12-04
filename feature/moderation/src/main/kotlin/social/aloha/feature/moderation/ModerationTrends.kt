@@ -91,21 +91,19 @@ internal fun Trends(state: ModerationState, actions: ModerationActions) {
 @Composable
 private fun Tag(tag: AdminTag, onReview: (Boolean) -> Unit) {
     ListItem(
-        headlineContent = { Text("#${tag.name}") },
         supportingContent = { Text(pluralStringResource(R.plurals.moderation_trends_uses, tag.uses, tag.uses)) },
         trailingContent = { Review(onReview) },
-    )
+    ) { Text("#${tag.name}") }
     HorizontalDivider()
 }
 
 @Composable
 private fun Link(link: AdminLink, onReview: (Boolean) -> Unit) {
     ListItem(
-        headlineContent = { Text(link.title.ifBlank { link.url }, maxLines = COMMENT_LINES) },
         supportingContent = {
             Text(link.providerName.ifBlank { link.url }, maxLines = 1, overflow = TextOverflow.Ellipsis)
         },
-    )
+    ) { Text(link.title.ifBlank { link.url }, maxLines = COMMENT_LINES) }
     Row(Modifier.padding(horizontal = AlohaSpacing.m)) { Review(onReview) }
     HorizontalDivider()
 }
@@ -114,11 +112,10 @@ private fun Link(link: AdminLink, onReview: (Boolean) -> Unit) {
 private fun Post(post: Status, onReview: (Boolean) -> Unit) {
     ListItem(
         leadingContent = { Avatar(post.account.smallAvatar, AVATAR) },
-        headlineContent = { Text(post.account.qualifiedHandle) },
         supportingContent = {
             Text(StatusHtmlParser.plainText(post.content), maxLines = COMMENT_LINES, overflow = TextOverflow.Ellipsis)
         },
-    )
+    ) { Text(post.account.qualifiedHandle) }
     Row(Modifier.padding(horizontal = AlohaSpacing.m)) { Review(onReview) }
     HorizontalDivider()
 }

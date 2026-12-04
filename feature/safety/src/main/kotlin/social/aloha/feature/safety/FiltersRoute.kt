@@ -143,10 +143,9 @@ private fun FilterRow(filter: Filter, now: Instant, onOpen: () -> Unit) {
     ListItem(
         modifier = Modifier.clickable(onClick = onOpen),
         leadingContent = { Icon(AlohaIcons.Filtered, contentDescription = null) },
-        headlineContent = { Text(filter.title.ifBlank { stringResource(R.string.filters_untitled) }) },
         supportingContent = { Text(listOf(action, places.joinToString(", "), words).joinToString(" · ")) },
         overlineContent = until?.let { { Text(it) } },
-    )
+    ) { Text(filter.title.ifBlank { stringResource(R.string.filters_untitled) }) }
 }
 
 /** Where a filter applies, as the editor and the list name it. */

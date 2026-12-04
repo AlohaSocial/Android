@@ -34,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.RangeSliderState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -350,13 +351,17 @@ private fun VideoTrim(attachment: Attachment, video: VideoInfo, edit: VideoEdit,
     Column(verticalArrangement = Arrangement.spacedBy(AlohaSpacing.xs)) {
         Text(stringResource(R.string.composer_video_trim), style = MaterialTheme.typography.titleSmall)
         val kept = stringResource(R.string.composer_video_kept, seconds(edit.startMs), seconds(edit.endMs))
+        val range = 0f..video.durationMs.toFloat()
+        val trim = remember(range) { RangeSliderState(trackRange = range) }.apply {
+            startValue = edit.startMs.toFloat()
+            endValue = edit.endMs.toFloat()
+        }
         RangeSlider(
+            state = trim,
             modifier = Modifier.semantics { stateDescription = kept },
-            value = edit.startMs.toFloat()..edit.endMs.toFloat(),
             onValueChange = { range ->
                 onEdit(edit.copy(startMs = range.start.toLong(), endMs = range.endInclusive.toLong()))
             },
-            valueRange = 0f..video.durationMs.toFloat(),
         )
         Text(kept, style = MaterialTheme.typography.bodySmall)
         Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(AlohaSpacing.xs)) {

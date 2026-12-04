@@ -50,10 +50,9 @@ public interface SettingsSection {
 public fun SwitchRow(title: String, checked: Boolean, onChecked: (Boolean) -> Unit, summary: String? = null) {
     ListItem(
         modifier = Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onChecked),
-        headlineContent = { Text(title) },
         supportingContent = summary?.let { { Text(it) } },
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },
-    )
+    ) { Text(title) }
 }
 
 /** One setting chosen among a few, each a row of its own under a heading. */
@@ -73,9 +72,8 @@ public fun <T> ChoiceRows(title: String, options: List<Pair<T, String>>, selecte
                 modifier = Modifier.selectable(selected = value == selected, role = Role.RadioButton) {
                     onSelect(value)
                 },
-                headlineContent = { Text(label) },
                 leadingContent = { RadioButton(selected = value == selected, onClick = null) },
-            )
+            ) { Text(label) }
         }
     }
 }

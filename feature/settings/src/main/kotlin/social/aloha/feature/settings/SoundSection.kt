@@ -56,9 +56,8 @@ internal fun SoundContent(
         )
         ListItem(
             modifier = Modifier.clickable(role = Role.Button, onClick = onNotificationSounds),
-            headlineContent = { Text(stringResource(R.string.sound_notifications)) },
             supportingContent = { Text(stringResource(R.string.sound_notifications_summary)) },
-        )
+        ) { Text(stringResource(R.string.sound_notifications)) }
     }
 }
 

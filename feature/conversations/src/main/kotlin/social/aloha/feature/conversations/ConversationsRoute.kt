@@ -212,14 +212,13 @@ private fun ConversationRow(
         overlineContent = last?.let {
             { PostTime(it.createdAt, now, LocalTextStyle.current, LocalContentColor.current) }
         },
-        headlineContent = { Text(names, fontWeight = weight, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = { Text(excerpt, fontWeight = weight, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         trailingContent = {
             IconButton(onClick = onDelete) {
                 Icon(AlohaIcons.Delete, stringResource(R.string.conversations_delete, names))
             }
         },
-    )
+    ) { Text(names, fontWeight = weight, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
 
 private val AVATAR = 48.dp
