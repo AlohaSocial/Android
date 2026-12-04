@@ -85,7 +85,6 @@ internal fun ChannelsScreen(
 private fun ChannelRow(channel: VideoChannel, onEdit: () -> Unit) {
     ListItem(
         leadingContent = { Icon(AlohaIcons.Video, contentDescription = null) },
-        headlineContent = { Text(channel.name.ifBlank { channel.handle }) },
         supportingContent = {
             Column {
                 Text("@${channel.handle}")
@@ -98,7 +97,7 @@ private fun ChannelRow(channel: VideoChannel, onEdit: () -> Unit) {
             { Text(pluralStringResource(R.plurals.channels_videos, count, count)) }
         },
         modifier = Modifier.clickable(onClickLabel = stringResource(R.string.channels_edit_action), onClick = onEdit),
-    )
+    ) { Text(channel.name.ifBlank { channel.handle }) }
 }
 
 /** One dialog for making and renaming; the handle is asked for only while the channel is new. */

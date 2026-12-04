@@ -130,7 +130,7 @@ private fun RecapSummary(recap: WeeklyRecap) {
 
         else -> stringResource(R.string.looking_back_week_same)
     }
-    ListItem(headlineContent = { Text(headline) }, supportingContent = { Text(comparison) })
+    ListItem(supportingContent = { Text(comparison) }) { Text(headline) }
 }
 
 @Composable
@@ -141,7 +141,6 @@ private fun MemoryRow(memory: Memory, onOpen: () -> Unit) {
     }
     ListItem(
         overlineContent = { Text(pluralStringResource(R.plurals.looking_back_years_ago, years, years)) },
-        headlineContent = { Text(text, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         modifier = Modifier.clickable(onClickLabel = stringResource(R.string.looking_back_open), onClick = onOpen),
-    )
+    ) { Text(text, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }

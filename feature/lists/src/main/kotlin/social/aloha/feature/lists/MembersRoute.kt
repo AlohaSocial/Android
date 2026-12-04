@@ -151,11 +151,10 @@ private fun Members(state: MembersUiState, actions: MembersActions) {
 private fun Person(person: Account, onProfile: (String) -> Unit, trailing: @Composable () -> Unit) {
     ListItem(
         leadingContent = { Avatar(person.smallAvatar, AVATAR) },
-        headlineContent = { Text(person.bestDisplayName) },
         supportingContent = { Text(person.qualifiedHandle) },
         trailingContent = trailing,
         modifier = Modifier.clickable { onProfile(person.id) },
-    )
+    ) { Text(person.bestDisplayName) }
 }
 
 private val AVATAR = 40.dp

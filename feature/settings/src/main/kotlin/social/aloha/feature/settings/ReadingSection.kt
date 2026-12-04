@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -130,24 +131,25 @@ private fun TextSizeRow(scale: Float, onScale: (Float) -> Unit) {
     // kept here while the thumb moves and saved once it is let go: every step saved would redraw the app
     var shown by remember(scale) { mutableFloatStateOf(scale) }
     val percent = NumberFormat.getPercentInstance().format(shown.toDouble())
+    val range = ReadingStyle.MIN_TEXT_SCALE..ReadingStyle.MAX_TEXT_SCALE
+    val slider = remember(range) { SliderState(steps = TEXT_SIZE_STEPS, trackRange = range) }.apply {
+        value = shown
+    }
     ListItem(
-        headlineContent = {
-            Row {
-                Text(stringResource(R.string.reading_text_size), Modifier.weight(1f))
-                Text(percent)
-            }
-        },
         supportingContent = {
             Slider(
-                value = shown,
+                state = slider,
                 onValueChange = { shown = (it * TENTHS).roundToInt() / TENTHS },
                 onValueChangeFinished = { onScale(shown) },
-                valueRange = ReadingStyle.MIN_TEXT_SCALE..ReadingStyle.MAX_TEXT_SCALE,
-                steps = TEXT_SIZE_STEPS,
                 modifier = Modifier.semantics { stateDescription = percent },
             )
         },
-    )
+    ) {
+        Row {
+            Text(stringResource(R.string.reading_text_size), Modifier.weight(1f))
+            Text(percent)
+        }
+    }
 }
 
 private const val TENTHS = 10f

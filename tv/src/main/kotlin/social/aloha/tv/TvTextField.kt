@@ -9,13 +9,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.onFocusChanged
@@ -51,12 +56,19 @@ internal fun TvTextField(
     var focused by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
     val focusManager = LocalFocusManager.current
+    val state = rememberTextFieldState(value)
+    val latestOnValueChange by rememberUpdatedState(onValueChange)
+    LaunchedEffect(value) {
+        if (state.text.toString() != value) state.setTextAndPlaceCursorAtEnd(value)
+    }
+    LaunchedEffect(state) {
+        snapshotFlow { state.text.toString() }.collect { latestOnValueChange(it) }
+    }
     Column(modifier) {
         Text(label, style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
         BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            singleLine = true,
+            state = state,
+            lineLimits = TextFieldLineLimits.SingleLine,
             textStyle = MaterialTheme.typography.titleLarge.copy(color = colors.onSurface),
             cursorBrush = SolidColor(colors.primary),
             keyboardOptions = KeyboardOptions(
@@ -64,7 +76,7 @@ internal fun TvTextField(
                 imeAction = ImeAction.Done,
                 autoCorrectEnabled = false,
             ),
-            keyboardActions = KeyboardActions(onDone = { onDone() }),
+            onKeyboardAction = { onDone() },
             modifier = Modifier
                 .width(FIELD_WIDTH)
                 .padding(top = 8.dp)
@@ -79,7 +91,7 @@ internal fun TvTextField(
                     direction != null && event.type == KeyEventType.KeyDown && focusManager.moveFocus(direction)
                 }
                 .semantics { contentDescription = label },
-            decorationBox = { field ->
+            decorator = { field ->
                 Box(
                     Modifier
                         .border(

@@ -270,7 +270,6 @@ internal fun CollectionsScreen(
 @Composable
 private fun CollectionRow(collection: MediaCollection, own: Boolean, actions: CollectionsScreenActions) {
     ListItem(
-        headlineContent = { Text(collection.title.ifBlank { stringResource(R.string.collections_untitled) }) },
         supportingContent = {
             Text(pluralStringResource(R.plurals.collections_posts, collection.postCount, collection.postCount))
         },
@@ -300,7 +299,7 @@ private fun CollectionRow(collection: MediaCollection, own: Boolean, actions: Co
             null
         },
         modifier = Modifier.clickable { actions.onOpen(collection) },
-    )
+    ) { Text(collection.title.ifBlank { stringResource(R.string.collections_untitled) }) }
 }
 
 @Composable

@@ -7,10 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
 
 /** What the word at the cursor is being completed into. */
 internal enum class CompletionKind(val prefix: Char) { Account('@'), Hashtag('#'), Emoji(':') }
@@ -101,29 +98,15 @@ internal object ComposerText {
 }
 
 /**
- * Colours mentions, hashtags and links as they are typed, and what is past the limit, from [overFrom], in
- * [over]; without changing a character.
+ * [value] with its mentions, hashtags and links in [color] as they are typed, and what is past the limit, from
+ * [overFrom], in [over]; without changing a character, the selection or the composition.
  */
-internal class HighlightTransformation(
-    private val color: Color,
-    private val over: SpanStyle,
-    private val overFrom: Int?,
-) : VisualTransformation {
-    override fun filter(text: AnnotatedString): TransformedText {
-        val style = SpanStyle(color = color)
-        val styled = AnnotatedString.Builder(text).apply {
-            ComposerText.spans(text.text).forEach { addStyle(style, it.first, it.last + 1) }
-            overFrom?.takeIf { it < text.length }?.let { addStyle(over, it, text.length) }
-        }.toAnnotatedString()
-        return TransformedText(styled, OffsetMapping.Identity)
-    }
-
-    override fun equals(other: Any?): Boolean =
-        other is HighlightTransformation && other.color == color && other.over == over && other.overFrom == overFrom
-
-    override fun hashCode(): Int = (color.hashCode() * HASH + over.hashCode()) * HASH + (overFrom ?: -1)
-
-    private companion object {
-        const val HASH = 31
-    }
+internal fun highlighted(value: TextFieldValue, color: Color, over: SpanStyle, overFrom: Int?): TextFieldValue {
+    val text = value.text
+    val style = SpanStyle(color = color)
+    val styled = AnnotatedString.Builder(text).apply {
+        ComposerText.spans(text).forEach { addStyle(style, it.first, it.last + 1) }
+        overFrom?.takeIf { it < text.length }?.let { addStyle(over, it, text.length) }
+    }.toAnnotatedString()
+    return value.copy(annotatedString = styled)
 }

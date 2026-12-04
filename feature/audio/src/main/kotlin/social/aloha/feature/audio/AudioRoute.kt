@@ -155,7 +155,6 @@ private fun AudioRow(item: AudioItem, playing: Boolean, current: Boolean, action
     val id = item.statusId
     val seenBy = seenByText(item.seenBy)
     ListItem(
-        headlineContent = { Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         supportingContent = { Text(item.artist, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingContent = {
             // which of the reader's accounts see the post sits on its picture, at its corner
@@ -182,7 +181,7 @@ private fun AudioRow(item: AudioItem, playing: Boolean, current: Boolean, action
             }
         },
         modifier = Modifier.clickable { actions.onOpen(item) },
-    )
+    ) { Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }
 
 /** What the Audio list does: play [onPlay] or open [onOpen] a post, switch [onSource], page on [onNearEnd]. */

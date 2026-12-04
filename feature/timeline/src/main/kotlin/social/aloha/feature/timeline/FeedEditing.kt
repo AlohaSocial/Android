@@ -148,10 +148,9 @@ private fun FeedRow(feed: PinnedFeed, modifier: Modifier, handle: Modifier, onEd
             // the row's Move up and Move down say what the handle does
             Icon(AlohaIcons.Reorder, contentDescription = null, handle.minimumInteractiveComponentSize())
         },
-        headlineContent = { Text(feedName(feed)) },
         supportingContent = if (feed.name != null) ({ Text(kindName(feed.kind)) }) else null,
         trailingContent = { Icon(feedIcon(feed), contentDescription = null) },
-    )
+    ) { Text(feedName(feed)) }
 }
 
 /**

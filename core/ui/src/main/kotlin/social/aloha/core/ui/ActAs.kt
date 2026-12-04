@@ -87,10 +87,9 @@ public fun AccountPicker(
                         .clickable { onPick(account) }
                         .semantics { if (account.unread > 0) stateDescription = unread },
                     leadingContent = { Avatar(account.avatarUrl, FACE) },
-                    headlineContent = { Text(account.name) },
                     supportingContent = { Text(account.handle) },
                     trailingContent = if (account.unread > 0) ({ Badge() }) else null,
-                )
+                ) { Text(account.name) }
             }
         }
     }

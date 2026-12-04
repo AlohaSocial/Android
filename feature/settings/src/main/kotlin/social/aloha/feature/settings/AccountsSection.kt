@@ -134,9 +134,6 @@ internal fun AccountsContent(
             if (index > 0) HorizontalDivider()
             ListItem(
                 leadingContent = { Avatar(entry.avatarUrl, AVATAR) },
-                headlineContent = {
-                    Text(entry.name.ifBlank { entry.handle }, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                },
                 supportingContent = {
                     Text(
                         when {
@@ -162,7 +159,9 @@ internal fun AccountsContent(
                         }
                     }
                 },
-            )
+            ) {
+                Text(entry.name.ifBlank { entry.handle }, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
             Row {
                 if (entry.needsReauth) {
                     TextButton(onClick = { onSignInAgain(entry.id) }) {

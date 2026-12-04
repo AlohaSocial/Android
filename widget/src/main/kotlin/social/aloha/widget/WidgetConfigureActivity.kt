@@ -141,9 +141,8 @@ private fun Choice(title: String, summary: String?, selected: Boolean, onSelect:
     ListItem(
         modifier = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
         leadingContent = { RadioButton(selected = selected, onClick = null) },
-        headlineContent = { Text(title) },
         supportingContent = summary?.let { { Text(it) } },
-    )
+    ) { Text(title) }
 }
 
 private val TimelineSource.label: Int

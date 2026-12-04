@@ -135,10 +135,9 @@ internal fun LanguageDialog(current: String?, detected: String?, onPick: (String
 @Composable
 private fun LanguageRow(name: String, selected: Boolean, onClick: () -> Unit) {
     ListItem(
-        headlineContent = { Text(name) },
         trailingContent = { if (selected) Icon(AlohaIcons.Check, contentDescription = null) },
         modifier = Modifier.selectable(selected, role = Role.RadioButton, onClick = onClick),
-    )
+    ) { Text(name) }
 }
 
 private val TARGET = 48.dp

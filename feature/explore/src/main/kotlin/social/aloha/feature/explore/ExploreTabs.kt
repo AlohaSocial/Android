@@ -104,7 +104,6 @@ internal fun HashtagsTab(tags: List<Tag>, state: ExploreUiState, actions: Explor
             val uses = tag.history.firstOrNull()?.usesCount
             ListItem(
                 leadingContent = { Icon(AlohaIcons.Hashtag, contentDescription = null) },
-                headlineContent = { Text("#${tag.name}") },
                 supportingContent = uses?.let { { Text(pluralStringResource(R.plurals.explore_uses, it, it)) } },
                 // the server sends the newest day first
                 trailingContent = if (tag.hasOnlyOneBucket) {
@@ -113,7 +112,7 @@ internal fun HashtagsTab(tags: List<Tag>, state: ExploreUiState, actions: Explor
                     { Sparkline(remember(tag) { tag.history.reversed().map { it.usesCount } }) }
                 },
                 modifier = Modifier.clickable { rowActions.onLink(RichLinkTarget.Hashtag(tag.name)) },
-            )
+            ) { Text("#${tag.name}") }
         }
     }
 }
@@ -125,7 +124,6 @@ internal fun NewsTab(links: List<Card>, onWeb: (String) -> Unit) {
         items(links, key = { it.url ?: it.title }) { card ->
             ListItem(
                 overlineContent = { Text(card.displayProvider, maxLines = 1) },
-                headlineContent = { Text(card.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                 supportingContent = card.description.takeIf { it.isNotBlank() }?.let {
                     { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                 },
@@ -140,7 +138,7 @@ internal fun NewsTab(links: List<Card>, onWeb: (String) -> Unit) {
                     }
                 },
                 modifier = Modifier.clickable(enabled = card.url != null) { card.url?.let(onWeb) },
-            )
+            ) { Text(card.title, maxLines = 2, overflow = TextOverflow.Ellipsis) }
             HorizontalDivider()
         }
     }
@@ -209,7 +207,6 @@ internal fun PeopleTab(
 @Composable
 private fun Pack(pack: StarterPack, followed: Boolean, onOpen: () -> Unit, onFollowAll: () -> Unit) {
     ListItem(
-        headlineContent = { Text(pack.name) },
         supportingContent = { Text(packLine(pack), maxLines = 2, overflow = TextOverflow.Ellipsis) },
         trailingContent = {
             if (followed) {
@@ -219,7 +216,7 @@ private fun Pack(pack: StarterPack, followed: Boolean, onOpen: () -> Unit, onFol
             }
         },
         modifier = Modifier.clickable(onClickLabel = stringResource(R.string.explore_pack_open), onClick = onOpen),
-    )
+    ) { Text(pack.name) }
 }
 
 /** Who curated [pack], where it says, what it is about and how many it holds. */

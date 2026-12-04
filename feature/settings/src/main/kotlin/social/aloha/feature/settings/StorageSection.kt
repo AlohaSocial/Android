@@ -76,7 +76,6 @@ internal fun StorageContent(state: StorageState, onClear: () -> Unit) {
     val size = state.bytes?.let { Formatter.formatShortFileSize(context, it) }
     Column {
         ListItem(
-            headlineContent = { Text(stringResource(R.string.storage_cache)) },
             supportingContent = {
                 Text(
                     when {
@@ -92,6 +91,6 @@ internal fun StorageContent(state: StorageState, onClear: () -> Unit) {
                     Text(stringResource(R.string.storage_clear))
                 }
             },
-        )
+        ) { Text(stringResource(R.string.storage_cache)) }
     }
 }

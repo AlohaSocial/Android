@@ -204,7 +204,6 @@ private fun LazyListScope.keywords(state: FilterEditUiState, actions: FilterEdit
     heading(R.string.filters_keywords)
     itemsIndexed(state.shownKeywords, key = { index, word -> "k:$index:${word.keyword}" }) { index, word ->
         ListItem(
-            headlineContent = { Text(word.keyword) },
             supportingContent = {
                 Row(
                     Modifier.toggleable(word.wholeWord, role = Role.Checkbox) { actions.onWholeWord(index, it) },
@@ -219,7 +218,7 @@ private fun LazyListScope.keywords(state: FilterEditUiState, actions: FilterEdit
                     Icon(AlohaIcons.Remove, stringResource(R.string.filters_remove_keyword, word.keyword))
                 }
             },
-        )
+        ) { Text(word.keyword) }
     }
     item(key = "add-keyword") {
         AddField(R.string.filters_keyword, R.string.filters_add) { actions.onAddKeyword(it, wholeWord = true) }
@@ -230,9 +229,8 @@ private fun LazyListScope.keywords(state: FilterEditUiState, actions: FilterEdit
 private fun CheckRow(label: String, checked: Boolean, onChecked: (Boolean) -> Unit) {
     ListItem(
         modifier = Modifier.toggleable(checked, role = Role.Checkbox, onValueChange = onChecked),
-        headlineContent = { Text(label) },
         leadingContent = { Checkbox(checked = checked, onCheckedChange = null) },
-    )
+    ) { Text(label) }
 }
 
 /** How long a filter can apply: as it is where it has an expiry, for good, or for a while from now. */

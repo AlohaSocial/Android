@@ -98,8 +98,7 @@ internal fun SettingsScreen(
                 ListItem(
                     modifier = Modifier.clickable(role = Role.Button, onClick = row.onOpen),
                     leadingContent = { Icon(row.icon, contentDescription = null) },
-                    headlineContent = { Text(stringResource(row.title)) },
-                )
+                ) { Text(stringResource(row.title)) }
             }
         }
     }

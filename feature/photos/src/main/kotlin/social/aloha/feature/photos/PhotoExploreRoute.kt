@@ -206,7 +206,6 @@ private fun Tags(names: List<String>, onTag: (String) -> Unit) {
 @Composable
 private fun Person(account: Account, onPerson: (Account) -> Unit) {
     ListItem(
-        headlineContent = { Text(account.bestDisplayName) },
         supportingContent = { Text("@${account.acct}") },
         leadingContent = {
             AsyncImage(
@@ -219,7 +218,7 @@ private fun Person(account: Account, onPerson: (Account) -> Unit) {
             )
         },
         modifier = Modifier.clickable { onPerson(account) },
-    )
+    ) { Text(account.bestDisplayName) }
 }
 
 private val AVATAR = 40.dp

@@ -30,17 +30,16 @@ public fun AccountRow(
     ListItem(
         modifier = modifier.clickable(onClick = onOpen),
         leadingContent = { Avatar(author.avatarUrl, ACCOUNT_AVATAR) },
-        headlineContent = {
-            Text(
-                author.name,
-                inlineContent = rememberEmojiContent(emojis, animate = true),
-                style = MaterialTheme.typography.titleMedium.contentDirection(),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
         supportingContent = { Text(author.handle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-    )
+    ) {
+        Text(
+            author.name,
+            inlineContent = rememberEmojiContent(emojis, animate = true),
+            style = MaterialTheme.typography.titleMedium.contentDirection(),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }
 
 /**

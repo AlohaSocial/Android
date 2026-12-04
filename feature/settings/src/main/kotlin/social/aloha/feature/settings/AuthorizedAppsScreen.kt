@@ -115,18 +115,16 @@ internal fun AuthorizedAppsScreen(
 @Composable
 private fun ConnectToRevoke(onConnect: () -> Unit) {
     ListItem(
-        headlineContent = { Text(stringResource(R.string.apps_revoke_needs_nextcloud)) },
         trailingContent = {
             TextButton(onClick = onConnect) { Text(stringResource(R.string.nextcloud_page_connect)) }
         },
-    )
+    ) { Text(stringResource(R.string.apps_revoke_needs_nextcloud)) }
 }
 
 @Composable
 private fun AppRow(app: AuthorizedApp, onRevoke: (() -> Unit)?) {
     val name = app.shownName()
     ListItem(
-        headlineContent = { Text(name) },
         supportingContent = {
             Column {
                 app.website?.let { site -> Text(runCatching { URI(site).host }.getOrNull() ?: site) }
@@ -140,7 +138,7 @@ private fun AppRow(app: AuthorizedApp, onRevoke: (() -> Unit)?) {
             }
         },
         trailingContent = onRevoke?.let { revoke -> { RevokeButton(name, revoke) } },
-    )
+    ) { Text(name) }
 }
 
 @Composable

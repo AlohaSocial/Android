@@ -69,8 +69,7 @@ internal fun PauseDialog(onPause: (Duration) -> Unit, onDismiss: () -> Unit) {
                     ListItem(
                         modifier = Modifier.clickable(role = Role.Button) { onPause(length) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        headlineContent = { Text(pauseLength(length)) },
-                    )
+                    ) { Text(pauseLength(length)) }
                 }
             }
         },

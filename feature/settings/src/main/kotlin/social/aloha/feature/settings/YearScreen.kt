@@ -132,9 +132,8 @@ private fun Report(state: YearState, report: AnnualReport, onOpenPost: (String) 
             Section(stringResource(R.string.year_hashtags))
             data.topHashtags.take(TOP_TAGS).forEach {
                 ListItem(
-                    headlineContent = { Text("#${it.name}") },
                     supportingContent = { Text(pluralStringResource(R.plurals.year_tag_uses, it.count, it.count)) },
-                )
+                ) { Text("#${it.name}") }
             }
         }
         val top = state.posts[report.year].orEmpty()
@@ -144,8 +143,7 @@ private fun Report(state: YearState, report: AnnualReport, onOpenPost: (String) 
                 ListItem(
                     modifier = Modifier.clickable(role = Role.Button) { onOpenPost(post.statusId) },
                     overlineContent = { Text(stringResource(why(post.why))) },
-                    headlineContent = { Text(post.text.ifBlank { stringResource(R.string.year_post_no_text) }) },
-                )
+                ) { Text(post.text.ifBlank { stringResource(R.string.year_post_no_text) }) }
             }
         }
     }

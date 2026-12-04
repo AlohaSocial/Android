@@ -111,8 +111,7 @@ internal fun ServerContent(state: ServerState) {
         pagesOf(about).forEach { (which, title) ->
             ListItem(
                 modifier = Modifier.clickable(role = Role.Button) { page = which },
-                headlineContent = { Text(stringResource(title)) },
-            )
+            ) { Text(stringResource(title)) }
         }
     }
     if (about != null) page?.let { ServerPageView(it, about) { page = null } }
@@ -143,12 +142,11 @@ private fun ServerPageView(page: ServerPage, about: ServerAbout, onClose: () -> 
         ServerPage.Activity -> ListPage(R.string.server_activity, about.activity.orEmpty(), onClose) { Week(it) }
 
         ServerPage.Peers -> ListPage(R.string.server_peers, about.peers.orEmpty(), onClose) {
-            ListItem(headlineContent = { Text(it) })
+            ListItem { Text(it) }
         }
 
         ServerPage.Blocks -> ListPage(R.string.server_blocks, about.domainBlocks.orEmpty(), onClose) { block ->
             ListItem(
-                headlineContent = { Text(block.domain) },
                 supportingContent = {
                     val how = stringResource(
                         if (block.severity ==
@@ -161,7 +159,7 @@ private fun ServerPageView(page: ServerPage, about: ServerAbout, onClose: () -> 
                     )
                     Text(listOf(how, block.comment).filter { it.isNotBlank() }.joinToString(" · "))
                 },
-            )
+            ) { Text(block.domain) }
         }
     }
 }
@@ -225,7 +223,6 @@ private fun <T> ListPage(title: Int, items: List<T>, onClose: () -> Unit, row: @
 @Composable
 private fun Week(week: InstanceActivityWeek) {
     ListItem(
-        headlineContent = { Text(stringResource(R.string.server_week, fullDate(week.startsAt))) },
         supportingContent = {
             Text(
                 listOf(
@@ -235,5 +232,5 @@ private fun Week(week: InstanceActivityWeek) {
                 ).joinToString(" · "),
             )
         },
-    )
+    ) { Text(stringResource(R.string.server_week, fullDate(week.startsAt))) }
 }
