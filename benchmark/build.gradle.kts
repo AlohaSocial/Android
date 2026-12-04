@@ -11,7 +11,8 @@ plugins {
 
 extensions.configure<TestExtension> {
     namespace = "social.aloha.benchmark"
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    val (api, minor) = libs.versions.compileSdk.get().split('.').map(String::toInt)
+    compileSdk { version = release(api) { minorApiLevel = minor } }
     defaultConfig {
         minSdk = 28
         targetSdk = libs.versions.targetSdk.get().toInt()
