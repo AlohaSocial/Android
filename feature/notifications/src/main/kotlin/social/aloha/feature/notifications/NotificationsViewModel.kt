@@ -550,8 +550,12 @@ private fun OwnedNotification.toRow(accounts: List<SignedInAccount>, marker: Str
     )
 }
 
-private fun Set<NotificationKind>.expanded(): Set<NotificationKind> = if (NotificationKind.Follow in this) {
-    this + NotificationKind.FollowRequest + NotificationKind.StarterPackJoined
-} else {
-    this
-}
+/** The kinds a chip asks for: its own and the ones that read alike. */
+private fun Set<NotificationKind>.expanded(): Set<NotificationKind> =
+    flatMapTo(mutableSetOf()) { KINDS_ALIKE[it].orEmpty() + it }
+
+private val KINDS_ALIKE = mapOf(
+    NotificationKind.Follow to setOf(NotificationKind.FollowRequest, NotificationKind.StarterPackJoined),
+    NotificationKind.Mention to setOf(NotificationKind.StoryComment, NotificationKind.Tagged),
+    NotificationKind.Favourite to setOf(NotificationKind.StoryReaction),
+)

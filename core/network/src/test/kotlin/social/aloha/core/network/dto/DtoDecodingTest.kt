@@ -413,7 +413,7 @@ class DtoDecodingTest {
     fun `grouped notifications count their groups as the page`() {
         val first = """{"group_key": "favourite-1", "notifications_count": 2, "type": "favourite",
             "most_recent_notification_id": 7, "sample_account_ids": [1790000000000000001]}"""
-        val second = """{"group_key": "x", "type": "story:react", "most_recent_notification_id": "8"}"""
+        val second = """{"group_key": "x", "type": "story:new", "most_recent_notification_id": "8"}"""
         val body = """{"accounts": [$ACCOUNT], "statuses": [], "notification_groups": [$first, $second]}"""
         val decoded = NotificationEndpoints.grouped().decode(body)
         val groups = decoded.value.notificationGroups

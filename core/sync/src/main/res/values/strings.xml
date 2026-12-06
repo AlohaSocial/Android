@@ -187,4 +187,10 @@
         <item quantity="one">%d new notification</item>
         <item quantity="other">%d new notifications</item>
     </plurals>
+    <!-- %s is who reacted to a story the person posted (a short post that disappears after a day) -->
+    <string name="notifications_story_reaction">%s reacted to your story</string>
+    <!-- %s is who replied to a story the person posted (a short post that disappears after a day) -->
+    <string name="notifications_story_comment">%s replied to your story</string>
+    <!-- %s is who tagged the person in a photo of a post -->
+    <string name="notifications_tagged">%s tagged you in a photo</string>
 </resources>

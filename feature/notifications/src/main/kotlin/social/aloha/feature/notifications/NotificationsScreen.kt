@@ -375,6 +375,9 @@ private val NotificationKind.icon: ImageVector
         NotificationKind.ModerationWarning, NotificationKind.SeveredRelationships -> AlohaIcons.ContentWarning
         NotificationKind.AdminReport -> AlohaIcons.Report
         NotificationKind.StarterPackJoined -> AlohaIcons.Group
+        NotificationKind.StoryReaction -> AlohaIcons.Story
+        NotificationKind.StoryComment -> AlohaIcons.Reply
+        NotificationKind.Tagged -> AlohaIcons.Photos
         else -> AlohaIcons.Notifications
     }
 

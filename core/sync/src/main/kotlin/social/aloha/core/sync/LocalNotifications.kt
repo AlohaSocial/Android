@@ -303,7 +303,7 @@ private val NotificationItem.private: Boolean
 
 /** The status bar's icon for a notification of [kind]: what happened, at a glance, before it is opened. */
 internal fun smallIcon(kind: NotificationKind): Int = when (kind) {
-    NotificationKind.Favourite -> R.drawable.ic_notification_favourite
+    NotificationKind.Favourite, NotificationKind.StoryReaction -> R.drawable.ic_notification_favourite
 
     NotificationKind.Reblog -> R.drawable.ic_notification_boost
 
@@ -311,7 +311,8 @@ internal fun smallIcon(kind: NotificationKind): Int = when (kind) {
     NotificationKind.StarterPackJoined,
     -> R.drawable.ic_notification_follow
 
-    NotificationKind.Mention -> R.drawable.ic_notification_mention
+    NotificationKind.Mention, NotificationKind.StoryComment, NotificationKind.Tagged ->
+        R.drawable.ic_notification_mention
 
     NotificationKind.Poll -> R.drawable.ic_notification_poll
 

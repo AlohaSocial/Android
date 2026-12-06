@@ -62,7 +62,8 @@ public enum class AttachmentKind(override val wire: String) : WireValue {
 
 /**
  * The notification types Aloha Social serves, plus the rest of Mastodon's. [StarterPackJoined] is Nextcloud
- * Social's own: someone joined Bluesky with the reader's starter pack.
+ * Social's own: someone joined Bluesky with the reader's starter pack. [StoryReaction], [StoryComment] and
+ * [Tagged] are its own as well: a reaction to or a reply on the reader's story, and a tag in a photo.
  */
 @Serializable
 public enum class NotificationKind(override val wire: String) : WireValue {
@@ -80,6 +81,9 @@ public enum class NotificationKind(override val wire: String) : WireValue {
     AdminReport("admin.report"),
     AnnualReport("annual_report"),
     StarterPackJoined("bluesky:starterpack_joined"),
+    StoryReaction("story:react"),
+    StoryComment("story:comment"),
+    Tagged("tagged"),
     Unknown("__unknown"),
     ;
 
