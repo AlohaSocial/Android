@@ -8,6 +8,7 @@ plugins {
 
 dependencies {
     implementation(project(":core:data"))
+    implementation(project(":core:sync"))
     // a video in the viewer, with the player's own controls
     implementation(libs.androidx.media3.ui)
     testImplementation(project(":core:testing"))

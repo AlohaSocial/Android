@@ -351,8 +351,13 @@ private fun More(attachment: MediaAttachment, actions: MediaViewerActions) {
         }) { Icon(AlohaIcons.More, stringResource(R.string.viewer_more), tint = Color.White) }
         // dark whatever the app's theme, as everything over the picture is
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = MENU) {
-            listOf(
+            listOfNotNull(
                 R.string.viewer_save to { actions.onSave(attachment) },
+                (
+                    R.string.viewer_save_nextcloud to {
+                        actions.onSaveToNextcloud(attachment)
+                    }
+                    ).takeIf { actions.nextcloud },
                 R.string.viewer_copy to { actions.onCopy(attachment) },
                 R.string.viewer_open_in_browser to { actions.onOpenInBrowser(attachment) },
                 R.string.viewer_report to { actions.onReport() },

@@ -4,6 +4,9 @@
 package social.aloha.core.nextcloud
 
 import java.io.File
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -99,6 +102,40 @@ public class NextcloudFiles @Inject constructor(
         onSent: (sent: Long, total: Long) -> Unit,
     ): ApiResult<String> = withSession(account) { session -> DavUpload(exchange, session, upload, io, onSent).run() }
 
+    /** Makes [folder], a path from the root of [account]'s files, and each folder above it that is missing. */
+    public suspend fun makeFolders(account: SignedInAccount, folder: String): ApiResult<Unit> =
+        withSession(account) { session ->
+            val segments = DavPaths.segments(folder)
+            if (segments == null) return@withSession ApiResult.Failure(ApiError.UnsafePath(folder))
+            var made: ApiResult<Unit> = ApiResult.Success(Unit)
+            for (depth in 1..segments.size) {
+                val url = DavPaths.file(DavPaths.filesRoot(session.root, session.userId), segments.take(depth), true)
+                made = exchange.exchange(session.request(url).method("MKCOL", null).build(), "MKCOL folder") {
+                    if (it.isSuccessful || it.code == ALREADY_THERE) ApiResult.Success(Unit) else exchange.failure(it)
+                }
+                if (made is ApiResult.Failure) break
+            }
+            made
+        }
+
+    /**
+     * Fetches the public file at [url] into [into], sending no credential with it; a file larger than
+     * [limit] bytes is a failure, stopped once it gets there.
+     */
+    public suspend fun fetch(url: String, into: File, limit: Long = FETCH_LIMIT): ApiResult<Unit> {
+        val address = url.toHttpUrlOrNull() ?: return ApiResult.Failure(ApiError.UnsafePath(url))
+        return exchange.exchange(Request.Builder().url(address).build(), "GET original", untimed = true) { response ->
+            if (!response.isSuccessful) {
+                exchange.failure(response)
+            } else {
+                val copied = withContext(io) {
+                    into.outputStream().use { response.body.byteStream().copyAtMost(it, limit) }
+                }
+                if (copied) ApiResult.Success(Unit) else ApiResult.Failure(ApiError.Transport(IOException(TOO_LARGE)))
+            }
+        }
+    }
+
     /** Removes the chunks the upload [uploadId] gathered, once it will not be carried on. */
     public suspend fun abandon(account: SignedInAccount, uploadId: String) {
         withSession(account) { session ->
@@ -166,6 +203,8 @@ public class NextcloudFiles @Inject constructor(
     }
 
     private companion object {
+        const val ALREADY_THERE = 405
+
         /** Only what a listing shows. */
         val PROPFIND = """
             <?xml version="1.0" encoding="UTF-8"?>
@@ -183,5 +222,21 @@ public class NextcloudFiles @Inject constructor(
               </d:prop>
             </d:propfind>
         """.trimIndent()
+    }
+}
+
+private const val FETCH_LIMIT = 512L * 1024 * 1024
+private const val TOO_LARGE = "The original is larger than this app saves"
+
+/** Copies this stream into [out] while it stays within [limit] bytes; false once it went past. */
+private fun InputStream.copyAtMost(out: OutputStream, limit: Long): Boolean {
+    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    var total = 0L
+    while (true) {
+        val read = read(buffer)
+        if (read < 0) return true
+        total += read
+        if (total > limit) return false
+        out.write(buffer, 0, read)
     }
 }
