@@ -89,6 +89,8 @@ public data class StatusRowUi(
         val spoiler: String?,
         val excerpt: AnnotatedString,
         val firstMedia: MediaAttachment?,
+        /** Whether the quoted post is the reader's own, which they may detach from the quoting one. */
+        val ofReader: Boolean = false,
     )
 
     public data class Counts(val replies: Int, val boosts: Int, val favourites: Int, val dislikes: Int)
@@ -158,7 +160,7 @@ public class StatusRowMapper(private val cache: RichTextCache, private val color
             poll = shown.poll,
             // a card is the preview of a link; next to media it would repeat what the post already shows
             card = shown.card?.takeIf { it.url != null && shown.mediaAttachments.isEmpty() },
-            quote = shown.quote?.quotedStatus?.let(::quote),
+            quote = shown.quote?.quotedStatus?.let { quote(it, viewerAccountId) },
             quoteWithdrawn = shown.quote?.state in WITHDRAWN,
             place = shown.place,
             tagged = shown.taggedPeople.map { it.displayName?.takeIf(String::isNotBlank) ?: it.acct },
@@ -211,13 +213,14 @@ public class StatusRowMapper(private val cache: RichTextCache, private val color
         bot = account.bot,
     )
 
-    private fun quote(status: Status) = StatusRowUi.QuoteUi(
+    private fun quote(status: Status, viewerAccountId: String?) = StatusRowUi.QuoteUi(
         statusId = status.id,
         author = author(status.account),
         createdAt = status.createdAt,
         spoiler = status.spoilerText.takeIf { status.hasContentWarning },
         excerpt = cache.richText(status).toAnnotatedString(colors),
         firstMedia = status.mediaAttachments.firstOrNull(),
+        ofReader = viewerAccountId != null && status.account.id == viewerAccountId,
     )
 
     private companion object {

@@ -167,4 +167,14 @@ class StatusChoicesTest {
         val theirGallery = menuItems(mapper.map(StatusSamples.gallery, viewerAccountId = "2")).map { it.first }
         assertTrue(StatusMenuItem.AddToCollection in gallery && StatusMenuItem.AddToCollection !in theirGallery)
     }
+
+    @Test
+    fun `only the quoted author may detach a quote, and only the author picks who may quote`() {
+        val mapper = StatusRowMapper(RichTextCache(), RichTextColors(Color.Blue, Color.Gray, Color.LightGray))
+        val quotedAuthor = menuItems(mapper.map(StatusSamples.quoting, viewerAccountId = "2")).map { it.first }
+        val bystander = menuItems(mapper.map(StatusSamples.quoting, viewerAccountId = "3")).map { it.first }
+        val own = menuItems(mapper.map(StatusSamples.quoting, viewerAccountId = "1")).map { it.first }
+        assertTrue(StatusMenuItem.DetachQuote in quotedAuthor && StatusMenuItem.DetachQuote !in bystander)
+        assertTrue(StatusMenuItem.QuotePolicy in own && StatusMenuItem.QuotePolicy !in quotedAuthor)
+    }
 }

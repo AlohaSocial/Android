@@ -39,6 +39,9 @@ public fun ThreadRoute(key: ThreadKey, navigation: ThreadNavigation, modifier: M
     val snackbars = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var deleting by remember { mutableStateOf<DeleteRequest?>(null) }
+    val quotes = hiltViewModel<QuoteControlsViewModel, QuoteControlsViewModel.Factory>(key = "quotes-$key") {
+        it.create(key.readerId)
+    }
     val colors = RichTextColors.fromTheme()
     val failed = stringResource(UiR.string.status_action_failed)
     val copied = stringResource(UiR.string.status_link_copied)
@@ -93,6 +96,10 @@ public fun ThreadRoute(key: ThreadKey, navigation: ThreadNavigation, modifier: M
 
             override fun onArchive(row: StatusRowUi) = viewModel.onArchive(row.statusId)
 
+            override fun onQuotePolicy(row: StatusRowUi) = quotes.onAskPolicy(row.statusId)
+
+            override fun onDetachQuote(row: StatusRowUi) = quotes.onAskDetach(row.statusId)
+
             override fun onVote(row: StatusRowUi, choices: List<Int>) = viewModel.onVote(row.statusId, choices)
 
             // only the focused post has its reactions fetched, so only it offers them
@@ -146,6 +153,8 @@ public fun ThreadRoute(key: ThreadKey, navigation: ThreadNavigation, modifier: M
     }
     summary?.let { SummarySheet(it, summaries::dismiss) }
     state.nudge?.let { NudgeSheet(it, viewModel.replies::onNudged) }
+
+    QuoteControlsHost(quotes, snackbars)
 
     deleting?.let { request ->
         DeleteStatusDialog(

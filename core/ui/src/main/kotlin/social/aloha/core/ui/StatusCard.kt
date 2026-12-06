@@ -120,6 +120,8 @@ public enum class StatusMenuItem {
     Archive,
     Delivery,
     TagPeople,
+    QuotePolicy,
+    DetachQuote,
     OpenInNewWindow,
 }
 

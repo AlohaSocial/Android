@@ -172,6 +172,12 @@ public abstract class RoutedStatusActions(
     /** Archives the reader's own post; only offered where [alohaSocial] says the server can. */
     public open fun onArchive(row: StatusRowUi) {}
 
+    /** Asks who may quote the reader's own post from now on; only offered where [alohaSocial] says the server can. */
+    public open fun onQuotePolicy(row: StatusRowUi) {}
+
+    /** Asks to detach the reader's own post from [row], which quotes it; only where [alohaSocial] says it can. */
+    public open fun onDetachQuote(row: StatusRowUi) {}
+
     public abstract fun onMute(row: StatusRowUi)
 
     public abstract fun onPin(row: StatusRowUi)
@@ -224,6 +230,10 @@ public abstract class RoutedStatusActions(
 
             StatusMenuItem.TagPeople -> navigation().openExtra(StatusExtra.TagPeople(row.statusId))
 
+            StatusMenuItem.QuotePolicy -> onQuotePolicy(row)
+
+            StatusMenuItem.DetachQuote -> onDetachQuote(row)
+
             StatusMenuItem.OpenInNewWindow -> navigation().newWindow?.invoke(row.statusId, null)
 
             else -> Unit
@@ -243,7 +253,13 @@ private val SHARED = setOf(
     StatusMenuItem.Report,
 )
 
-private val ALOHA_SOCIAL = setOf(StatusMenuItem.Archive, StatusMenuItem.Delivery, StatusMenuItem.TagPeople)
+private val ALOHA_SOCIAL = setOf(
+    StatusMenuItem.Archive,
+    StatusMenuItem.Delivery,
+    StatusMenuItem.TagPeople,
+    StatusMenuItem.QuotePolicy,
+    StatusMenuItem.DetachQuote,
+)
 
 /**
  * Opens [url] in a Custom Tab, the browser's view inside the app. Only web links open: a post can carry

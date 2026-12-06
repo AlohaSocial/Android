@@ -178,4 +178,24 @@
     <string name="delivery_just_now">just now</string>
     <!-- Shown when the delivery record could not be loaded -->
     <string name="delivery_error">Couldn’t load where this post was delivered.</string>
+    <!-- Title of the dialog that changes who may quote one of the reader's own posts -->
+    <string name="quote_policy_title">Who can quote this post</string>
+    <!-- Note in that dialog: the change applies to quotes asked for from now on -->
+    <string name="quote_policy_note">This applies from now on. Quotes already made stay; you can detach each one.</string>
+    <!-- Quote policy: anyone may quote the post -->
+    <string name="quote_policy_anyone">Anyone</string>
+    <!-- Quote policy: only followers may quote the post -->
+    <string name="quote_policy_followers">Followers</string>
+    <!-- Quote policy: nobody may quote the post -->
+    <string name="quote_policy_nobody">Nobody</string>
+    <!-- Button that saves the choice of who may quote the post -->
+    <string name="quote_policy_save">Save</string>
+    <!-- Button that closes a quote dialog without changing anything -->
+    <string name="quote_cancel">Cancel</string>
+    <!-- Title of the dialog that asks before detaching a post that quotes the reader's own -->
+    <string name="quote_detach_title">Detach this quote?</string>
+    <!-- Body of that dialog: what detaching does -->
+    <string name="quote_detach_note">The post stays, but no longer shows yours. Its server shows the quote as withdrawn.</string>
+    <!-- Button that detaches the quote -->
+    <string name="quote_detach">Detach</string>
 </resources>

@@ -13,6 +13,7 @@ import kotlinx.coroutines.withContext
 import social.aloha.core.data.Answer
 import social.aloha.core.data.ClientFactory
 import social.aloha.core.data.answer
+import social.aloha.core.model.QuoteApprovalPolicy
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.model.Status
 import social.aloha.core.model.StatusSource
@@ -134,6 +135,28 @@ public class StatusInteractions @Inject constructor(
     public suspend fun archive(account: SignedInAccount, status: Status): ApiError? =
         (clients.answer(account, StatusExtraEndpoints.archive(status.id)) as? Answer.Missed)?.error
 
+    /** Who may quote the reader's own [status] from now on; the post the server answers with is stored. */
+    public suspend fun setQuotePolicy(
+        account: SignedInAccount,
+        status: Status,
+        policy: QuoteApprovalPolicy,
+    ): ApiError? = when (val answer = clients.answer(account, StatusExtraEndpoints.setQuotePolicy(status.id, policy))) {
+        is Answer.Got -> null.also { statuses.save(account.id, answer.value) }
+        is Answer.Missed -> answer.error
+    }
+
+    /** Detaches the reader's own post from [quoting], which quotes it; the quote is kept as withdrawn. */
+    public suspend fun revokeQuote(account: SignedInAccount, quoting: Status): ApiError? {
+        val quoted = quoting.quotedStatus ?: return null
+        return when (val answer = clients.answer(account, StatusExtraEndpoints.revokeQuote(quoted.id, quoting.id))) {
+            is Answer.Got -> null.also {
+                statuses.save(account.id, quoting.copy(quote = quoting.quote?.copy(state = REVOKED)))
+            }
+
+            is Answer.Missed -> answer.error
+        }
+    }
+
     /**
      * Deletes the reader's own post [id] and answers with it as the server had it, its source text
      * included, which is what writing it again starts from.
@@ -144,6 +167,8 @@ public class StatusInteractions @Inject constructor(
         }
 
     public companion object {
+        private const val REVOKED = "revoked"
+
         /** The post as it will be once the server agrees, and the route that asks it to. */
         public fun flipped(status: Status, toggle: Toggle): Pair<Status, StatusAction> = when (toggle) {
             Toggle.Favourite -> status.copy(

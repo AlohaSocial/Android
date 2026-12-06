@@ -321,4 +321,8 @@
         <item quantity="one">With %1$s, %2$s and %3$d more</item>
         <item quantity="other">With %1$s, %2$s and %3$d more</item>
     </plurals>
+    <!-- Menu item on the reader's own post: change who may quote it -->
+    <string name="status_menu_quote_policy">Who can quote</string>
+    <!-- Menu item on a post that quotes the reader's own: take the quote back -->
+    <string name="status_menu_detach_quote">Detach my post</string>
 </resources>
