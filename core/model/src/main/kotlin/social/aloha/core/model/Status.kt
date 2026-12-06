@@ -21,6 +21,7 @@ import kotlinx.serialization.Transient
  *   server says.
  * @property quoteApproval what quoting this post comes to for the reader (`automatic`, `manual`, `denied`,
  *   `unknown`), where the server answers for them, as Mastodon's `quote_approval.current_user`.
+ * @property quotesCount how many posts quote this one; null when the server does not say.
  * @property archived off the profile, not deleted; null when the server does not say.
  * @property video the PeerTube-shaped facts Aloha Social carries on a video post.
  * @property videoCard the facts Aloha Social carries on every video post, `video_card`.
@@ -70,6 +71,7 @@ public data class Status(
     val quoteApproval: String? = null,
     val dislikesCount: Int = 0,
     val disliked: Boolean = false,
+    val quotesCount: Int? = null,
     val archived: Boolean? = null,
     val place: StatusPlace? = null,
     /** The people its author named in its pictures, Pixelfed's `tagged_people`. */

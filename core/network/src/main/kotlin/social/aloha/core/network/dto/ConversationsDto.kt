@@ -24,6 +24,7 @@ import social.aloha.core.network.decoding.LenientInstantSerializer
 import social.aloha.core.network.decoding.LenientIntSerializer
 import social.aloha.core.network.decoding.LenientUrlSerializer
 import social.aloha.core.network.decoding.LossyListSerializer
+import social.aloha.core.network.decoding.OptionalIntSerializer
 import social.aloha.core.network.decoding.OrNullSerializer
 
 @Serializable
@@ -39,6 +40,7 @@ internal data class StatusCountsDto(
     @SerialName("reblogs_count") @Serializable(with = LenientIntSerializer::class) val reblogsCount: Int = 0,
     @SerialName("favourites_count") @Serializable(with = LenientIntSerializer::class) val favouritesCount: Int = 0,
     @SerialName("dislikes_count") @Serializable(with = LenientIntSerializer::class) val dislikesCount: Int = 0,
+    @SerialName("quotes_count") @Serializable(with = OptionalIntSerializer::class) val quotesCount: Int? = null,
 )
 
 @Serializable
@@ -116,7 +118,7 @@ internal fun StatusContextDto.toDomain(): StatusContext =
     StatusContext(ancestors.map { it.toDomain() }, descendants.map { it.toDomain() })
 
 internal fun StatusCountsDto.toDomain(): StatusCounts =
-    StatusCounts(id, repliesCount, reblogsCount, favouritesCount, dislikesCount)
+    StatusCounts(id, repliesCount, reblogsCount, favouritesCount, dislikesCount, quotesCount)
 
 internal fun ConversationDto.toDomain(): Conversation =
     Conversation(id, accounts.map { it.toDomain() }, unread, lastStatus?.toDomain())

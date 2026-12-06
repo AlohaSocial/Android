@@ -249,6 +249,7 @@ private fun Status.counted(counts: StatusCounts): Status = reblog?.let { copy(re
     reblogsCount = counts.reblogs,
     favouritesCount = counts.favourites,
     dislikesCount = counts.dislikes,
+    quotesCount = counts.quotes ?: quotesCount,
 )
 
 /** [this] with the interaction state of [toggled]: what the reader set, and the counts that came with it. */

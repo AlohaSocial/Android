@@ -19,6 +19,7 @@ import social.aloha.core.network.decoding.LenientUrlSerializer
 import social.aloha.core.network.decoding.LossyListSerializer
 import social.aloha.core.network.decoding.OptionalBoolSerializer
 import social.aloha.core.network.decoding.OptionalIdSerializer
+import social.aloha.core.network.decoding.OptionalIntSerializer
 import social.aloha.core.network.decoding.OrNullSerializer
 
 /**
@@ -69,6 +70,7 @@ internal data class StatusDto(
     val quoteApproval: QuoteApprovalDto? = null,
     @SerialName("dislikes_count") @Serializable(with = LenientIntSerializer::class) val dislikesCount: Int = 0,
     @Serializable(with = LenientBoolSerializer::class) val disliked: Boolean = false,
+    @SerialName("quotes_count") @Serializable(with = OptionalIntSerializer::class) val quotesCount: Int? = null,
     @Serializable(with = OptionalBoolSerializer::class) val archived: Boolean? = null,
     @Serializable(with = StatusPlaceOrNull::class) val place: StatusPlaceDto? = null,
     @SerialName("tagged_people") @Serializable(with = TaggedPeopleSerializer::class)
@@ -124,6 +126,7 @@ internal fun StatusDto.toDomain(): Status = Status(
     quoteApproval = quoteApproval?.currentUser,
     dislikesCount = dislikesCount,
     disliked = disliked,
+    quotesCount = quotesCount,
     archived = archived,
     place = place?.toDomain(),
     taggedPeople = taggedPeople,

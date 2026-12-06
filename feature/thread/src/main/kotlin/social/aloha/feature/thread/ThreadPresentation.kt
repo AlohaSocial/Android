@@ -63,11 +63,14 @@ internal object ThreadPresentation {
         return if (add && !known) changed + Reaction(name, count = 1, me = true, url = url) else changed
     }
 
-    /** The lists worth a button: who favourited or boosted, when anyone did; quotes and reactions where served. */
+    /**
+     * The lists worth a button: who favourited or boosted, when anyone did; reactions where served; quotes where
+     * served, with their number where the server gives one, and not when it says there are none.
+     */
     fun lists(shown: Status, capabilities: ServerCapabilities): Map<StatusListKind, Int?> = buildMap {
         if (shown.favouritesCount > 0) put(StatusListKind.FavouritedBy, shown.favouritesCount)
         if (shown.reblogsCount > 0) put(StatusListKind.BoostedBy, shown.reblogsCount)
-        if (capabilities.quotePosts) put(StatusListKind.Quotes, null)
+        if (capabilities.quotePosts && shown.quotesCount != 0) put(StatusListKind.Quotes, shown.quotesCount)
         shown.reactions?.takeIf { it.isNotEmpty() }?.let { put(StatusListKind.Reactions, it.sumOf(Reaction::count)) }
     }
 
