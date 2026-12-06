@@ -45,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.Instant
 import social.aloha.core.model.CustomEmoji
 import social.aloha.core.model.LogArea
+import social.aloha.core.model.ReplyPolicy
 import social.aloha.core.model.StatusEvent
 import social.aloha.core.model.StatusPlace
 import social.aloha.core.model.Visibility
@@ -216,6 +217,10 @@ private fun rememberActions(
 
             override fun onPlace(place: StatusPlace?) {
                 viewModel.place = place
+            }
+
+            override fun onReplyPolicy(policy: ReplyPolicy) {
+                viewModel.replyPolicy = policy
             }
 
             override fun onPickMedia() =

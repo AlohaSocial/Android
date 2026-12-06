@@ -14,6 +14,7 @@ import social.aloha.core.data.Answer
 import social.aloha.core.data.ClientFactory
 import social.aloha.core.data.answer
 import social.aloha.core.model.QuoteApprovalPolicy
+import social.aloha.core.model.ReplyPolicy
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.model.Status
 import social.aloha.core.model.StatusSource
@@ -135,12 +136,18 @@ public class StatusInteractions @Inject constructor(
     public suspend fun archive(account: SignedInAccount, status: Status): ApiError? =
         (clients.answer(account, StatusExtraEndpoints.archive(status.id)) as? Answer.Missed)?.error
 
-    /** Who may quote the reader's own [status] from now on; the post the server answers with is stored. */
-    public suspend fun setQuotePolicy(
+    /**
+     * Who may [quote] and who may [reply] to the reader's own [status] from now on, each where given; the post
+     * the server answers with is stored.
+     */
+    public suspend fun setInteractionPolicy(
         account: SignedInAccount,
         status: Status,
-        policy: QuoteApprovalPolicy,
-    ): ApiError? = when (val answer = clients.answer(account, StatusExtraEndpoints.setQuotePolicy(status.id, policy))) {
+        quote: QuoteApprovalPolicy? = null,
+        reply: ReplyPolicy? = null,
+    ): ApiError? = when (
+        val answer = clients.answer(account, StatusExtraEndpoints.interactionPolicy(status.id, quote, reply))
+    ) {
         is Answer.Got -> null.also { statuses.save(account.id, answer.value) }
         is Answer.Missed -> answer.error
     }

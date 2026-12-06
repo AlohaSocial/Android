@@ -71,6 +71,7 @@ internal data class StatusDto(
     @SerialName("dislikes_count") @Serializable(with = LenientIntSerializer::class) val dislikesCount: Int = 0,
     @Serializable(with = LenientBoolSerializer::class) val disliked: Boolean = false,
     @SerialName("quotes_count") @Serializable(with = OptionalIntSerializer::class) val quotesCount: Int? = null,
+    @SerialName("reply_policy") val replyPolicy: String? = null,
     @Serializable(with = OptionalBoolSerializer::class) val archived: Boolean? = null,
     @Serializable(with = StatusPlaceOrNull::class) val place: StatusPlaceDto? = null,
     @SerialName("tagged_people") @Serializable(with = TaggedPeopleSerializer::class)
@@ -127,6 +128,7 @@ internal fun StatusDto.toDomain(): Status = Status(
     dislikesCount = dislikesCount,
     disliked = disliked,
     quotesCount = quotesCount,
+    replyPolicy = replyPolicy,
     archived = archived,
     place = place?.toDomain(),
     taggedPeople = taggedPeople,

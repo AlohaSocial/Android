@@ -121,6 +121,7 @@ public enum class StatusMenuItem {
     Delivery,
     TagPeople,
     QuotePolicy,
+    ReplyPolicy,
     DetachQuote,
     OpenInNewWindow,
 }

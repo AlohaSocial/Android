@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import social.aloha.core.model.QuoteApprovalPolicy
 import social.aloha.core.ui.R as UiR
+import social.aloha.core.ui.ReplyPolicyDialog
 
 /** Shows the quote dialog [quotes] asks for, and says in [snackbars] when a change failed. */
 @Composable
@@ -47,6 +48,12 @@ internal fun QuoteControlsHost(quotes: QuoteControlsViewModel, snackbars: Snackb
 
         is QuoteAsk.Detach -> DetachQuoteDialog(
             onDetach = { quotes.onDetach(ask.statusId) },
+            onDismiss = quotes::onDismiss,
+        )
+
+        is QuoteAsk.Reply -> ReplyPolicyDialog(
+            current = ask.current,
+            onPick = { quotes.onReplyPolicy(ask.statusId, it) },
             onDismiss = quotes::onDismiss,
         )
 

@@ -179,6 +179,9 @@ public abstract class RoutedStatusActions(
     /** Asks who may quote the reader's own post from now on; only offered where [alohaSocial] says the server can. */
     public open fun onQuotePolicy(row: StatusRowUi) {}
 
+    /** Asks who may reply to the reader's own post from now on; only offered where [alohaSocial] says it can. */
+    public open fun onReplyPolicy(row: StatusRowUi) {}
+
     /** Asks to detach the reader's own post from [row], which quotes it; only where [alohaSocial] says it can. */
     public open fun onDetachQuote(row: StatusRowUi) {}
 
@@ -236,6 +239,8 @@ public abstract class RoutedStatusActions(
 
             StatusMenuItem.QuotePolicy -> onQuotePolicy(row)
 
+            StatusMenuItem.ReplyPolicy -> onReplyPolicy(row)
+
             StatusMenuItem.DetachQuote -> onDetachQuote(row)
 
             StatusMenuItem.OpenInNewWindow -> navigation().newWindow?.invoke(row.statusId, null)
@@ -262,6 +267,7 @@ private val ALOHA_SOCIAL = setOf(
     StatusMenuItem.Delivery,
     StatusMenuItem.TagPeople,
     StatusMenuItem.QuotePolicy,
+    StatusMenuItem.ReplyPolicy,
     StatusMenuItem.DetachQuote,
 )
 

@@ -7,6 +7,7 @@ import social.aloha.core.model.DeliveryReport
 import social.aloha.core.model.GifLibrary
 import social.aloha.core.model.QuoteApprovalPolicy
 import social.aloha.core.model.Reaction
+import social.aloha.core.model.ReplyPolicy
 import social.aloha.core.model.Status
 import social.aloha.core.model.StatusPlace
 import social.aloha.core.model.TeamAccount
@@ -67,11 +68,15 @@ public object StatusExtraEndpoints {
     ): ApiRequest<List<Status>> =
         statusList(Endpoint("api/v1/statuses/$id/quotes", query = Paging.pageItems(limit, anchor)))
 
-    public fun setQuotePolicy(id: String, policy: QuoteApprovalPolicy): ApiRequest<Status> = request(
+    public fun interactionPolicy(
+        id: String,
+        quote: QuoteApprovalPolicy? = null,
+        reply: ReplyPolicy? = null,
+    ): ApiRequest<Status> = request(
         Endpoint(
             "api/v1/statuses/$id/interaction_policy",
             HttpMethod.PUT,
-            body = Body.Form(listOf(QueryItem("quote_approval_policy", policy.wire))),
+            body = Body.Form(queryOf("quote_approval_policy", quote?.wire) + queryOf("reply_policy", reply?.wire)),
         ),
         StatusDto.serializer(),
     ) { it.toDomain() }

@@ -46,6 +46,7 @@ internal fun menuItems(
         add(Triple(StatusMenuItem.Archive, AlohaIcons.Archived, R.string.status_menu_archive))
         add(Triple(StatusMenuItem.Delivery, AlohaIcons.Send, R.string.status_menu_delivery))
         add(Triple(StatusMenuItem.QuotePolicy, AlohaIcons.Quote, R.string.status_menu_quote_policy))
+        add(Triple(StatusMenuItem.ReplyPolicy, AlohaIcons.Reply, R.string.status_menu_reply_policy))
         add(Triple(StatusMenuItem.Edit, AlohaIcons.Edited, R.string.status_menu_edit))
         add(Triple(StatusMenuItem.Redraft, AlohaIcons.Redraft, R.string.status_menu_redraft))
         add(Triple(StatusMenuItem.Delete, AlohaIcons.Delete, R.string.status_menu_delete))

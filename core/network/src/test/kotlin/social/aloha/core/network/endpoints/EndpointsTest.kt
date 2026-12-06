@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import social.aloha.core.model.FilterAction
 import social.aloha.core.model.FilterContext
+import social.aloha.core.model.ReplyPolicy
 import social.aloha.core.model.StatusEvent
 import social.aloha.core.model.TimelineFilters
 import social.aloha.core.model.TimelineSource
@@ -369,6 +370,16 @@ class EndpointsTest {
         val post = StatusPost(text = "x", quotePolicy = "followers")
         assertEquals("followers", post.formItems().first { it.name == "quote_approval_policy" }.value)
         assertEquals("\"followers\"", edited(post)["quote_approval_policy"].toString())
+    }
+
+    @Test
+    fun `who may reply goes out as reply_policy, new, edited or changed alone`() {
+        val post = StatusPost(text = "x", replyPolicy = "mentioned")
+        assertEquals("mentioned", post.formItems().first { it.name == "reply_policy" }.value)
+        assertEquals("\"mentioned\"", edited(post)["reply_policy"].toString())
+        val change = StatusExtraEndpoints.interactionPolicy("9", reply = ReplyPolicy.Only()).endpoint
+        assertEquals("nobody", change.formValue("reply_policy"))
+        assertNull(change.formValue("quote_approval_policy"))
     }
 
     @Test

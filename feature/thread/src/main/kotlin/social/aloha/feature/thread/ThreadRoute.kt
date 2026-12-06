@@ -100,6 +100,8 @@ public fun ThreadRoute(key: ThreadKey, navigation: ThreadNavigation, modifier: M
 
             override fun onDetachQuote(row: StatusRowUi) = quotes.onAskDetach(row.statusId)
 
+            override fun onReplyPolicy(row: StatusRowUi) = quotes.onAskReply(row.statusId)
+
             override fun onVote(row: StatusRowUi, choices: List<Int>) = viewModel.onVote(row.statusId, choices)
 
             // only the focused post has its reactions fetched, so only it offers them

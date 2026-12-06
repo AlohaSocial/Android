@@ -14,6 +14,7 @@ import social.aloha.core.data.compose.DraftSegment
 import social.aloha.core.data.compose.Outbox
 import social.aloha.core.data.compose.OutboxEntry
 import social.aloha.core.model.OutboxState
+import social.aloha.core.model.ReplyPolicy
 import social.aloha.core.sync.PostQueue
 import social.aloha.core.sync.UploadState
 
@@ -124,6 +125,7 @@ internal fun ComposerUiState.draft(
     visibility = visibility,
     language = language,
     quotePolicy = quotePolicy.wire,
+    replyPolicy = replyPolicy.takeIf { replyPolicies && it != ReplyPolicy.Everyone }?.wire,
     quotedId = quote?.statusId,
     mediaSensitive = mediaSensitive,
     poll = poll?.let { DraftPoll(it.choices, it.seconds, it.multiple, it.hideTotals) },
@@ -149,6 +151,7 @@ internal fun ComposerUiState.restored(draft: DraftPost, entry: OutboxEntry?, edi
     replaces = draft.replaces,
     mediaAsPosted = draft.mediaAsPosted,
     place = draft.place,
+    replyPolicy = ReplyPolicy.parse(draft.replyPolicy) ?: ReplyPolicy.Everyone,
 ).withEvent(draft.event)
 
 /**

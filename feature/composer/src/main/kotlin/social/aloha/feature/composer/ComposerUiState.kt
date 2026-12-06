@@ -11,6 +11,7 @@ import social.aloha.core.data.Trouble
 import social.aloha.core.data.compose.DraftPost
 import social.aloha.core.data.compose.damagedByEdit
 import social.aloha.core.model.CustomEmoji
+import social.aloha.core.model.ReplyPolicy
 import social.aloha.core.model.StatusEvent
 import social.aloha.core.model.StatusPlace
 import social.aloha.core.model.Visibility
@@ -190,6 +191,10 @@ internal data class ComposerUiState(
     val event: StatusEvent? = null,
     /** A cancelled event was left out, as this server would post it as going ahead. */
     val eventLeftOut: Boolean = false,
+    /** Whether the server lets the author choose who may reply. */
+    val replyPolicies: Boolean = false,
+    /** Who may reply to the opening post. */
+    val replyPolicy: ReplyPolicy = ReplyPolicy.Everyone,
     /** Whether the server keeps places a post can be tagged with. */
     val places: Boolean = false,
     /** The place the opening post is tagged with. */

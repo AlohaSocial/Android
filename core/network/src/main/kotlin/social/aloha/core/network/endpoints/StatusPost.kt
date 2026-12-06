@@ -30,6 +30,7 @@ import social.aloha.core.network.repeatedQuery
  * @property quotedId the post being quoted.
  * @property quotePolicy who may quote the new post: `public`, `followers` or `nobody`, sent as Mastodon 4.5's
  *   `quote_approval_policy`, the name Aloha Social reads too.
+ * @property replyPolicy who may reply, Aloha Social's `reply_policy`; null leaves it to the server.
  * @property placeId a place the server already knows; otherwise [placeName] and [placeCountry] make one.
  * @property postAs a team account handle to post as; null posts as yourself.
  * @property mediaAttributes the descriptions and focal points of media already attached, sent with an
@@ -57,6 +58,7 @@ public data class StatusPost(
     val idempotencyKey: String = UUID.randomUUID().toString(),
     val quotedId: String? = null,
     val quotePolicy: String? = null,
+    val replyPolicy: String? = null,
     val placeId: String? = null,
     val placeName: String? = null,
     val placeCountry: String? = null,
@@ -102,6 +104,7 @@ public data class StatusPost(
             put("quote_id", it)
         }
         quotePolicy?.let { put("quote_approval_policy", it) }
+        replyPolicy?.let { put("reply_policy", it) }
         contentType?.let { put("content_type", it) }
     }
 
@@ -131,6 +134,7 @@ public data class StatusPost(
      */
     private fun extras(): List<QueryItem> =
         queryOf("quoted_id", quotedId) + queryOf("quote_id", quotedId) + queryOf("quote_approval_policy", quotePolicy) +
+            queryOf("reply_policy", replyPolicy) +
             placeItems() +
             queryOf("post_as", postAs) + queryOf("video_title", videoTitle) + queryOf("video_category", videoCategory) +
             queryOf("video_licence", videoLicence) + queryOf("content_type", contentType)

@@ -59,6 +59,7 @@ import social.aloha.core.model.CustomEmoji
 import social.aloha.core.model.LengthRule
 import social.aloha.core.model.OutboxState
 import social.aloha.core.model.Preferences
+import social.aloha.core.model.ReplyPolicy
 import social.aloha.core.model.ReplyPrefix
 import social.aloha.core.model.ServerLimits
 import social.aloha.core.model.SignedInAccount
@@ -175,6 +176,11 @@ internal class ComposerViewModel @AssistedInject constructor(
 
     /** The account writing, once it is known; the writer can change it. */
     val readerId: String? get() = reader?.id
+
+    /** Who may reply to the opening post. */
+    var replyPolicy: ReplyPolicy
+        get() = control.value.replyPolicy
+        set(value) = control.update { it.copy(replyPolicy = value) }
 
     /** The place the opening post is tagged with; null for none. */
     var place: StatusPlace?
@@ -569,6 +575,7 @@ internal class ComposerViewModel @AssistedInject constructor(
                 events = account.capabilities.postsEvents,
                 eventStatuses = account.capabilities.postsEventStatus,
                 places = account.capabilities.isNextcloudSocial,
+                replyPolicies = account.capabilities.isNextcloudSocial,
             ).withEvent(state.event)
         }
         emojiList = compose.emojis(account)

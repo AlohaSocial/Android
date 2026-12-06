@@ -20,6 +20,7 @@ import social.aloha.core.data.AccountRepository
 import social.aloha.core.data.timeline.StatusInteractions
 import social.aloha.core.data.timeline.StatusRepository
 import social.aloha.core.model.QuoteApprovalPolicy
+import social.aloha.core.model.ReplyPolicy
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.model.Status
 import social.aloha.core.network.ApiError
@@ -32,6 +33,9 @@ internal sealed interface QuoteAsk {
     /** Who may quote the reader's post [statusId], starting at [current]. */
     data class Policy(override val statusId: String, val current: QuoteApprovalPolicy?) : QuoteAsk
 
+    /** Who may reply to the reader's post [statusId], starting at [current]. */
+    data class Reply(override val statusId: String, val current: ReplyPolicy) : QuoteAsk
+
     /** Whether to detach the reader's post from [statusId], which quotes it. */
     data class Detach(override val statusId: String) : QuoteAsk
 }
@@ -40,7 +44,7 @@ internal sealed interface QuoteAsk {
 @Immutable
 internal data class QuoteControlsState(val asking: QuoteAsk? = null, val failed: Boolean = false)
 
-/** Changes who may quote the reader's own posts, and detaches them from posts that quote them. */
+/** Changes who may quote and reply to the reader's own posts, and detaches them from posts that quote them. */
 @HiltViewModel(assistedFactory = QuoteControlsViewModel.Factory::class)
 internal class QuoteControlsViewModel @AssistedInject constructor(
     @Assisted private val readerId: String,
@@ -64,12 +68,24 @@ internal class QuoteControlsViewModel @AssistedInject constructor(
         }
     }
 
+    fun onAskReply(statusId: String) {
+        viewModelScope.launch {
+            val wire = statuses.get(readerId, statusId)?.displayed?.replyPolicy
+            val current = ReplyPolicy.parse(wire) ?: ReplyPolicy.Everyone
+            state.update { it.copy(asking = QuoteAsk.Reply(statusId, current)) }
+        }
+    }
+
     fun onAskDetach(statusId: String) = state.update { it.copy(asking = QuoteAsk.Detach(statusId)) }
 
     fun onDismiss() = state.update { it.copy(asking = null) }
 
     fun onPolicy(statusId: String, policy: QuoteApprovalPolicy) = change(statusId) { account, status ->
-        interactions.setQuotePolicy(account, status, policy)
+        interactions.setInteractionPolicy(account, status, quote = policy)
+    }
+
+    fun onReplyPolicy(statusId: String, policy: ReplyPolicy) = change(statusId) { account, status ->
+        interactions.setInteractionPolicy(account, status, reply = policy)
     }
 
     fun onDetach(statusId: String) = change(statusId) { account, status ->

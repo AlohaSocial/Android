@@ -33,6 +33,8 @@ public data class DraftPost(
     val language: String? = null,
     /** Who may quote the opening post, as the server names it; null for anyone. */
     val quotePolicy: String? = null,
+    /** Who may reply to the opening post, as the server names it; null for anyone. */
+    val replyPolicy: String? = null,
     /** The post the opening post quotes. */
     val quotedId: String? = null,
     val mediaSensitive: Boolean = false,
@@ -78,6 +80,7 @@ public data class DraftPost(
             scheduledAt = scheduledAt.takeIf { index == 0 },
             idempotencyKey = requireNotNull(segment.key) { "a segment is keyed before it is sent" },
             quotePolicy = quotePolicy.takeIf { index == 0 },
+            replyPolicy = replyPolicy.takeIf { index == 0 },
             quotedId = quotedId.takeIf { index == 0 },
             mediaAttributes = if (editing && !damaged) segment.media.mapNotNull(DraftMedia::attribute) else emptyList(),
             keepsMedia = damaged || (editing && mediaIds == mediaAsPosted),

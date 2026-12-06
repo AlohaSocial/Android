@@ -703,4 +703,6 @@
     <string name="composer_place_new">Add “%1$s” as a new place</string>
     <!-- Button that closes the place dialog without choosing one -->
     <string name="composer_place_cancel">Cancel</string>
+    <!-- Toolbar button that opens who may reply to the post -->
+    <string name="composer_reply_policy">Who can reply</string>
 </resources>

@@ -6,6 +6,7 @@ package social.aloha.feature.composer
 import androidx.compose.ui.text.input.TextFieldValue
 import java.time.Instant
 import social.aloha.core.model.CustomEmoji
+import social.aloha.core.model.ReplyPolicy
 import social.aloha.core.model.StatusEvent
 import social.aloha.core.model.StatusPlace
 import social.aloha.core.model.Visibility
@@ -74,13 +75,16 @@ internal interface EventActions {
     fun onEvent(event: StatusEvent?)
 }
 
-/** What the place controls do. */
+/** What the place and reply controls do. */
 internal interface PlaceActions {
     /** Opens the search for a place to tag the opening post with. */
     fun onPickPlace()
 
     /** Tags the opening post with [place]; null takes the place off. */
     fun onPlace(place: StatusPlace?)
+
+    /** Lets [policy] decide who may reply to the opening post. */
+    fun onReplyPolicy(policy: ReplyPolicy)
 }
 
 /** What the controls for later do: scheduling, and the drafts. */

@@ -327,4 +327,24 @@
     <string name="status_menu_detach_quote">Detach my post</string>
     <!-- Accessibility action of the place under a post: opens the posts tagged with that place -->
     <string name="status_place_open">Show posts from this place</string>
+    <!-- Title of the dialog that chooses who may reply to a post -->
+    <string name="reply_policy_title">Who can reply</string>
+    <!-- Reply policy: anybody may reply -->
+    <string name="reply_policy_everyone">Anyone</string>
+    <!-- Reply policy: only the kinds of people ticked below may reply -->
+    <string name="reply_policy_some">Only some people</string>
+    <!-- Reply policy: only the post’s author may reply -->
+    <string name="reply_policy_nobody">Nobody but you</string>
+    <!-- Reply audience: the author’s followers -->
+    <string name="reply_policy_followers">Your followers</string>
+    <!-- Reply audience: the people the author follows -->
+    <string name="reply_policy_following">People you follow</string>
+    <!-- Reply audience: the people the post mentions -->
+    <string name="reply_policy_mentioned">People you mention</string>
+    <!-- Button that saves who may reply -->
+    <string name="reply_policy_save">Save</string>
+    <!-- Button that closes the reply dialog without changing anything -->
+    <string name="reply_policy_cancel">Cancel</string>
+    <!-- Menu item on the reader’s own post: change who may reply to it -->
+    <string name="status_menu_reply_policy">Who can reply</string>
 </resources>

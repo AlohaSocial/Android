@@ -60,6 +60,7 @@ import social.aloha.core.model.CustomEmoji
 import social.aloha.core.model.GifEntry
 import social.aloha.core.model.MediaAttachment
 import social.aloha.core.model.OutboxState
+import social.aloha.core.model.ReplyPolicy
 import social.aloha.core.model.ScheduledStatus
 import social.aloha.core.model.ScheduledStatusParams
 import social.aloha.core.model.StatusEvent
@@ -115,6 +116,8 @@ class ComposerScreenshotTest {
         override fun onPickPlace() = Unit
 
         override fun onPlace(place: StatusPlace?) = Unit
+
+        override fun onReplyPolicy(policy: ReplyPolicy) = Unit
 
         override fun onPickSchedule() = Unit
 
