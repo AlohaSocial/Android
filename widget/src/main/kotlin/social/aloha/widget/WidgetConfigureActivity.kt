@@ -25,6 +25,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,8 +40,10 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import social.aloha.core.data.Answer
 import social.aloha.core.designsystem.AlohaSpacing
 import social.aloha.core.designsystem.AlohaTheme
+import social.aloha.core.model.AccountList
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.model.TimelineSource
 
@@ -63,17 +66,27 @@ public class WidgetConfigureActivity : ComponentActivity() {
         lifecycleScope.launch {
             val accounts = widgetEntryPoint().accounts().all()
             setContent {
-                AlohaTheme { ConfigureScreen(accounts, latest) { account, source -> save(id, account, source) } }
+                AlohaTheme {
+                    ConfigureScreen(accounts, latest, ::listsOf) { account, source, title ->
+                        save(id, account, source, title)
+                    }
+                }
             }
         }
     }
 
-    private fun save(appWidgetId: Int, accountId: String, source: TimelineSource?) {
+    private suspend fun listsOf(accountId: String): List<AccountList> {
+        val account = widgetEntryPoint().accounts().byId(accountId) ?: return emptyList()
+        return (widgetEntryPoint().lists().all(account) as? Answer.Got)?.value.orEmpty()
+    }
+
+    private fun save(appWidgetId: Int, accountId: String, source: TimelineSource?, title: String?) {
         lifecycleScope.launch {
             val glanceId = GlanceAppWidgetManager(this@WidgetConfigureActivity).getGlanceIdBy(appWidgetId)
             updateAppWidgetState(this@WidgetConfigureActivity, glanceId) { settings ->
                 settings[WidgetKeys.ACCOUNT] = accountId
                 source?.let { settings[WidgetKeys.SOURCE] = it.storageKey }
+                if (title != null) settings[WidgetKeys.TITLE] = title else settings.remove(WidgetKeys.TITLE)
             }
             widgetEntryPoint().widgets().redraw()
             setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
@@ -87,10 +100,17 @@ public class WidgetConfigureActivity : ComponentActivity() {
 internal fun ConfigureScreen(
     accounts: List<SignedInAccount>,
     chooseSource: Boolean,
-    onDone: (accountId: String, source: TimelineSource?) -> Unit,
+    listsOf: suspend (accountId: String) -> List<AccountList>,
+    onDone: (accountId: String, source: TimelineSource?, title: String?) -> Unit,
 ) {
     var chosen by remember { mutableStateOf(accounts.singleOrNull()?.id) }
     var source by remember { mutableStateOf<TimelineSource>(TimelineSource.Home) }
+    var lists by remember { mutableStateOf(emptyList<AccountList>()) }
+    LaunchedEffect(chosen) {
+        source = TimelineSource.Home
+        lists = chosen?.takeIf { chooseSource }?.let { listsOf(it) }.orEmpty()
+    }
+    val listTitle = lists.firstOrNull { TimelineSource.List(it.id) == source }?.title
     val title = stringResource(R.string.widget_configure_title)
     Scaffold(
         modifier = Modifier.semantics { paneTitle = title },
@@ -116,12 +136,24 @@ internal fun ConfigureScreen(
                         Choice(stringResource(option.label), null, source == option) { source = option }
                     }
                 }
+                if (lists.isNotEmpty()) ListChoices(lists, source) { source = it }
             }
             Button(
-                onClick = { chosen?.let { onDone(it, if (chooseSource) source else null) } },
+                onClick = { chosen?.let { onDone(it, source.takeIf { chooseSource }, listTitle) } },
                 enabled = chosen != null,
                 modifier = Modifier.fillMaxWidth().padding(AlohaSpacing.m),
             ) { Text(stringResource(R.string.widget_configure_done)) }
+        }
+    }
+}
+
+@Composable
+private fun ListChoices(lists: List<AccountList>, source: TimelineSource, onPick: (TimelineSource) -> Unit) {
+    Heading(stringResource(R.string.widget_configure_lists))
+    Column(Modifier.selectableGroup()) {
+        lists.forEach { list ->
+            val option = TimelineSource.List(list.id)
+            Choice(list.title, null, source == option) { onPick(option) }
         }
     }
 }

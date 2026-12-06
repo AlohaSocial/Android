@@ -50,7 +50,7 @@ internal class MentionsWidget : GlanceAppWidget() {
                 if (behindLock) emptyList() else shown.mentions.map { WidgetRow(it.statusId, it.name, it.text) }
             }
             val empty = if (behindLock) R.string.widget_locked else R.string.widget_mentions_empty
-            GlanceTheme { ListContent(account, R.string.widget_mentions_title, rows, empty) }
+            GlanceTheme { ListContent(account, context.getString(R.string.widget_mentions_title), rows, empty) }
         }
     }
 }
@@ -65,18 +65,24 @@ internal class LatestPostsWidget : GlanceAppWidget() {
                 .map { rows ->
                     rows.filterIsInstance<TimelineRow.Post>().take(POSTS).map { row ->
                         val shown = row.status.displayed
-                        WidgetRow(row.status.id, shown.account.bestDisplayName, shown.previewText().orEmpty())
+                        WidgetRow(
+                            row.status.id,
+                            shown.account.bestDisplayName,
+                            shown.previewText().orEmpty(),
+                            WidgetMarks(shown.favourited, shown.bookmarked),
+                        )
                     }
                 }
         } ?: flowOf(emptyList())
         val locked = context.widgetEntryPoint().lock().enabled
+        val title = settings[WidgetKeys.TITLE] ?: context.getString(R.string.widget_latest_title)
         provideContent {
             val shown by posts.collectAsState(emptyList())
             // behind the app lock no post shows on the home screen; until the setting is read, none either
             val behindLock by locked.collectAsState(true)
             val rows = if (behindLock) emptyList() else shown
             val empty = if (behindLock) R.string.widget_locked else R.string.widget_latest_empty
-            GlanceTheme { ListContent(account, R.string.widget_latest_title, rows, empty) }
+            GlanceTheme { ListContent(account, title, rows, empty) }
         }
     }
 
