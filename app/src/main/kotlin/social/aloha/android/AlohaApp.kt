@@ -8,6 +8,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -496,368 +497,377 @@ fun AlohaApp(
                 val actAs = rememberShellActAs { backStack.push(it) }
                 CompositionLocalProvider(LocalReselections provides reselections, LocalActAs provides actAs) {
                     val transitions = rememberScreenTransitions()
-                    NavDisplay(
-                        modifier = Modifier.weight(1f),
-                        backStack = backStack,
-                        onBack = { backStack.removeLastOrNull() },
-                        sceneStrategies = listOf(panes),
-                        transitionSpec = { transitions.forward() },
-                        popTransitionSpec = { transitions.back() },
-                        predictivePopTransitionSpec = { transitions.predictiveBack() },
-                        entryDecorators = listOf(
-                            rememberSaveableStateHolderNavEntryDecorator(),
-                            rememberViewModelStoreNavEntryDecorator(),
-                        ),
-                        entryProvider = entryProvider {
-                            // where the account button's sheet leads, the same from every top-level screen
-                            val accountLinks = AccountLinks { backStack.push(it.key(readerId, serverAccountId)) }
-                            // home and each mode: the same account button, each timeline of its own
-                            val modeEntry = @Composable { feed: TimelineFeed ->
-                                val links = HomeLinks(
-                                    onSearch = { backStack.push(SearchKey(readerId)) },
-                                    onAnnouncements = { backStack.push(AnnouncementsKey(readerId)) },
-                                    onLookingBack = { backStack.push(LookingBackKey(it)) },
-                                    onEditFeeds = { backStack.push(FeedsKey(readerId)) },
-                                    onComposeAs = { backStack.push(composerFor(it)) },
-                                    onCatchUp = { backStack.push(CatchUpKey(readerId)) },
-                                    onChannels = { backStack.push(ChannelsKey(readerId)) }.takeIf { nextcloudSocial },
-                                    allAccounts = allAccounts,
-                                )
-                                timeline(feed, statusNavigation, links) { accountButton(accountLinks) }
-                            }
-                            val listPane = ListDetailSceneStrategy.listPane(detailPlaceholder = { NothingOpen() })
-                            entry<HomeKey>(metadata = listPane) { modeEntry(TimelineFeed.Home) }
-                            entry<PhotosKey>(metadata = listPane) { modeEntry(TimelineFeed.Mode(FeedMode.Photos)) }
-                            entry<VideoKey>(metadata = listPane) { modeEntry(TimelineFeed.Mode(FeedMode.Video)) }
-                            entry<ShortsKey>(metadata = listPane) { modeEntry(TimelineFeed.Mode(FeedMode.Shorts)) }
-                            entry<NewsKey>(metadata = listPane) { modeEntry(TimelineFeed.Mode(FeedMode.News)) }
-                            entry<AudioKey>(metadata = listPane) { modeEntry(TimelineFeed.Mode(FeedMode.Audio)) }
-                            entry<NotificationsKey>(
-                                metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { NothingOpen() }),
-                            ) {
-                                NotificationsRoute(
-                                    statusNavigation,
-                                    onPolicy = { backStack.push(NotificationPolicyKey(readerId)) },
-                                    onRequests = { backStack.push(NotificationRequestsKey(readerId)) },
-                                    navigationIcon = { accountButton(accountLinks) },
-                                )
-                            }
-                            entry<NotificationPolicyKey>(metadata = ListDetailSceneStrategy.detailPane()) {
-                                PolicyRoute(it, onBack = { backStack.remove(it) })
-                            }
-                            entry<NotificationRequestsKey>(metadata = ListDetailSceneStrategy.detailPane()) {
-                                RequestsRoute(
-                                    it,
-                                    onOpenProfile = { id -> statusNavigation.openProfile(id, null) },
-                                    onBack = { backStack.remove(it) },
-                                )
-                            }
-                            entry<FeedsKey> { key -> EditFeedsRoute(onBack = { backStack.remove(key) }) }
-                            entry<CatchUpKey> { key ->
-                                CatchUpRoute(key, statusNavigation, onBack = { backStack.remove(key) })
-                            }
-                            entry<ListsKey> { key ->
-                                ListsRoute(
-                                    key,
-                                    onOpen = { backStack.push(ListKey(key.readerId, it.id, it.title)) },
-                                    onBack = { backStack.remove(key) },
-                                )
-                            }
-                            entry<ListKey> { key ->
-                                TimelineRoute(
-                                    statusNavigation,
-                                    feed = TimelineFeed.List(key.listId, key.title),
-                                    navigationIcon = {
-                                        IconButton(onClick = { backStack.remove(key) }) {
-                                            Icon(AlohaIcons.Back, stringResource(R.string.list_back))
-                                        }
-                                    },
-                                    toolbar = {
-                                        IconButton(onClick = {
-                                            backStack.push(ListMembersKey(key.readerId, key.listId, key.title))
-                                        }) { Icon(AlohaIcons.Members, stringResource(R.string.list_members)) }
-                                    },
-                                )
-                            }
-                            entry<ListMembersKey> { key ->
-                                ListMembersRoute(
-                                    key,
-                                    onProfile = { statusNavigation.openProfile(it, null) },
-                                    onBack = { backStack.remove(key) },
-                                )
-                            }
-                            entry<HashtagsKey> { key ->
-                                HashtagsRoute(
-                                    key,
-                                    onTag = statusNavigation::openTag,
-                                    onGroup = { backStack.push(TagGroupKey(key.readerId, it.name)) },
-                                    onBack = { backStack.remove(key) },
-                                )
-                            }
-                            entry<InterestsKey> { key -> InterestsRoute(key, onBack = { backStack.remove(key) }) }
-                            entry<AnnouncementsKey> { key ->
-                                AnnouncementsRoute(
-                                    key,
-                                    onLink = { statusNavigation.openLink(it) },
-                                    onBack = { backStack.remove(key) },
-                                )
-                            }
-                            entry<BlockedKey> { key -> BlockedRoute(key, onBack = { backStack.remove(key) }) }
-                            entry<ModerationKey> { key -> ModerationRoute(key, onBack = { backStack.remove(key) }) }
-                            entry<LookingBackKey> { key ->
-                                LookingBackRoute(
-                                    key,
-                                    onOpenPost = statusNavigation::openThread,
-                                    onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
-                                    onBack = { backStack.remove(key) },
-                                )
-                            }
-                            entry<AccountExportKey> { key ->
-                                AccountExportRoute(
-                                    key,
-                                    onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
-                                    onBack = { backStack.remove(key) },
-                                )
-                            }
-                            entry<ChannelsKey> { key ->
-                                ChannelsRoute(
-                                    key,
-                                    onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
-                                    onBack = { backStack.remove(key) },
-                                )
-                            }
-                            entry<AuthorizedAppsKey> { key ->
-                                AuthorizedAppsRoute(
-                                    key,
-                                    onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
-                                    onBack = { backStack.remove(key) },
-                                )
-                            }
-                            entry<YearKey> { key ->
-                                YearRoute(onOpenPost = statusNavigation::openThread, onBack = { backStack.remove(key) })
-                            }
-                            entry<FiltersKey> { key ->
-                                FiltersRoute(
-                                    key,
-                                    onEdit = { backStack.push(FilterEditKey(key.readerId, it)) },
-                                    onBack = { backStack.remove(key) },
-                                )
-                            }
-                            entry<FilterEditKey> { key -> FilterEditRoute(key, onDone = { backStack.remove(key) }) }
-                            entry<FilterPostKey> { key -> FilterPostRoute(key, onDone = { backStack.remove(key) }) }
-                            entry<EventImportKey> { key ->
-                                EventImportRoute(
-                                    key,
-                                    onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
-                                    onBack = { backStack.remove(key) },
-                                )
-                            }
-                            entry<ConversationsKey> { key ->
-                                ConversationsRoute(
-                                    key,
-                                    onThread = statusNavigation::openThread,
-                                    onNew = { backStack.push(NewMessageKey(key.readerId)) },
-                                    onBack = { backStack.remove(key) },
-                                )
-                            }
-                            entry<NewMessageKey> { key ->
-                                NewMessageRoute(
-                                    key,
-                                    onPick = { acct ->
-                                        // the composer takes this screen's place: back from it is the conversations
-                                        backStack.remove(key)
-                                        backStack.push(
-                                            ComposerKey(
-                                                key.readerId,
-                                                draftId = UUID.randomUUID().toString(),
-                                                sharedText = "@$acct ",
-                                                direct = true,
-                                            ),
-                                        )
-                                    },
-                                    onBack = { backStack.remove(key) },
-                                )
-                            }
-                            entry<TagGroupKey> { key ->
-                                TagGroupRoute(key, statusNavigation, onBack = { backStack.remove(key) })
-                            }
-                            entry<SearchKey> { key ->
-                                SearchRoute(key, statusNavigation, onBack = { backStack.remove(key) }) {
-                                    ExploreRoute(
-                                        key.readerId,
+                    Row(Modifier.weight(1f)) {
+                        NavDisplay(
+                            modifier = Modifier.weight(1f),
+                            backStack = backStack,
+                            onBack = { backStack.removeLastOrNull() },
+                            sceneStrategies = listOf(panes),
+                            transitionSpec = { transitions.forward() },
+                            popTransitionSpec = { transitions.back() },
+                            predictivePopTransitionSpec = { transitions.predictiveBack() },
+                            entryDecorators = listOf(
+                                rememberSaveableStateHolderNavEntryDecorator(),
+                                rememberViewModelStoreNavEntryDecorator(),
+                            ),
+                            entryProvider = entryProvider {
+                                // where the account button's sheet leads, the same from every top-level screen
+                                val accountLinks = AccountLinks { backStack.push(it.key(readerId, serverAccountId)) }
+                                // home and each mode: the same account button, each timeline of its own
+                                val modeEntry = @Composable { feed: TimelineFeed ->
+                                    val links = HomeLinks(
+                                        onSearch = { backStack.push(SearchKey(readerId)) },
+                                        onAnnouncements = { backStack.push(AnnouncementsKey(readerId)) },
+                                        onLookingBack = { backStack.push(LookingBackKey(it)) },
+                                        onEditFeeds = { backStack.push(FeedsKey(readerId)) },
+                                        onComposeAs = { backStack.push(composerFor(it)) },
+                                        onCatchUp = { backStack.push(CatchUpKey(readerId)) },
+                                        onChannels = {
+                                            backStack.push(ChannelsKey(readerId))
+                                        }.takeIf { nextcloudSocial },
+                                        allAccounts = allAccounts,
+                                    )
+                                    timeline(feed, statusNavigation, links) { accountButton(accountLinks) }
+                                }
+                                val listPane = ListDetailSceneStrategy.listPane(detailPlaceholder = { NothingOpen() })
+                                entry<HomeKey>(metadata = listPane) { modeEntry(TimelineFeed.Home) }
+                                entry<PhotosKey>(metadata = listPane) { modeEntry(TimelineFeed.Mode(FeedMode.Photos)) }
+                                entry<VideoKey>(metadata = listPane) { modeEntry(TimelineFeed.Mode(FeedMode.Video)) }
+                                entry<ShortsKey>(metadata = listPane) { modeEntry(TimelineFeed.Mode(FeedMode.Shorts)) }
+                                entry<NewsKey>(metadata = listPane) { modeEntry(TimelineFeed.Mode(FeedMode.News)) }
+                                entry<AudioKey>(metadata = listPane) { modeEntry(TimelineFeed.Mode(FeedMode.Audio)) }
+                                entry<NotificationsKey>(
+                                    metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { NothingOpen() }),
+                                ) {
+                                    NotificationsRoute(
                                         statusNavigation,
-                                        onOpen = { destination ->
-                                            backStack.push(
-                                                when (destination) {
-                                                    ExploreDestination.FollowGraph -> FollowGraphKey(key.readerId)
-
-                                                    is ExploreDestination.LinkPosts ->
-                                                        LinkKey(key.readerId, destination.url, destination.title)
-                                                },
-                                            )
+                                        onPolicy = { backStack.push(NotificationPolicyKey(readerId)) },
+                                        onRequests = { backStack.push(NotificationRequestsKey(readerId)) },
+                                        navigationIcon = { accountButton(accountLinks) },
+                                    )
+                                }
+                                entry<NotificationPolicyKey>(metadata = ListDetailSceneStrategy.detailPane()) {
+                                    PolicyRoute(it, onBack = { backStack.remove(it) })
+                                }
+                                entry<NotificationRequestsKey>(metadata = ListDetailSceneStrategy.detailPane()) {
+                                    RequestsRoute(
+                                        it,
+                                        onOpenProfile = { id -> statusNavigation.openProfile(id, null) },
+                                        onBack = { backStack.remove(it) },
+                                    )
+                                }
+                                entry<FeedsKey> { key -> EditFeedsRoute(onBack = { backStack.remove(key) }) }
+                                entry<CatchUpKey> { key ->
+                                    CatchUpRoute(key, statusNavigation, onBack = { backStack.remove(key) })
+                                }
+                                entry<ListsKey> { key ->
+                                    ListsRoute(
+                                        key,
+                                        onOpen = { backStack.push(ListKey(key.readerId, it.id, it.title)) },
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<ListKey> { key ->
+                                    TimelineRoute(
+                                        statusNavigation,
+                                        feed = TimelineFeed.List(key.listId, key.title),
+                                        navigationIcon = {
+                                            IconButton(onClick = { backStack.remove(key) }) {
+                                                Icon(AlohaIcons.Back, stringResource(R.string.list_back))
+                                            }
+                                        },
+                                        toolbar = {
+                                            IconButton(onClick = {
+                                                backStack.push(ListMembersKey(key.readerId, key.listId, key.title))
+                                            }) { Icon(AlohaIcons.Members, stringResource(R.string.list_members)) }
                                         },
                                     )
                                 }
-                            }
-                            entry<SettingsKey>(
-                                metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = {
-                                    SettingsPlaceholder()
-                                }),
-                            ) {
-                                val moderator = rememberModerator(readerId)
-                                SettingsRoute(
-                                    onBack = { backStack.removeLastOrNull() },
-                                    onSection = { backStack.push(SettingsSectionKey(it)) },
-                                    destinations = listOf(
-                                        // where the account sheet leads too, so Settings is complete on its own
-                                        SettingsDestination(
-                                            "filters",
-                                            FILTERS_ORDER,
-                                            SettingsR.string.settings_filters,
-                                            AlohaIcons.Filtered,
-                                        ) {
-                                            backStack.push(FiltersKey(readerId))
+                                entry<ListMembersKey> { key ->
+                                    ListMembersRoute(
+                                        key,
+                                        onProfile = { statusNavigation.openProfile(it, null) },
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<HashtagsKey> { key ->
+                                    HashtagsRoute(
+                                        key,
+                                        onTag = statusNavigation::openTag,
+                                        onGroup = { backStack.push(TagGroupKey(key.readerId, it.name)) },
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<InterestsKey> { key -> InterestsRoute(key, onBack = { backStack.remove(key) }) }
+                                entry<AnnouncementsKey> { key ->
+                                    AnnouncementsRoute(
+                                        key,
+                                        onLink = { statusNavigation.openLink(it) },
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<BlockedKey> { key -> BlockedRoute(key, onBack = { backStack.remove(key) }) }
+                                entry<ModerationKey> { key -> ModerationRoute(key, onBack = { backStack.remove(key) }) }
+                                entry<LookingBackKey> { key ->
+                                    LookingBackRoute(
+                                        key,
+                                        onOpenPost = statusNavigation::openThread,
+                                        onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<AccountExportKey> { key ->
+                                    AccountExportRoute(
+                                        key,
+                                        onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<ChannelsKey> { key ->
+                                    ChannelsRoute(
+                                        key,
+                                        onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<AuthorizedAppsKey> { key ->
+                                    AuthorizedAppsRoute(
+                                        key,
+                                        onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<YearKey> { key ->
+                                    YearRoute(onOpenPost = statusNavigation::openThread, onBack = {
+                                        backStack.remove(key)
+                                    })
+                                }
+                                entry<FiltersKey> { key ->
+                                    FiltersRoute(
+                                        key,
+                                        onEdit = { backStack.push(FilterEditKey(key.readerId, it)) },
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<FilterEditKey> { key -> FilterEditRoute(key, onDone = { backStack.remove(key) }) }
+                                entry<FilterPostKey> { key -> FilterPostRoute(key, onDone = { backStack.remove(key) }) }
+                                entry<EventImportKey> { key ->
+                                    EventImportRoute(
+                                        key,
+                                        onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<ConversationsKey> { key ->
+                                    ConversationsRoute(
+                                        key,
+                                        onThread = statusNavigation::openThread,
+                                        onNew = { backStack.push(NewMessageKey(key.readerId)) },
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<NewMessageKey> { key ->
+                                    NewMessageRoute(
+                                        key,
+                                        onPick = { acct ->
+                                            // the composer takes this screen's place: back from it is the conversations
+                                            backStack.remove(key)
+                                            backStack.push(
+                                                ComposerKey(
+                                                    key.readerId,
+                                                    draftId = UUID.randomUUID().toString(),
+                                                    sharedText = "@$acct ",
+                                                    direct = true,
+                                                ),
+                                            )
                                         },
-                                        SettingsDestination(
-                                            "blocked",
-                                            BLOCKED_ORDER,
-                                            SafetyR.string.blocked_title,
-                                            AlohaIcons.Report,
-                                        ) {
-                                            backStack.push(BlockedKey(readerId))
-                                        },
-                                        SettingsDestination(
-                                            "year",
-                                            YEAR_ORDER,
-                                            SettingsR.string.year_title,
-                                            AlohaIcons.Recent,
-                                        ) {
-                                            backStack.push(YearKey(readerId))
-                                        },
-                                    ) + nextcloudDestinations(readerId, backStack).takeIf {
-                                        nextcloudSocial
-                                    }.orEmpty() +
-                                        listOfNotNull(
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<TagGroupKey> { key ->
+                                    TagGroupRoute(key, statusNavigation, onBack = { backStack.remove(key) })
+                                }
+                                entry<SearchKey> { key ->
+                                    SearchRoute(key, statusNavigation, onBack = { backStack.remove(key) }) {
+                                        ExploreRoute(
+                                            key.readerId,
+                                            statusNavigation,
+                                            onOpen = { destination ->
+                                                backStack.push(
+                                                    when (destination) {
+                                                        ExploreDestination.FollowGraph -> FollowGraphKey(key.readerId)
+
+                                                        is ExploreDestination.LinkPosts ->
+                                                            LinkKey(key.readerId, destination.url, destination.title)
+                                                    },
+                                                )
+                                            },
+                                        )
+                                    }
+                                }
+                                entry<SettingsKey>(
+                                    metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = {
+                                        SettingsPlaceholder()
+                                    }),
+                                ) {
+                                    val moderator = rememberModerator(readerId)
+                                    SettingsRoute(
+                                        onBack = { backStack.removeLastOrNull() },
+                                        onSection = { backStack.push(SettingsSectionKey(it)) },
+                                        destinations = listOf(
+                                            // where the account sheet leads too, so Settings is complete on its own
                                             SettingsDestination(
-                                                "moderation",
-                                                MODERATION_ORDER,
-                                                ModerationR.string.moderation_title,
+                                                "filters",
+                                                FILTERS_ORDER,
+                                                SettingsR.string.settings_filters,
+                                                AlohaIcons.Filtered,
+                                            ) {
+                                                backStack.push(FiltersKey(readerId))
+                                            },
+                                            SettingsDestination(
+                                                "blocked",
+                                                BLOCKED_ORDER,
+                                                SafetyR.string.blocked_title,
                                                 AlohaIcons.Report,
                                             ) {
-                                                backStack.push(ModerationKey(readerId))
-                                            }.takeIf { moderator },
-                                        ),
-                                )
-                            }
-                            entry<SettingsSectionKey>(metadata = ListDetailSceneStrategy.detailPane()) {
-                                SettingsSectionRoute(it.section, onBack = { backStack.removeLastOrNull() })
-                            }
-                            entry<ProfileKey> {
-                                ProfileRoute(
-                                    ownProfile(readerId, serverAccountId),
-                                    statusNavigation,
-                                    ownTabs = ownTabs,
-                                    stories = AppStoriesPlayer,
-                                )
-                            }
-                            // a screen that closes itself takes its own entry away, so a second tap never closes
-                            // what is under it
-                            entry<ComposerKey> {
-                                ComposerRoute(
-                                    it,
-                                    onDone = { backStack.remove(it) },
-                                    onDrafts = { backStack.push(DraftsKey(it.readerId)) },
-                                    onSearch = { query -> backStack.push(SearchKey(it.readerId, query)) },
-                                    onConnectNextcloud = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
-                                    onDraft = { id ->
-                                        backStack.remove(it)
-                                        backStack.push(ComposerKey(it.readerId, draftId = id))
-                                    },
-                                )
-                            }
-                            // the drafts a notification or shortcut asks for are on the reader's own profile
-                            entry<DraftsKey> { drafts ->
-                                ProfileRoute(
-                                    drafts.asOwnProfile(serverAccountId),
-                                    statusNavigation,
-                                    ownTabs = ownTabs,
-                                    stories = AppStoriesPlayer,
-                                )
-                            }
-                            entry<ReportKey> { ReportRoute(it, onDone = { backStack.remove(it) }) }
-                            entry<EditProfileKey> { EditProfileRoute(it, onDone = { backStack.remove(it) }) }
-                            entry<CollectionsKey>(metadata = ListDetailSceneStrategy.detailPane()) {
-                                CollectionsRoute(
-                                    it,
-                                    onOpen = { collection, own ->
-                                        statusNavigation.openCollection(collection.id, collection.title, own)
-                                    },
-                                    onBack = { backStack.remove(it) },
-                                )
-                            }
-                            entry<CollectionKey>(metadata = ListDetailSceneStrategy.detailPane()) {
-                                CollectionRoute(
-                                    it,
-                                    onOpen = statusNavigation::openThread,
-                                    onBack = { backStack.remove(it) },
-                                )
-                            }
-                            entry<AddToCollectionKey> { AddToCollectionRoute(it, onBack = { backStack.remove(it) }) }
-                            entry<DeliveryKey> { DeliveryRoute(it, onBack = { backStack.remove(it) }) }
-                            entry<TagPeopleKey> { TagPeopleRoute(it, onBack = { backStack.remove(it) }) }
-                            entry<LinkKey>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
-                                TitledTimelineRoute(
-                                    TimelineSource.Link(key.url),
-                                    key.title,
-                                    statusNavigation,
-                                    onBack = statusNavigation::back,
-                                    toolbar = {
-                                        IconButton(onClick = { statusNavigation.openWeb(key.url) }) {
-                                            Icon(AlohaIcons.OpenInBrowser, stringResource(R.string.link_open))
-                                        }
-                                    },
-                                )
-                            }
-                            entry<FollowGraphKey>(metadata = ListDetailSceneStrategy.detailPane()) {
-                                FollowGraphRoute(it, statusNavigation, onBack = { backStack.remove(it) })
-                            }
-                            entry<PlaceKey>(metadata = ListDetailSceneStrategy.detailPane()) {
-                                TitledTimelineRoute(
-                                    TimelineSource.Place(it.placeId),
-                                    it.name,
-                                    statusNavigation,
-                                    onBack = statusNavigation::back,
-                                )
-                            }
-                            entry<WatchKey>(metadata = ListDetailSceneStrategy.detailPane()) {
-                                WatchRoute(it, statusNavigation, onBack = { backStack.remove(it) })
-                            }
-                            entry<PhotoExploreKey>(metadata = ListDetailSceneStrategy.detailPane()) {
-                                PhotoExploreRoute(it, statusNavigation, onBack = { backStack.remove(it) })
-                            }
-                            entry<ThreadKey>(metadata = ListDetailSceneStrategy.detailPane()) {
-                                ThreadRoute(it, statusNavigation)
-                            }
-                            entry<StatusListKey>(metadata = ListDetailSceneStrategy.detailPane()) {
-                                StatusListRoute(it, statusNavigation)
-                            }
-                            entry<AccountKey>(metadata = ListDetailSceneStrategy.detailPane()) {
-                                ProfileRoute(it, statusNavigation, ownTabs = ownTabs, stories = AppStoriesPlayer)
-                            }
-                            entry<PeopleKey>(metadata = ListDetailSceneStrategy.detailPane()) {
-                                PeopleRoute(it, statusNavigation)
-                            }
-                            entry<TagKey>(metadata = ListDetailSceneStrategy.detailPane()) {
-                                TagRoute(
-                                    it.name,
-                                    statusNavigation,
-                                    onBack = statusNavigation::back,
-                                    accountId = it.accountId,
-                                    handle = it.handle,
-                                )
-                            }
-                        },
-                    )
+                                                backStack.push(BlockedKey(readerId))
+                                            },
+                                            SettingsDestination(
+                                                "year",
+                                                YEAR_ORDER,
+                                                SettingsR.string.year_title,
+                                                AlohaIcons.Recent,
+                                            ) {
+                                                backStack.push(YearKey(readerId))
+                                            },
+                                        ) + nextcloudDestinations(readerId, backStack).takeIf {
+                                            nextcloudSocial
+                                        }.orEmpty() +
+                                            listOfNotNull(
+                                                SettingsDestination(
+                                                    "moderation",
+                                                    MODERATION_ORDER,
+                                                    ModerationR.string.moderation_title,
+                                                    AlohaIcons.Report,
+                                                ) {
+                                                    backStack.push(ModerationKey(readerId))
+                                                }.takeIf { moderator },
+                                            ),
+                                    )
+                                }
+                                entry<SettingsSectionKey>(metadata = ListDetailSceneStrategy.detailPane()) {
+                                    SettingsSectionRoute(it.section, onBack = { backStack.removeLastOrNull() })
+                                }
+                                entry<ProfileKey> {
+                                    ProfileRoute(
+                                        ownProfile(readerId, serverAccountId),
+                                        statusNavigation,
+                                        ownTabs = ownTabs,
+                                        stories = AppStoriesPlayer,
+                                    )
+                                }
+                                // a screen that closes itself takes its own entry away, so a second tap never closes
+                                // what is under it
+                                entry<ComposerKey> {
+                                    ComposerRoute(
+                                        it,
+                                        onDone = { backStack.remove(it) },
+                                        onDrafts = { backStack.push(DraftsKey(it.readerId)) },
+                                        onSearch = { query -> backStack.push(SearchKey(it.readerId, query)) },
+                                        onConnectNextcloud = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
+                                        onDraft = { id ->
+                                            backStack.remove(it)
+                                            backStack.push(ComposerKey(it.readerId, draftId = id))
+                                        },
+                                    )
+                                }
+                                // the drafts a notification or shortcut asks for are on the reader's own profile
+                                entry<DraftsKey> { drafts ->
+                                    ProfileRoute(
+                                        drafts.asOwnProfile(serverAccountId),
+                                        statusNavigation,
+                                        ownTabs = ownTabs,
+                                        stories = AppStoriesPlayer,
+                                    )
+                                }
+                                entry<ReportKey> { ReportRoute(it, onDone = { backStack.remove(it) }) }
+                                entry<EditProfileKey> { EditProfileRoute(it, onDone = { backStack.remove(it) }) }
+                                entry<CollectionsKey>(metadata = ListDetailSceneStrategy.detailPane()) {
+                                    CollectionsRoute(
+                                        it,
+                                        onOpen = { collection, own ->
+                                            statusNavigation.openCollection(collection.id, collection.title, own)
+                                        },
+                                        onBack = { backStack.remove(it) },
+                                    )
+                                }
+                                entry<CollectionKey>(metadata = ListDetailSceneStrategy.detailPane()) {
+                                    CollectionRoute(
+                                        it,
+                                        onOpen = statusNavigation::openThread,
+                                        onBack = { backStack.remove(it) },
+                                    )
+                                }
+                                entry<AddToCollectionKey> {
+                                    AddToCollectionRoute(it, onBack = { backStack.remove(it) })
+                                }
+                                entry<DeliveryKey> { DeliveryRoute(it, onBack = { backStack.remove(it) }) }
+                                entry<TagPeopleKey> { TagPeopleRoute(it, onBack = { backStack.remove(it) }) }
+                                entry<LinkKey>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
+                                    TitledTimelineRoute(
+                                        TimelineSource.Link(key.url),
+                                        key.title,
+                                        statusNavigation,
+                                        onBack = statusNavigation::back,
+                                        toolbar = {
+                                            IconButton(onClick = { statusNavigation.openWeb(key.url) }) {
+                                                Icon(AlohaIcons.OpenInBrowser, stringResource(R.string.link_open))
+                                            }
+                                        },
+                                    )
+                                }
+                                entry<FollowGraphKey>(metadata = ListDetailSceneStrategy.detailPane()) {
+                                    FollowGraphRoute(it, statusNavigation, onBack = { backStack.remove(it) })
+                                }
+                                entry<PlaceKey>(metadata = ListDetailSceneStrategy.detailPane()) {
+                                    TitledTimelineRoute(
+                                        TimelineSource.Place(it.placeId),
+                                        it.name,
+                                        statusNavigation,
+                                        onBack = statusNavigation::back,
+                                    )
+                                }
+                                entry<WatchKey>(metadata = ListDetailSceneStrategy.detailPane()) {
+                                    WatchRoute(it, statusNavigation, onBack = { backStack.remove(it) })
+                                }
+                                entry<PhotoExploreKey>(metadata = ListDetailSceneStrategy.detailPane()) {
+                                    PhotoExploreRoute(it, statusNavigation, onBack = { backStack.remove(it) })
+                                }
+                                entry<ThreadKey>(metadata = ListDetailSceneStrategy.detailPane()) {
+                                    ThreadRoute(it, statusNavigation)
+                                }
+                                entry<StatusListKey>(metadata = ListDetailSceneStrategy.detailPane()) {
+                                    StatusListRoute(it, statusNavigation)
+                                }
+                                entry<AccountKey>(metadata = ListDetailSceneStrategy.detailPane()) {
+                                    ProfileRoute(it, statusNavigation, ownTabs = ownTabs, stories = AppStoriesPlayer)
+                                }
+                                entry<PeopleKey>(metadata = ListDetailSceneStrategy.detailPane()) {
+                                    PeopleRoute(it, statusNavigation)
+                                }
+                                entry<TagKey>(metadata = ListDetailSceneStrategy.detailPane()) {
+                                    TagRoute(
+                                        it.name,
+                                        statusNavigation,
+                                        onBack = statusNavigation::back,
+                                        accountId = it.accountId,
+                                        handle = it.handle,
+                                    )
+                                }
+                            },
+                        )
+                        ContextBeside(readerId, current, statusNavigation, backStack::push)
+                    }
                 }
                 // the sound playing, docked above the navigation wherever the reader goes
                 nowPlaying(statusNavigation)

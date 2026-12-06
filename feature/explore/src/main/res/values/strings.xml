@@ -138,4 +138,12 @@
         <item quantity="one">Followed by %d person you follow</item>
         <item quantity="other">Followed by %d people you follow</item>
     </plurals>
+    <!-- Name of the column beside the feed on an extra-wide window, announced by a screen reader -->
+    <string name="context_title">Around you</string>
+    <!-- Heading of the trending hashtags in the column beside the feed -->
+    <string name="context_trending">Trending</string>
+    <!-- Heading of the people suggested to follow in the column beside the feed -->
+    <string name="context_people">Who to follow</string>
+    <!-- Heading of the person’s own lists in the column beside the feed -->
+    <string name="context_lists">Your lists</string>
 </resources>
