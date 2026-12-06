@@ -60,12 +60,20 @@ public data class ModeratorRole(val permissions: Long = 0) {
 
     val trends: Boolean get() = has(MANAGE_TAXONOMIES)
 
-    val any: Boolean get() = reports || accounts || trends
+    /** Which servers this one blocks or allows. */
+    val federation: Boolean get() = has(MANAGE_FEDERATION)
+
+    /** Which addresses and email domains are shut out. */
+    val blocks: Boolean get() = has(MANAGE_BLOCKS)
+
+    val any: Boolean get() = reports || accounts || trends || federation || blocks
 
     public companion object {
         /** Mastodon's `UserRole` flags: an administrator holds every permission. */
         public const val ADMINISTRATOR: Long = 1L shl 0
         public const val MANAGE_REPORTS: Long = 1L shl 4
+        public const val MANAGE_FEDERATION: Long = 1L shl 5
+        public const val MANAGE_BLOCKS: Long = 1L shl 7
         public const val MANAGE_TAXONOMIES: Long = 1L shl 8
         public const val MANAGE_USERS: Long = 1L shl 10
     }
@@ -168,3 +176,9 @@ public data class PublicDomainBlock(
 ) {
     val id: String get() = digest.ifEmpty { domain }
 }
+
+/** The lists of servers and addresses an administrator shuts out, or lets in. */
+public enum class ServerRuleList { DomainBlocks, DomainAllows, IpBlocks, EmailDomainBlocks }
+
+/** One entry of a [ServerRuleList]: the domain or address it holds, and its severity or comment. */
+public data class ServerRule(val id: String, val value: String, val detail: String = "")

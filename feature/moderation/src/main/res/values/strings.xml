@@ -102,4 +102,36 @@
     <string name="moderation_trends_allow">Allow</string>
     <!-- Button: the hashtag or post is kept off the trending lists -->
     <string name="moderation_trends_hide">Hide</string>
+    <!-- Tab of the moderation console with the servers and addresses the server blocks -->
+    <string name="moderation_tab_server">Server</string>
+    <!-- Heading: other servers this one blocks -->
+    <string name="moderation_rules_domain_blocks">Blocked servers</string>
+    <!-- Explains blocked servers -->
+    <string name="moderation_rules_domain_blocks_about">A suspended server is refused everything; a silenced one stays readable to its followers here but out of public timelines.</string>
+    <!-- Heading: other servers this one federates with when it only allows listed ones -->
+    <string name="moderation_rules_domain_allows">Allowed servers</string>
+    <!-- Explains allowed servers -->
+    <string name="moderation_rules_domain_allows_about">When your server federates only with servers it allows, these are the ones.</string>
+    <!-- Heading: internet addresses shut out of this server -->
+    <string name="moderation_rules_ip_blocks">Blocked IP addresses</string>
+    <!-- Explains blocked IP addresses -->
+    <string name="moderation_rules_ip_blocks_about">An address or range listed here can’t reach your server at all. Your own address can’t be blocked.</string>
+    <!-- Heading: email domains whose addresses are refused -->
+    <string name="moderation_rules_email_blocks">Blocked email domains</string>
+    <!-- Explains blocked email domains -->
+    <string name="moderation_rules_email_blocks_about">Email addresses at these domains are refused.</string>
+    <!-- Shown when one of the lists is empty -->
+    <string name="moderation_rules_none">None yet.</string>
+    <!-- Spoken label of the button removing an entry; %1$s is the server, address or domain -->
+    <string name="moderation_rules_remove_for">Remove %1$s</string>
+    <!-- Button adding the server, address or domain typed to the list -->
+    <string name="moderation_rules_add">Add</string>
+    <!-- Label of the field for a server or email domain -->
+    <string name="moderation_rules_domain">Domain</string>
+    <!-- Label of the field for an IP address or range -->
+    <string name="moderation_rules_ip">IP address or range</string>
+    <!-- Severity of a server block: refused entirely -->
+    <string name="moderation_rules_suspend">Suspend</string>
+    <!-- Severity of a server block: kept out of public timelines -->
+    <string name="moderation_rules_silence">Silence</string>
 </resources>

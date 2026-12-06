@@ -14,6 +14,7 @@ import social.aloha.core.model.AdminTag
 import social.aloha.core.model.InstanceActivityWeek
 import social.aloha.core.model.ModeratorRole
 import social.aloha.core.model.PublicDomainBlock
+import social.aloha.core.model.ServerRule
 import social.aloha.core.network.decoding.FlexibleIdSerializer
 import social.aloha.core.network.decoding.LenientBoolSerializer
 import social.aloha.core.network.decoding.LenientInstantSerializer
@@ -169,3 +170,21 @@ internal fun AdminTagDto.toDomain(): AdminTag {
         trendable = trendable,
     )
 }
+
+/** A domain block or allow, an IP block or an email-domain block: each names its value differently. */
+@Serializable
+internal data class ServerRuleDto(
+    @Serializable(with = FlexibleIdSerializer::class) val id: String,
+    @Serializable(with = LenientTextSerializer::class) val domain: String? = null,
+    @Serializable(with = LenientTextSerializer::class) val ip: String? = null,
+    @Serializable(with = LenientTextSerializer::class) val severity: String? = null,
+    @Serializable(with = LenientTextSerializer::class) val comment: String? = null,
+)
+
+internal fun ServerRuleDto.toDomain(): ServerRule = ServerRule(
+    id,
+    (domain ?: ip).orEmpty(),
+    comment?.takeIf { it.isNotBlank() } ?: severity?.takeUnless { it == NO_ACCESS }.orEmpty(),
+)
+
+private const val NO_ACCESS = "no_access"

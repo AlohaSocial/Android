@@ -53,6 +53,7 @@ import social.aloha.core.model.AdminAccount
 import social.aloha.core.model.AdminAccountAction
 import social.aloha.core.model.AdminReport
 import social.aloha.core.model.AdminTag
+import social.aloha.core.model.ServerRuleList
 import social.aloha.core.model.Status
 import social.aloha.core.navigation.ModerationKey
 import social.aloha.core.network.endpoints.AdminAccountEndpoints.Origin
@@ -90,6 +91,7 @@ public fun ModerationRoute(key: ModerationKey, onBack: () -> Unit, modifier: Mod
             onAct = viewModel::act,
             onLift = viewModel::lift,
             onReview = viewModel::review,
+            serverRules = { lists, snackbars -> ServerRulesTab(key.readerId, lists, snackbars) },
         ),
         viewModel::onRefusalShown,
         onBack,
@@ -109,6 +111,7 @@ internal class ModerationActions(
     val onAct: (id: String, AdminAccountAction) -> Unit = { _, _ -> },
     val onLift: (AdminAccount) -> Unit = {},
     val onReview: (TrendKind, id: String, approve: Boolean) -> Unit = { _, _, _ -> },
+    val serverRules: @Composable (List<ServerRuleList>, SnackbarHostState) -> Unit = { _, _ -> },
 )
 
 /** An account action waiting for the moderator's yes. */
@@ -157,6 +160,7 @@ internal fun ModerationScreen(
                     ModerationTab.Reports -> Reports(state, actions, confirm)
                     ModerationTab.Accounts -> Accounts(state, actions, confirm)
                     ModerationTab.Trends -> Trends(state, actions)
+                    ModerationTab.Server -> actions.serverRules(ruleListsOf(state.role), snackbars)
                 }
             }
             when {
@@ -188,6 +192,7 @@ private fun tabTitle(tab: ModerationTab): Int = when (tab) {
     ModerationTab.Reports -> R.string.moderation_tab_reports
     ModerationTab.Accounts -> R.string.moderation_tab_accounts
     ModerationTab.Trends -> R.string.moderation_tab_trends
+    ModerationTab.Server -> R.string.moderation_tab_server
 }
 
 @Composable

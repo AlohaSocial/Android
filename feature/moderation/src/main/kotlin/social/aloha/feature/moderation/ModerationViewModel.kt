@@ -36,7 +36,7 @@ import social.aloha.core.network.endpoints.AdminAccountEndpoints.Origin
 import social.aloha.core.network.endpoints.AdminAccountEndpoints.Standing
 import social.aloha.core.network.endpoints.ModerationEndpoints.TrendKind
 
-internal enum class ModerationTab { Reports, Accounts, Trends }
+internal enum class ModerationTab { Reports, Accounts, Trends, Server }
 
 /**
  * The console for one moderator. Each list is null until it arrived. [consent] while the account's token
@@ -67,6 +67,7 @@ internal data class ModerationState(
             ModerationTab.Reports.takeIf { role?.reports == true },
             ModerationTab.Accounts.takeIf { role?.accounts == true },
             ModerationTab.Trends.takeIf { role?.trends == true },
+            ModerationTab.Server.takeIf { ruleListsOf(role).isNotEmpty() },
         )
 }
 

@@ -7,10 +7,12 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import social.aloha.core.model.AdminAccountAction
+import social.aloha.core.model.ServerRuleList
 import social.aloha.core.network.Authentication
 import social.aloha.core.network.Body
 import social.aloha.core.network.Endpoint
 import social.aloha.core.network.HttpMethod
+import social.aloha.core.network.endpoints.AdminRuleEndpoints.Severity
 
 private fun Endpoint.formValue(name: String): String? = (body as? Body.Form)?.fields?.firstOrNull {
     it.name == name
@@ -19,6 +21,19 @@ private fun Endpoint.formValue(name: String): String? = (body as? Body.Form)?.fi
 private fun Endpoint.queryValue(name: String): String? = query.firstOrNull { it.name == name }?.value
 
 class ModerationEndpointsTest {
+    @Test
+    fun `each server list names its value as the server reads it`() {
+        val block = AdminRuleEndpoints.add(ServerRuleList.DomainBlocks, "spam.example", Severity.Silence).endpoint
+        assertEquals("api/v1/admin/domain_blocks", block.path)
+        assertEquals("silence", block.formValue("severity"))
+        val ip = AdminRuleEndpoints.add(ServerRuleList.IpBlocks, "192.0.2.0/24").endpoint
+        assertEquals("192.0.2.0/24", ip.formValue("ip"))
+        assertEquals("no_access", ip.formValue("severity"))
+        val removed = AdminRuleEndpoints.remove(ServerRuleList.EmailDomainBlocks, "4").endpoint
+        assertEquals(HttpMethod.DELETE, removed.method)
+        assertEquals("api/v1/admin/email_domain_blocks/4", removed.path)
+    }
+
     @Test
     fun `the reports queue defaults to unresolved and goes out on the bearer token`() {
         val endpoint = ModerationEndpoints.reports().endpoint
