@@ -19,8 +19,10 @@ import social.aloha.core.model.FilterAction
 import social.aloha.core.model.FilterContext
 import social.aloha.core.model.ReplyPolicy
 import social.aloha.core.model.StatusEvent
+import social.aloha.core.model.TalkCapabilities
 import social.aloha.core.model.TimelineFilters
 import social.aloha.core.model.TimelineSource
+import social.aloha.core.network.AlohaJson
 import social.aloha.core.network.Authentication
 import social.aloha.core.network.Body
 import social.aloha.core.network.Endpoint
@@ -85,6 +87,29 @@ class EndpointsTest {
         val endpoint = FilterEndpoints.create(draft(contexts)).endpoint
         val sent = endpoint.form().filter { it.name == "context[]" }.map { it.value }
         assertEquals(listOf("home", "notifications"), sent)
+    }
+
+    @Test
+    fun `a Talk room is a public one made through the session, its name cut to what Talk takes`() {
+        val endpoint = NextcloudEndpoints.createTalkRoom(4, "x".repeat(300)).endpoint
+        assertEquals(HttpMethod.POST, endpoint.method)
+        assertEquals("ocs/v2.php/apps/spreed/api/v4/room", endpoint.path)
+        assertEquals(Authentication.NextcloudSession, endpoint.authentication)
+        assertEquals("3", endpoint.formValue("roomType"))
+        assertEquals(255, endpoint.formValue("roomName")?.length)
+    }
+
+    @Test
+    fun `Talk's capabilities give the room API and whether calls can start, an old Talk none`() {
+        fun talk(spreed: String) = NextcloudEndpoints.talk().decoder.decode(
+            AlohaJson,
+            """{"ocs": {"data": {"capabilities": {"spreed": $spreed}}}}""",
+        ).value
+        assertEquals(TalkCapabilities(4, true), talk("""{"features": ["conversation-v3", "conversation-v4"]}"""))
+        val off = """{"features": ["conversation-v3"], "config": {"call": {"enabled": false}}}"""
+        assertEquals(TalkCapabilities(3, false), talk(off))
+        assertEquals(null, talk("""{"features": ["chat-v2"]}"""))
+        assertEquals(null, talk("[]"))
     }
 
     @Test

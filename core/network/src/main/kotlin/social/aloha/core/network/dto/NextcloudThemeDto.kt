@@ -39,6 +39,7 @@ internal data class OcsDataDto(
 internal data class CapabilitiesDto(
     @Serializable(with = ThemingOrNull::class) val theming: NextcloudThemeDto? = null,
     @Serializable(with = NotificationsCapabilityOrNull::class) val notifications: NotificationsCapabilityDto? = null,
+    @Serializable(with = SpreedOrNull::class) val spreed: SpreedDto? = null,
 )
 
 /** Present only to a signed-in request: an anonymous one never sees the notifications app. */
