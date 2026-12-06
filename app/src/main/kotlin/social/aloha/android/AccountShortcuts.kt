@@ -9,6 +9,7 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
+import javax.inject.Singleton
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.navigation.AppIntents
 import social.aloha.core.sync.AvatarSource
@@ -21,11 +22,23 @@ import social.aloha.core.sync.AvatarSource
  * `FLAG_ACTIVITY_CLEAR_TASK`, which would close whatever was open. The conversation shortcuts
  * notifications publish are left alone.
  */
+@Singleton
 class AccountShortcuts @Inject constructor(
     @ApplicationContext private val context: Context,
     private val avatars: AvatarSource,
 ) {
+    private var publishedUnder: String? = null
+
+    /** Publishes [accounts] again when the launcher entry the shortcuts belong to changed since, with the icon. */
+    suspend fun followLauncher(accounts: List<SignedInAccount>) {
+        if (launcher() != publishedUnder) publish(accounts)
+    }
+
+    private fun launcher(): String? =
+        context.packageManager.getLaunchIntentForPackage(context.packageName)?.component?.className
+
     suspend fun publish(accounts: List<SignedInAccount>) {
+        publishedUnder = launcher()
         val wanted = accounts.map { idOf(it.id) }.toSet()
         val gone = ShortcutManagerCompat.getShortcuts(
             context,

@@ -60,9 +60,19 @@ public object AppIntents {
     public fun compose(context: Context, accountId: String): Intent =
         launch(context, ACTION_COMPOSE, "compose/$accountId").putExtra(EXTRA_ACCOUNT, accountId)
 
+    /**
+     * The app's own activity, named directly rather than through the launcher alias, which picking
+     * another icon disables; null when the app has no launcher entry.
+     */
+    public fun launcher(context: Context): Intent? {
+        val packages = context.packageManager
+        val launch = packages.getLaunchIntentForPackage(context.packageName) ?: return null
+        val target = launch.component?.let { packages.getActivityInfo(it, 0).targetActivity }
+        return if (target == null) launch else launch.setClassName(context.packageName, target)
+    }
+
     private fun launch(context: Context, action: String, path: String): Intent = (
-        context.packageManager.getLaunchIntentForPackage(context.packageName)
-            ?: Intent().setPackage(context.packageName)
+        launcher(context) ?: Intent().setPackage(context.packageName)
         )
         .setAction(action)
         .setData(Uri.parse("aloha-intent:$path"))

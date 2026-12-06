@@ -754,4 +754,18 @@
     <string name="home_card_hide_today">Hide until tomorrow</string>
     <!-- Read aloud for the button that hides the weekly recap card above Home until next week -->
     <string name="home_card_hide_week">Hide until next week</string>
+    <!-- Heading above the choice of launcher icons in the Appearance settings -->
+    <string name="app_icon_title">App icon</string>
+    <!-- Name of the app’s own launcher icon, a coral hibiscus, read by a screen reader -->
+    <string name="app_icon_aloha">Aloha</string>
+    <!-- Name of the blue launcher icon, read by a screen reader -->
+    <string name="app_icon_ocean">Ocean</string>
+    <!-- Name of the green launcher icon, read by a screen reader -->
+    <string name="app_icon_forest">Forest</string>
+    <!-- Name of the purple launcher icon, read by a screen reader -->
+    <string name="app_icon_grape">Grape</string>
+    <!-- Name of the pink launcher icon, read by a screen reader -->
+    <string name="app_icon_rose">Rose</string>
+    <!-- Name of the grey launcher icon, read by a screen reader -->
+    <string name="app_icon_slate">Slate</string>
 </resources>

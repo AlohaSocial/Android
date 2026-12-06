@@ -110,7 +110,11 @@ internal object AppearanceSection : SettingsSection {
     override fun Content() {
         val viewModel: AppearanceViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
-        AppearanceContent(state, viewModel::change, viewModel::accountAccent)
+        Column {
+            AppearanceContent(state, viewModel::change, viewModel::accountAccent)
+            HorizontalDivider()
+            AppIconChoices()
+        }
     }
 }
 

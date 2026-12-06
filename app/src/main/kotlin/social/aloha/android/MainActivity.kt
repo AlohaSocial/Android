@@ -42,7 +42,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import social.aloha.core.data.AccountRepository
 import social.aloha.core.data.AppLockSettings
 import social.aloha.core.data.ServerCounts
 import social.aloha.core.datastore.ReadingPreferences
@@ -75,6 +77,10 @@ open class MainActivity : ComponentActivity() {
     @Inject lateinit var lock: AppLock
 
     @Inject lateinit var lockSettings: AppLockSettings
+
+    @Inject lateinit var shortcuts: AccountShortcuts
+
+    @Inject lateinit var accounts: AccountRepository
 
     // the screen lock's own confirmation, where Android 8 and 9 have no prompt that offers it
     private val confirmCredential = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -157,6 +163,7 @@ open class MainActivity : ComponentActivity() {
         if (started == 0 && !isChangingConfigurations) {
             sync.setForeground(false)
             lock.onAway()
+            lifecycleScope.launch { shortcuts.followLauncher(accounts.accounts.first()) }
         }
     }
 
