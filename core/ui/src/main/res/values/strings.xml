@@ -262,6 +262,8 @@
     <string name="status_menu_add_to_collection">Add to collection</string>
     <!-- Takes the reader's own post off their profile without deleting it -->
     <string name="status_menu_archive">Archive</string>
+    <!-- Menu item on the reader's own post: which servers it reached -->
+    <string name="status_menu_delivery">Where it was delivered</string>
     <!-- Menu item on one's own post: change it -->
     <string name="status_menu_edit">Edit</string>
     <!-- Menu item on one's own post: delete it -->

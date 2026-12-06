@@ -118,6 +118,7 @@ public enum class StatusMenuItem {
     Pin,
     AddToCollection,
     Archive,
+    Delivery,
     OpenInNewWindow,
 }
 

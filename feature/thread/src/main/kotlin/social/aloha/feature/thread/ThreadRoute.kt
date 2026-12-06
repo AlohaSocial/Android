@@ -68,7 +68,7 @@ public fun ThreadRoute(key: ThreadKey, navigation: ThreadNavigation, modifier: M
             onCopied = { scope.launch { snackbars.showSnackbar(copied) } },
             onDeleteAsked = { deleting = it },
             hasCollections = { state.hasCollections },
-            archive = { state.archive },
+            alohaSocial = { state.alohaSocial },
         ) {
             // the focused post is already open: a link to it shakes the list instead
             override fun onOpen(statusId: String) {

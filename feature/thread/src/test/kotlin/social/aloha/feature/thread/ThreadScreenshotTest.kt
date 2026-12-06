@@ -28,6 +28,9 @@ import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.designsystem.ThemeMode
 import social.aloha.core.designsystem.ThemeSettings
 import social.aloha.core.html.RichTextCache
+import social.aloha.core.model.DeliveryInstance
+import social.aloha.core.model.DeliveryReport
+import social.aloha.core.model.DeliveryState
 import social.aloha.core.model.Reaction
 import social.aloha.core.model.ReadingStyle
 import social.aloha.core.navigation.StatusListKind
@@ -214,5 +217,22 @@ class ThreadScreenshotTest {
     fun listFailed() = capture("thread-list-failed") {
         StatusListScreen(StatusListKind.Quotes, StatusListState.Failed(Trouble.Offline), NoActions, onBack = {
         }, onRetry = {})
+    }
+
+    @Test
+    fun delivery() = capture("thread-delivery") {
+        val report = DeliveryReport(
+            total = 4,
+            delivered = 2,
+            failing = 1,
+            abandoned = 1,
+            instances = listOf(
+                DeliveryInstance("gone.example", DeliveryState.Abandoned, tries = 9, last = StatusSamples.NOW),
+                DeliveryInstance("slow.example", DeliveryState.Failing, tries = 3, last = StatusSamples.NOW),
+                DeliveryInstance("mastodon.social", DeliveryState.Delivered, last = StatusSamples.NOW),
+                DeliveryInstance("pixelfed.social", DeliveryState.Delivered, last = StatusSamples.NOW),
+            ),
+        )
+        DeliveryScreen(DeliveryUiState.Shown(report, StatusSamples.NOW), onBack = {}, onRetry = {})
     }
 }

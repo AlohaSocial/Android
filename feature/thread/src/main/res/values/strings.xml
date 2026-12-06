@@ -135,4 +135,47 @@
     <string name="thread_translate">Translate thread</string>
     <!-- Thread menu: shows every post translated by Translate thread in its own language again -->
     <string name="thread_show_originals">Show originals</string>
+    <!-- Title of the screen listing which servers one of the reader's posts reached -->
+    <string name="delivery_title">Where it was delivered</string>
+    <!-- Shown when the server has no delivery record for the post -->
+    <string name="delivery_none">No deliveries on record. A post that reached nobody yet, or one older than the record, reports none.</string>
+    <!-- Summary: how many of all the servers the post was sent to have it. %1$d delivered, %2$d all -->
+    <plurals name="delivery_reached">
+        <item quantity="one">Delivered to %1$d of %2$d server</item>
+        <item quantity="other">Delivered to %1$d of %2$d servers</item>
+    </plurals>
+    <!-- How many servers the post is still being sent to -->
+    <plurals name="delivery_open">
+        <item quantity="one">%d server still to go</item>
+        <item quantity="other">%d servers still to go</item>
+    </plurals>
+    <!-- How many servers the server stopped trying to send the post to -->
+    <plurals name="delivery_abandoned">
+        <item quantity="one">%d server given up on</item>
+        <item quantity="other">%d servers given up on</item>
+    </plurals>
+    <!-- How many days the server keeps the delivery record -->
+    <plurals name="delivery_retention">
+        <item quantity="one">Your server keeps this record for %d day.</item>
+        <item quantity="other">Your server keeps this record for %d days.</item>
+    </plurals>
+    <!-- Delivery state of one server: it has the post -->
+    <string name="delivery_state_delivered">Delivered</string>
+    <!-- Delivery state of one server: the post is being sent now -->
+    <string name="delivery_state_sending">Sending</string>
+    <!-- Delivery state of one server: the post waits its turn to be sent -->
+    <string name="delivery_state_waiting">Waiting</string>
+    <!-- Delivery state of one server: sending failed and will be tried again -->
+    <string name="delivery_state_failing">Failing, trying again</string>
+    <!-- Delivery state of one server: the server stopped trying -->
+    <string name="delivery_state_abandoned">Given up</string>
+    <!-- How many times the server tried to send the post to one server -->
+    <plurals name="delivery_tries">
+        <item quantity="one">%d try</item>
+        <item quantity="other">%d tries</item>
+    </plurals>
+    <!-- When a delivery happened, for one less than a minute ago -->
+    <string name="delivery_just_now">just now</string>
+    <!-- Shown when the delivery record could not be loaded -->
+    <string name="delivery_error">Couldn’t load where this post was delivered.</string>
 </resources>

@@ -335,7 +335,7 @@ internal class ThreadViewModel @AssistedInject constructor(
             reactionEmoji = control.reactionEmoji.orEmpty(),
             threadOrder = control.threadOrder?.takeUnless { it == ThreadOrder.Oldest },
             hasCollections = account.capabilities.collections,
-            archive = account.capabilities.isNextcloudSocial,
+            alohaSocial = account.capabilities.isNextcloudSocial,
             archived = control.archived,
             history = control.history,
             actionFailed = control.actionFailed,

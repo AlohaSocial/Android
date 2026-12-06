@@ -22,6 +22,7 @@ import social.aloha.core.data.toAnswer
 import social.aloha.core.model.Account
 import social.aloha.core.model.Card
 import social.aloha.core.model.CustomEmoji
+import social.aloha.core.model.DeliveryReport
 import social.aloha.core.model.Reaction
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.model.Status
@@ -212,6 +213,10 @@ public class ThreadRepository(
                 ?.value?.let { sort -> ThreadOrder.of(sort).also { orders[account.id] = it } }
         }
     }
+
+    /** Where the reader's own post got to, server by server; Aloha Social only, and only for the author. */
+    public suspend fun delivery(account: SignedInAccount, statusId: String): Answer<DeliveryReport> =
+        clients.answer(account, StatusExtraEndpoints.delivery(statusId))
 
     public suspend fun quotes(account: SignedInAccount, statusId: String): Answer<List<Status>> =
         when (val answer = clients.answer(account, StatusExtraEndpoints.quotes(statusId))) {

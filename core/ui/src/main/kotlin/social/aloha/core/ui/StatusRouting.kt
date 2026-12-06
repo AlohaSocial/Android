@@ -30,6 +30,15 @@ public sealed interface ComposerStart {
     public data class Quote(val statusId: String) : ComposerStart
 }
 
+/** A page reached from a post that only some servers have. */
+public sealed interface StatusExtra {
+    /** The reader's collections, to put their post [statusId] into. */
+    public data class AddToCollection(val statusId: String) : StatusExtra
+
+    /** Where the reader's own post [statusId] was delivered, server by server. */
+    public data class Delivery(val statusId: String) : StatusExtra
+}
+
 /** Where a post sends the person: its thread, a profile by id or handle, a hashtag, or a reply to it. */
 public interface StatusNavigation {
     /** The thread of [statusId]; with [history], the post's edits open over it. */
@@ -54,8 +63,8 @@ public interface StatusNavigation {
     /** A report about account [accountId], known as [handle], about its post [statusId] when given. */
     public fun report(accountId: String, handle: String, statusId: String?)
 
-    /** The reader's collections, to put their post [statusId] into; only a server with collections offers it. */
-    public fun addToCollection(statusId: String) {}
+    /** A page about a post or what it carries, which only some servers have. */
+    public fun openExtra(extra: StatusExtra) {}
 
     /**
      * The media viewer on a post's [index]th attachment; without one, the post. [accountId] names the account
@@ -134,7 +143,8 @@ public data class DeleteRequest(val row: StatusRowUi, val redraft: Boolean)
  * @param onDeleteAsked the person asked to delete a post, or to write it again, which the screen
  *   confirms first.
  * @param hasCollections whether the reader's server keeps collections, which the reader's own posts can go into.
- * @param archive whether the reader's server archives posts: takes them off the profile, deleting nothing.
+ * @param alohaSocial whether the reader's server is Aloha Social, which archives the reader's own posts (off the
+ *   profile, deleting nothing) and reports where they were delivered.
  */
 public abstract class RoutedStatusActions(
     private val context: Context,
@@ -142,7 +152,7 @@ public abstract class RoutedStatusActions(
     private val onCopied: () -> Unit,
     private val onDeleteAsked: (DeleteRequest) -> Unit,
     private val hasCollections: () -> Boolean = { false },
-    private val archive: () -> Boolean = { false },
+    private val alohaSocial: () -> Boolean = { false },
 ) : StatusActions {
     override val quotes: Boolean get() = true
 
@@ -152,11 +162,11 @@ public abstract class RoutedStatusActions(
         get() = buildSet {
             addAll(SHARED)
             if (hasCollections()) add(StatusMenuItem.AddToCollection)
-            if (archive()) add(StatusMenuItem.Archive)
+            if (alohaSocial()) addAll(ALOHA_SOCIAL)
             if (navigation().newWindow != null) add(StatusMenuItem.OpenInNewWindow)
         }
 
-    /** Archives the reader's own post; only offered where [archive] says the server can. */
+    /** Archives the reader's own post; only offered where [alohaSocial] says the server can. */
     public open fun onArchive(row: StatusRowUi) {}
 
     public abstract fun onMute(row: StatusRowUi)
@@ -203,9 +213,11 @@ public abstract class RoutedStatusActions(
 
             StatusMenuItem.Report -> navigation().report(row.author.id, row.author.handle, row.statusId)
 
-            StatusMenuItem.AddToCollection -> navigation().addToCollection(row.statusId)
+            StatusMenuItem.AddToCollection -> navigation().openExtra(StatusExtra.AddToCollection(row.statusId))
 
             StatusMenuItem.Archive -> onArchive(row)
+
+            StatusMenuItem.Delivery -> navigation().openExtra(StatusExtra.Delivery(row.statusId))
 
             StatusMenuItem.OpenInNewWindow -> navigation().newWindow?.invoke(row.statusId, null)
 
@@ -225,6 +237,8 @@ private val SHARED = setOf(
     StatusMenuItem.Delete,
     StatusMenuItem.Report,
 )
+
+private val ALOHA_SOCIAL = setOf(StatusMenuItem.Archive, StatusMenuItem.Delivery)
 
 /**
  * Opens [url] in a Custom Tab, the browser's view inside the app. Only web links open: a post can carry

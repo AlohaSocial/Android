@@ -79,6 +79,7 @@ import social.aloha.core.navigation.CollectionKey
 import social.aloha.core.navigation.CollectionsKey
 import social.aloha.core.navigation.ComposerKey
 import social.aloha.core.navigation.ConversationsKey
+import social.aloha.core.navigation.DeliveryKey
 import social.aloha.core.navigation.DraftsKey
 import social.aloha.core.navigation.EditProfileKey
 import social.aloha.core.navigation.FeedsKey
@@ -122,6 +123,7 @@ import social.aloha.core.ui.ComposerStart
 import social.aloha.core.ui.LocalActAs
 import social.aloha.core.ui.LocalReadingStyle
 import social.aloha.core.ui.LocalReselections
+import social.aloha.core.ui.StatusExtra
 import social.aloha.core.ui.StatusNavigation
 import social.aloha.core.ui.openInBrowser
 import social.aloha.core.ui.openLink
@@ -171,6 +173,7 @@ import social.aloha.feature.settings.SettingsSectionRoute
 import social.aloha.feature.settings.YearRoute
 import social.aloha.feature.shorts.ShortsRoute
 import social.aloha.feature.stories.StoriesRail
+import social.aloha.feature.thread.DeliveryRoute
 import social.aloha.feature.thread.StatusListRoute
 import social.aloha.feature.thread.ThreadNavigation
 import social.aloha.feature.thread.ThreadRoute
@@ -351,8 +354,13 @@ fun AlohaApp(
                 backStack.push(ReportKey(readerId, accountId, handle, statusId))
             }
 
-            override fun addToCollection(statusId: String) {
-                backStack.push(AddToCollectionKey(readerId, statusId))
+            override fun openExtra(extra: StatusExtra) {
+                backStack.push(
+                    when (extra) {
+                        is StatusExtra.AddToCollection -> AddToCollectionKey(readerId, extra.statusId)
+                        is StatusExtra.Delivery -> DeliveryKey(readerId, extra.statusId)
+                    },
+                )
             }
 
             override fun openCollections() {
@@ -738,6 +746,7 @@ fun AlohaApp(
                                 )
                             }
                             entry<AddToCollectionKey> { AddToCollectionRoute(it, onBack = { backStack.remove(it) }) }
+                            entry<DeliveryKey> { DeliveryRoute(it, onBack = { backStack.remove(it) }) }
                             entry<WatchKey>(metadata = ListDetailSceneStrategy.detailPane()) {
                                 WatchRoute(it, statusNavigation, onBack = { backStack.remove(it) })
                             }

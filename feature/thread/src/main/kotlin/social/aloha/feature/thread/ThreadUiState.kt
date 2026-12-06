@@ -63,8 +63,8 @@ internal data class ThreadUiState(
     val reactionEmoji: List<CustomEmoji> = emptyList(),
     /** Whether the reader's server keeps collections, which the reader's own posts can go into. */
     val hasCollections: Boolean = false,
-    /** Whether the reader's server archives posts, which the reader's own posts can then be. */
-    val archive: Boolean = false,
+    /** Whether the reader's server is Aloha Social, with its archive and delivery report. */
+    val alohaSocial: Boolean = false,
     /** A post was just archived, which the screen confirms. */
     val archived: Boolean = false,
     /** The reader's own avatar, on the reply bar. */
