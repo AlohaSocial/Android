@@ -184,6 +184,12 @@ class StatusCardAccessibilityTest {
     }
 
     @Test
+    fun `an archived post is read out as archived`() {
+        show(StatusSamples.post().copy(archived = true))
+        compose.onNodeWithContentDescription("Archived", substring = true).assertExists()
+    }
+
+    @Test
     fun `an edited post offers its edit history`() {
         show(StatusSamples.direct)
         perform("Edit history")

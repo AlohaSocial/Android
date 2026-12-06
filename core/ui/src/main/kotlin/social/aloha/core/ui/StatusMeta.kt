@@ -98,6 +98,7 @@ private fun approvalLabel(approval: ReplyApproval?): Int? = when (approval) {
 internal fun spokenMeta(row: StatusRowUi): List<String> = listOfNotNull(
     taggedText(row.tagged),
     row.place?.let { stringResource(R.string.status_place, it.label) },
+    stringResource(R.string.status_archived).takeIf { row.archived },
     stringResource(R.string.status_ai_generated).takeIf { row.marks.aiGenerated },
     approvalLabel(row.marks.approval)?.let { stringResource(it) },
     stringResource(R.string.status_delivery_held).takeIf { row.marks.held },
