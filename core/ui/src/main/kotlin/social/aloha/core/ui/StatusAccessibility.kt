@@ -30,26 +30,12 @@ internal fun menuItems(
     add(Triple(StatusMenuItem.TranslationLanguage, AlohaIcons.Translate, R.string.status_translation_get_language))
     val mute = if (row.state.muted) R.string.status_menu_unmute_conversation else R.string.status_menu_mute_conversation
     add(Triple(StatusMenuItem.MuteConversation, AlohaIcons.MuteConversation, mute))
+    if (row.replyHiding.mayHide) {
+        val hide = if (row.replyHiding.hidden) R.string.status_menu_unhide_reply else R.string.status_menu_hide_reply
+        add(Triple(StatusMenuItem.HideReply, AlohaIcons.Sensitive, hide))
+    }
     if (row.isOwn) {
-        add(
-            Triple(
-                StatusMenuItem.Pin,
-                AlohaIcons.Pinned,
-                if (row.state.pinned) R.string.status_menu_unpin else R.string.status_menu_pin,
-            ),
-        )
-        // only the author's own posts with pictures go into their collections
-        if (row.media.isNotEmpty()) {
-            add(Triple(StatusMenuItem.AddToCollection, AlohaIcons.Collection, R.string.status_menu_add_to_collection))
-            add(Triple(StatusMenuItem.TagPeople, AlohaIcons.Members, R.string.status_menu_tag_people))
-        }
-        add(Triple(StatusMenuItem.Archive, AlohaIcons.Archived, R.string.status_menu_archive))
-        add(Triple(StatusMenuItem.Delivery, AlohaIcons.Send, R.string.status_menu_delivery))
-        add(Triple(StatusMenuItem.QuotePolicy, AlohaIcons.Quote, R.string.status_menu_quote_policy))
-        add(Triple(StatusMenuItem.ReplyPolicy, AlohaIcons.Reply, R.string.status_menu_reply_policy))
-        add(Triple(StatusMenuItem.Edit, AlohaIcons.Edited, R.string.status_menu_edit))
-        add(Triple(StatusMenuItem.Redraft, AlohaIcons.Redraft, R.string.status_menu_redraft))
-        add(Triple(StatusMenuItem.Delete, AlohaIcons.Delete, R.string.status_menu_delete))
+        addAll(ownItems(row))
     } else {
         if (row.quote?.ofReader == true) {
             add(Triple(StatusMenuItem.DetachQuote, AlohaIcons.Remove, R.string.status_menu_detach_quote))
@@ -58,6 +44,28 @@ internal fun menuItems(
         add(Triple(StatusMenuItem.Report, AlohaIcons.Report, R.string.status_menu_report))
     }
 }.filter { it.first in available }
+
+private fun ownItems(row: StatusRowUi): List<Triple<StatusMenuItem, ImageVector, Int>> = buildList {
+    add(
+        Triple(
+            StatusMenuItem.Pin,
+            AlohaIcons.Pinned,
+            if (row.state.pinned) R.string.status_menu_unpin else R.string.status_menu_pin,
+        ),
+    )
+    // only the author's own posts with pictures go into their collections
+    if (row.media.isNotEmpty()) {
+        add(Triple(StatusMenuItem.AddToCollection, AlohaIcons.Collection, R.string.status_menu_add_to_collection))
+        add(Triple(StatusMenuItem.TagPeople, AlohaIcons.Members, R.string.status_menu_tag_people))
+    }
+    add(Triple(StatusMenuItem.Archive, AlohaIcons.Archived, R.string.status_menu_archive))
+    add(Triple(StatusMenuItem.Delivery, AlohaIcons.Send, R.string.status_menu_delivery))
+    add(Triple(StatusMenuItem.QuotePolicy, AlohaIcons.Quote, R.string.status_menu_quote_policy))
+    add(Triple(StatusMenuItem.ReplyPolicy, AlohaIcons.Reply, R.string.status_menu_reply_policy))
+    add(Triple(StatusMenuItem.Edit, AlohaIcons.Edited, R.string.status_menu_edit))
+    add(Triple(StatusMenuItem.Redraft, AlohaIcons.Redraft, R.string.status_menu_redraft))
+    add(Triple(StatusMenuItem.Delete, AlohaIcons.Delete, R.string.status_menu_delete))
+}
 
 /** Who, when and what was said; the content warning instead of the body while it is closed. */
 @Composable

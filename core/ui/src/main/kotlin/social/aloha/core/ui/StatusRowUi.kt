@@ -68,6 +68,8 @@ public data class StatusRowUi(
     val quoteAccess: QuoteAccess = QuoteAccess.Link,
     /** The words a filter matched, painted once the reader shows the filtered post anyway. */
     val filterMatches: List<String> = emptyList(),
+    /** Whether the author of the conversation's first post hid this reply, and whether the reader is that author. */
+    val replyHiding: ReplyHiding = ReplyHiding(),
     /** The body is nothing but one to three emoji, drawn at [LARGE_EMOJI_SCALE] times the text size. */
     val largeEmoji: Boolean = false,
 ) {
@@ -92,6 +94,9 @@ public data class StatusRowUi(
         /** Whether the quoted post is the reader's own, which they may detach from the quoting one. */
         val ofReader: Boolean = false,
     )
+
+    /** Whether a reply is [hidden] by the author of its conversation, who alone [mayHide] it or show it again. */
+    public data class ReplyHiding(val hidden: Boolean = false, val mayHide: Boolean = false)
 
     public data class Counts(val replies: Int, val boosts: Int, val favourites: Int, val dislikes: Int)
 
@@ -139,9 +144,8 @@ public class StatusRowMapper(private val cache: RichTextCache, private val color
         filterWarning: List<String>? = null,
         showContext: Boolean = true,
         filterMatches: List<String> = emptyList(),
-    ): StatusRowUi {
-        val shown = status.displayed
-        return StatusRowUi(
+    ): StatusRowUi = status.displayed.let { shown ->
+        StatusRowUi(
             rowId = status.id,
             statusId = shown.id,
             url = shown.url ?: shown.uri.takeIf { it.isNotEmpty() },
@@ -176,6 +180,7 @@ public class StatusRowMapper(private val cache: RichTextCache, private val color
             event = shown.event,
             articleTitle = shown.article?.title,
             filterMatches = filterMatches,
+            replyHiding = StatusRowUi.ReplyHiding(shown.hiddenByAuthor == true, shown.canHide == true),
             quoteAccess = quoteAccess(shown, viewerAccountId != null && shown.account.id == viewerAccountId),
         )
     }

@@ -42,6 +42,18 @@ class DtoDecodingTest {
     private fun decodeStatus(json: String): Status = StatusEndpoints.status("1").decode(json).value
 
     @Test
+    fun `a reply the conversation's author hid says so in the context asked with hidden replies`() {
+        val request = StatusEndpoints.context("1", withHidden = true)
+        assertEquals("true", request.endpoint.query.single { it.name == "with_hidden" }.value)
+        assertTrue(StatusEndpoints.context("1").endpoint.query.isEmpty())
+        val reply = status(""", "hidden_by_author": true, "can_hide": true""", id = "2")
+        val context = request.decode("""{"ancestors": [${status()}], "descendants": [$reply]}""").value
+        assertEquals(true, context.descendants.single().hiddenByAuthor)
+        assertEquals(true, context.descendants.single().canHide)
+        assertNull(context.ancestors.single().hiddenByAuthor)
+    }
+
+    @Test
     fun `an account with an empty avatar has none, and a numeric id keeps every digit`() {
         val account = decodeStatus(status()).account
         assertNull(account.avatar)

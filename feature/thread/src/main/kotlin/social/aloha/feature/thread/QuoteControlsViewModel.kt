@@ -76,6 +76,10 @@ internal class QuoteControlsViewModel @AssistedInject constructor(
         }
     }
 
+    fun onHideReply(statusId: String, hidden: Boolean) = change(statusId) { account, status ->
+        interactions.hideReply(account, status, hidden)
+    }
+
     fun onAskDetach(statusId: String) = state.update { it.copy(asking = QuoteAsk.Detach(statusId)) }
 
     fun onDismiss() = state.update { it.copy(asking = null) }

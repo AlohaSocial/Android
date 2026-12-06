@@ -22,6 +22,9 @@ import kotlinx.serialization.Transient
  * @property quoteApproval what quoting this post comes to for the reader (`automatic`, `manual`, `denied`,
  *   `unknown`), where the server answers for them, as Mastodon's `quote_approval.current_user`.
  * @property quotesCount how many posts quote this one; null when the server does not say.
+ * @property hiddenByAuthor whether the author of the conversation's first post hid this reply, on Aloha Social
+ *   in a conversation; null anywhere else.
+ * @property canHide whether the reader may hide this reply, being that author; null outside a conversation.
  * @property replyPolicy who may reply, Aloha Social's `reply_policy` (see [ReplyPolicy]), on the reader's own
  *   posts there; null elsewhere.
  * @property archived off the profile, not deleted; null when the server does not say.
@@ -75,6 +78,8 @@ public data class Status(
     val disliked: Boolean = false,
     val quotesCount: Int? = null,
     val replyPolicy: String? = null,
+    val hiddenByAuthor: Boolean? = null,
+    val canHide: Boolean? = null,
     val archived: Boolean? = null,
     val place: StatusPlace? = null,
     /** The people its author named in its pictures, Pixelfed's `tagged_people`. */

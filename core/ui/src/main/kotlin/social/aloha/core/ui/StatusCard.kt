@@ -122,6 +122,7 @@ public enum class StatusMenuItem {
     TagPeople,
     QuotePolicy,
     ReplyPolicy,
+    HideReply,
     DetachQuote,
     OpenInNewWindow,
 }
@@ -162,7 +163,7 @@ public fun StatusCard(
     }
     val hiding = rememberHiding(translatedRow, focused)
     val warning = translatedRow.filterWarning
-    if (warning != null && !hiding.filterRevealed) {
+    if (translatedRow.heldBack && !hiding.filterRevealed) {
         FilteredPlaceholder(warning, onReveal = hiding.onFilterReveal, modifier = modifier)
         return
     }
@@ -334,16 +335,17 @@ public fun Avatar(url: String?, size: Dp, modifier: Modifier = Modifier) {
 
 /** A post a filter warns about, in its place: the filters' names, with their dotted edge. */
 @Composable
-private fun FilteredPlaceholder(titles: List<String>, onReveal: () -> Unit, modifier: Modifier) {
+private fun FilteredPlaceholder(titles: List<String>?, onReveal: () -> Unit, modifier: Modifier) {
     HiddenCard(
         HiddenEdge.Filter,
-        AlohaIcons.Filtered,
+        if (titles == null) AlohaIcons.Sensitive else AlohaIcons.Filtered,
         stringResource(R.string.status_filtered_show),
         onReveal,
         modifier.padding(horizontal = AlohaSpacing.m, vertical = AlohaSpacing.xs),
     ) {
         Text(
-            stringResource(R.string.status_filtered, titles.joinToString()),
+            titles?.let { stringResource(R.string.status_filtered, it.joinToString()) }
+                ?: stringResource(R.string.status_hidden_by_author),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),

@@ -137,6 +137,18 @@ public class StatusInteractions @Inject constructor(
         (clients.answer(account, StatusExtraEndpoints.archive(status.id)) as? Answer.Missed)?.error
 
     /**
+     * Hides the reply [status] from the conversation of the reader's own post, or shows it again unless
+     * [hidden]; the stored copy is marked once the server agreed.
+     */
+    public suspend fun hideReply(account: SignedInAccount, status: Status, hidden: Boolean): ApiError? {
+        val action = if (hidden) StatusAction.HideReply else StatusAction.UnhideReply
+        return when (val answer = clients.answer(account, StatusEndpoints.action(status.id, action))) {
+            is Answer.Got -> null.also { statuses.save(account.id, status.copy(hiddenByAuthor = hidden)) }
+            is Answer.Missed -> answer.error
+        }
+    }
+
+    /**
      * Who may [quote] and who may [reply] to the reader's own [status] from now on, each where given; the post
      * the server answers with is stored.
      */

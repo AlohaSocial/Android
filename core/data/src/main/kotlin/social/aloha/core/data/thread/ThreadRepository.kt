@@ -111,7 +111,9 @@ public class ThreadRepository(
 
     /** The conversation around [focused], its posts stored; [focused] is taken as it is and not stored. */
     public suspend fun context(account: SignedInAccount, focused: Status): Answer<Conversation> {
-        val read = clients.forAccount(account)?.filled(StatusEndpoints.context(focused.id)).toAnswer()
+        val read = clients.forAccount(account)?.filled(
+            StatusEndpoints.context(focused.id, withHidden = account.capabilities.isNextcloudSocial),
+        ).toAnswer()
         return when (read) {
             is Answer.Got -> {
                 val context = read.value.value

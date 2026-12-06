@@ -347,4 +347,10 @@
     <string name="reply_policy_cancel">Cancel</string>
     <!-- Menu item on the reader’s own post: change who may reply to it -->
     <string name="status_menu_reply_policy">Who can reply</string>
+    <!-- Stands in for a reply the author of the conversation hid; tapping it shows the reply -->
+    <string name="status_hidden_by_author">Hidden by the author</string>
+    <!-- Menu item on a reply in the reader’s own conversation: hide it from the conversation -->
+    <string name="status_menu_hide_reply">Hide reply</string>
+    <!-- Menu item on a reply the reader hid from their conversation: show it there again -->
+    <string name="status_menu_unhide_reply">Show reply again</string>
 </resources>
