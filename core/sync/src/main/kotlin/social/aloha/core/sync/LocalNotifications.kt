@@ -117,7 +117,8 @@ public class LocalNotifications @Inject constructor(
 
     /** Forgets everything [accountId] had on the device: its notifications, its channels, its conversations. */
     public fun forget(accountId: String) {
-        manager.activeNotifications.filter { it.tag == tag(accountId) }.forEach { manager.cancel(it.tag, it.id) }
+        val tags = setOf(tag(accountId), pollCountdownTag(accountId))
+        manager.activeNotifications.filter { it.tag in tags }.forEach { manager.cancel(it.tag, it.id) }
         context.getSystemService<NotificationManager>()?.deleteNotificationChannelGroup(group(accountId))
         val conversations = ShortcutManagerCompat.getDynamicShortcuts(context).map { it.id }
             .filter { it.startsWith(conversationPrefix(accountId)) }

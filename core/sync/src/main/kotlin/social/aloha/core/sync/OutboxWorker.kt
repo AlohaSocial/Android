@@ -48,6 +48,7 @@ internal class OutboxWorker @AssistedInject constructor(
     private val media: MediaRepository,
     private val outbox: Outbox,
     private val sender: PostSender,
+    private val countdown: PollCountdown,
 ) : CoroutineWorker(context, params) {
     private val notifications = OutboxNotifications(context)
 
@@ -68,29 +69,31 @@ internal class OutboxWorker @AssistedInject constructor(
                 Result.success()
             } else {
                 val sent = send(account, entry)
-                settle(account, entry, sent.error, sent.rest)
+                settle(account, entry, sent.error, sent.post)
             }
         }
         return outcome
     }
 
     /**
-     * Where [entry] goes after sending stopped at [error], [rest] the segments after it not sent; the
-     * result the work ends with, or null to go on.
+     * Where [entry] goes after sending [post] stopped at [error]; the result the work ends with, or null
+     * to go on. A poll sent whole counts down to its closing.
      */
     private suspend fun settle(
         account: SignedInAccount,
         entry: OutboxEntry,
         error: ApiError?,
-        rest: DraftPost?,
+        post: DraftPost,
     ): Result? = when {
         error == null -> {
             outbox.sent(entry.id)
+            countdown.show(account.id, post)
             null
         }
 
         error.heldForReview -> {
             Timber.tag(LogArea.Compose.name).i("Post %s held for review", entry.id)
+            val rest = Sent(post, error).rest
             outbox.sent(entry.id, rest)
             notifications.held(account.id, entry, rest?.segments?.size ?: 0, error.heldReason)
             null

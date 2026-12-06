@@ -70,6 +70,7 @@ import social.aloha.core.model.Visibility
 import social.aloha.core.model.Writing
 import social.aloha.core.navigation.ComposerKey
 import social.aloha.core.sync.MediaUploads
+import social.aloha.core.sync.PollCountdown
 import social.aloha.core.sync.PostQueue
 
 /**
@@ -95,6 +96,7 @@ internal class ComposerViewModel @AssistedInject constructor(
     stories: Stories,
     intelligence: Intelligence,
     intelligenceChoices: IntelligencePreferences,
+    countdown: PollCountdown,
 ) : ViewModel() {
     @AssistedFactory
     interface Factory {
@@ -153,7 +155,9 @@ internal class ComposerViewModel @AssistedInject constructor(
     val quoting = Quoting(compose, preferences, control, viewModelScope) { onPost() }
     private val completions = Completions(compose, viewModelScope)
     private val languages = LanguageDetection(context)
-    private val poster = ThreadPoster(sender, interactions, gameWords(context))
+    private val poster = ThreadPoster(sender, interactions, gameWords(context)) { account, post ->
+        countdown.show(account.id, post)
+    }
 
     /** The post kept as a draft while it is written, and when the composer closes. */
     val drafts = DraftKeeper(outbox, queue, appScope, key.draftId, editing = key.editId != null)

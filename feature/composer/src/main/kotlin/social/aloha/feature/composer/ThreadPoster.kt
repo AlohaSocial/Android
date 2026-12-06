@@ -18,7 +18,7 @@ import social.aloha.core.network.ApiError
  * result of every game it played, for as long as it and the post stay as written: sending again
  * after a timeout carries the same key, so the server answers with the post it already made rather
  * than making a second, and a die rolled once stays rolled. Any change mints a new key and plays its
- * games afresh. A segment held for review ends the thread there.
+ * games afresh. A segment held for review ends the thread there. [onSent] hears of every new post sent whole.
  */
 internal class ThreadPoster(
     private val sender: PostSender,
@@ -26,6 +26,7 @@ internal class ThreadPoster(
     private val words: ComposerGames.Words,
     private val random: () -> Double = Math::random,
     private val newKey: () -> String = { UUID.randomUUID().toString() },
+    private val onSent: (SignedInAccount, DraftPost) -> Unit = { _, _ -> },
 ) {
     private class Minted(val written: Any, val key: String, val text: String)
 
@@ -99,6 +100,7 @@ internal class ThreadPoster(
                 onPosted(posted)
             }
         }
+        if (sent.error == null) onSent(account, sent.post)
         return sent.error?.let {
             if (it.heldForReview) PostFailure.Held(sent.rest, it.heldReason, post.replaces != null) else failureOf(it)
         }

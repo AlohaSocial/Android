@@ -68,6 +68,7 @@ import social.aloha.core.model.Writing
 import social.aloha.core.navigation.ComposerKey
 import social.aloha.core.network.RateLimiter
 import social.aloha.core.sync.MediaUploads
+import social.aloha.core.sync.PollCountdown
 import social.aloha.core.sync.PostQueue
 import social.aloha.core.testing.FakeSecretCipher
 import social.aloha.core.testing.InMemoryDataStore
@@ -350,6 +351,7 @@ internal abstract class ComposerTestSetup {
             Stories(clients, clock),
             intelligence,
             choices,
+            PollCountdown(context, clock),
         ).also(opened::add)
     }
 

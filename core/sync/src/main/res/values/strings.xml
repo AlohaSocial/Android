@@ -193,4 +193,10 @@
     <string name="notifications_story_comment">%s replied to your story</string>
     <!-- %s is who tagged the person in a photo of a post -->
     <string name="notifications_tagged">%s tagged you in a photo</string>
+    <!-- Notification channel for the countdown to the person’s own poll closing, shown in system settings -->
+    <string name="poll_countdown_channel">Your polls</string>
+    <!-- Description of the notification channel that counts down to the person’s own poll closing -->
+    <string name="poll_countdown_channel_description">Counts down to a poll you posted closing</string>
+    <!-- Title of the ongoing notification, followed by a timer counting down to the person’s poll closing -->
+    <string name="poll_countdown_title">Your poll closes in</string>
 </resources>
