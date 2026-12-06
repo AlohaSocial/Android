@@ -355,4 +355,8 @@
     <string name="status_menu_unhide_reply">Show reply again</string>
     <!-- Quiet label on a post that says it was made with AI -->
     <string name="status_ai_generated">Made with AI</string>
+    <!-- Label on the reader’s reply that the other server has not approved yet -->
+    <string name="status_reply_pending">Waiting for approval</string>
+    <!-- Label on the reader’s reply that the other server did not approve -->
+    <string name="status_reply_rejected">Reply not approved</string>
 </resources>

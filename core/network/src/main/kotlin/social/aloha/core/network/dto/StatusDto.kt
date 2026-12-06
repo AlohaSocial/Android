@@ -7,6 +7,8 @@ import java.time.Instant
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import social.aloha.core.model.AllowedInteractions
+import social.aloha.core.model.ReplyApproval
 import social.aloha.core.model.Status
 import social.aloha.core.model.TaggedPerson
 import social.aloha.core.model.Visibility
@@ -75,6 +77,8 @@ internal data class StatusDto(
     @SerialName("hidden_by_author") val hiddenByAuthor: Boolean? = null,
     @SerialName("can_hide") val canHide: Boolean? = null,
     @SerialName("ai_generated") val aiGenerated: Boolean? = null,
+    @SerialName("reply_approval") val replyApproval: ReplyApprovalDto? = null,
+    @SerialName("interaction_policy") val allowed: AllowedInteractionsDto? = null,
     @Serializable(with = OptionalBoolSerializer::class) val archived: Boolean? = null,
     @Serializable(with = StatusPlaceOrNull::class) val place: StatusPlaceDto? = null,
     @SerialName("tagged_people") @Serializable(with = TaggedPeopleSerializer::class)
@@ -135,6 +139,8 @@ internal fun StatusDto.toDomain(): Status = Status(
     hiddenByAuthor = hiddenByAuthor,
     canHide = canHide,
     aiGenerated = aiGenerated,
+    replyApproval = ReplyApproval.of(replyApproval?.state),
+    allowed = allowed?.let { AllowedInteractions(it.reply ?: true, it.boost ?: true, it.like ?: true) },
     archived = archived,
     place = place?.toDomain(),
     taggedPeople = taggedPeople,

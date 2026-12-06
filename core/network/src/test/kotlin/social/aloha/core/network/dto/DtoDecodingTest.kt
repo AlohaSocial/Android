@@ -10,10 +10,12 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import social.aloha.core.model.AllowedInteractions
 import social.aloha.core.model.AttachmentKind
 import social.aloha.core.model.DirectMessagesFrom
 import social.aloha.core.model.ModerationWarning
 import social.aloha.core.model.NotificationKind
+import social.aloha.core.model.ReplyApproval
 import social.aloha.core.model.SeveranceEvent
 import social.aloha.core.model.Status
 import social.aloha.core.model.StatusArticle
@@ -80,6 +82,16 @@ class DtoDecodingTest {
         assertTrue(policy.decode("""{"for_new_accounts": "filter", "notice": true}""").value.notice)
         assertFalse(policy.decode("""{}""").value.notice)
         assertEquals("alice", NotificationFilteringEndpoints.allowed().decode("[$ACCOUNT]").value.single().acct)
+    }
+
+    @Test
+    fun `a reply's approval and what the author's server allows are read, and silence allows`() {
+        val extra = """, "reply_approval": {"policy": "", "state": "pending"},
+            "interaction_policy": {"like": false}"""
+        val status = decodeStatus(status(extra))
+        assertEquals(ReplyApproval.Pending, status.replyApproval)
+        assertEquals(AllowedInteractions(like = false), status.allowed)
+        assertNull(decodeStatus(status()).allowed)
     }
 
     @Test

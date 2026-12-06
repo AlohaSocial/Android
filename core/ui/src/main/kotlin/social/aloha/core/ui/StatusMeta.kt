@@ -46,20 +46,24 @@ import coil3.compose.AsyncImage
 import java.text.NumberFormat
 import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.designsystem.AlohaSpacing
+import social.aloha.core.model.AllowedInteractions
 import social.aloha.core.model.AttachmentKind
 import social.aloha.core.model.Card
 import social.aloha.core.model.MediaAttachment
 import social.aloha.core.model.Poll
 import social.aloha.core.model.Reaction
+import social.aloha.core.model.ReplyApproval
 import social.aloha.core.model.SensitiveMediaPolicy
 import social.aloha.core.model.StatusPlace
 
-/** The place, tagged people and archive marks under a post; the place opens its posts through [onPlace]. */
+/**
+ * The place, tagged people, archive, AI and reply approval marks under a post; the place opens its posts
+ * through [onPlace].
+ */
 @Composable
 internal fun MetaChips(row: StatusRowUi, onPlace: (StatusPlace) -> Unit = {}) {
+    if (!row.hasMeta) return
     val place = row.place
-    val labelled = row.archived || row.marks.aiGenerated
-    if (place == null && !labelled && row.tagged.isEmpty()) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AlohaSpacing.xs)) {
         if (place != null) {
             val open = stringResource(R.string.status_place_open)
@@ -68,7 +72,17 @@ internal fun MetaChips(row: StatusRowUi, onPlace: (StatusPlace) -> Unit = {}) {
         taggedText(row.tagged)?.let { MetaLabel(AlohaIcons.Members, it) }
         if (row.archived) MetaLabel(AlohaIcons.Archived, stringResource(R.string.status_archived))
         if (row.marks.aiGenerated) MetaLabel(AlohaIcons.Intelligence, stringResource(R.string.status_ai_generated))
+        approvalLabel(row.marks.approval)?.let { MetaLabel(AlohaIcons.Reply, stringResource(it)) }
     }
+}
+
+private val StatusRowUi.hasMeta: Boolean
+    get() = place != null || tagged.isNotEmpty() || archived || marks.aiGenerated || marks.approval != null
+
+private fun approvalLabel(approval: ReplyApproval?): Int? = when (approval) {
+    ReplyApproval.Pending -> R.string.status_reply_pending
+    ReplyApproval.Rejected -> R.string.status_reply_rejected
+    ReplyApproval.Approved, null -> null
 }
 
 /** The marks [MetaChips] shows under a post, as a screen reader says them. */
@@ -77,6 +91,7 @@ internal fun spokenMeta(row: StatusRowUi): List<String> = listOfNotNull(
     taggedText(row.tagged),
     row.place?.let { stringResource(R.string.status_place, it.label) },
     stringResource(R.string.status_ai_generated).takeIf { row.marks.aiGenerated },
+    approvalLabel(row.marks.approval)?.let { stringResource(it) },
 )
 
 /** Who is in a post's pictures: "With Ana", or the first two names and how many more; null for nobody. */

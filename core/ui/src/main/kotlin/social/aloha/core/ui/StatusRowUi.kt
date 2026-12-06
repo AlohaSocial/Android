@@ -9,11 +9,13 @@ import java.time.Instant
 import social.aloha.core.html.RichTextCache
 import social.aloha.core.html.StatusHtmlParser
 import social.aloha.core.model.Account
+import social.aloha.core.model.AllowedInteractions
 import social.aloha.core.model.Card
 import social.aloha.core.model.CustomEmoji
 import social.aloha.core.model.MediaAttachment
 import social.aloha.core.model.Poll
 import social.aloha.core.model.Reaction
+import social.aloha.core.model.ReplyApproval
 import social.aloha.core.model.Status
 import social.aloha.core.model.StatusEvent
 import social.aloha.core.model.StatusPlace
@@ -99,7 +101,15 @@ public data class StatusRowUi(
      * Whether a reply is [hidden] by the author of its conversation, who alone [mayHide] it or show it again,
      * and whether the post says it was made with AI, [aiGenerated].
      */
-    public data class Marks(val hidden: Boolean = false, val mayHide: Boolean = false, val aiGenerated: Boolean = false)
+    public data class Marks(
+        val hidden: Boolean = false,
+        val mayHide: Boolean = false,
+        val aiGenerated: Boolean = false,
+        /** Where the reader's reply stands with a server that approves replies. */
+        val approval: ReplyApproval? = null,
+        /** What the author's server lets the reader do; taking back what was done is never refused. */
+        val allowed: AllowedInteractions = AllowedInteractions(),
+    )
 
     public data class Counts(val replies: Int, val boosts: Int, val favourites: Int, val dislikes: Int)
 
@@ -133,6 +143,15 @@ public data class StatusRowUi(
         public data object Replying : ContextLine
     }
 }
+
+/** Whether the author's server lets the reader reply. */
+public val StatusRowUi.mayReply: Boolean get() = marks.allowed.reply
+
+/** Whether the reader may boost, or take a boost back, which is never refused. */
+public val StatusRowUi.mayBoost: Boolean get() = marks.allowed.boost || state.boosted
+
+/** Whether the reader may favourite, or take a favourite back, which is never refused. */
+public val StatusRowUi.mayFavourite: Boolean get() = marks.allowed.like || state.favourited
 
 /**
  * Builds [StatusRowUi] from a status. Pure apart from the parse cache, so a timeline maps a page on a
@@ -183,7 +202,7 @@ public class StatusRowMapper(private val cache: RichTextCache, private val color
             event = shown.event,
             articleTitle = shown.article?.title,
             filterMatches = filterMatches,
-            marks = StatusRowUi.Marks(shown.hiddenByAuthor == true, shown.canHide == true, shown.aiGenerated == true),
+            marks = marksOf(shown),
             quoteAccess = quoteAccess(shown, viewerAccountId != null && shown.account.id == viewerAccountId),
         )
     }
@@ -264,6 +283,14 @@ internal fun quoteAccess(shown: Status, own: Boolean): QuoteAccess = when {
     shown.quoteApproval != null || shown.quoteApprovalPolicy != null -> QuoteAccess.Quote
     else -> QuoteAccess.Link
 }
+
+private fun marksOf(shown: Status) = StatusRowUi.Marks(
+    hidden = shown.hiddenByAuthor == true,
+    mayHide = shown.canHide == true,
+    aiGenerated = shown.aiGenerated == true,
+    approval = shown.replyApproval?.takeIf { it != ReplyApproval.Approved },
+    allowed = shown.allowed ?: AllowedInteractions(),
+)
 
 private fun countsOf(shown: Status) =
     StatusRowUi.Counts(shown.repliesCount, shown.reblogsCount, shown.favouritesCount, shown.dislikesCount)

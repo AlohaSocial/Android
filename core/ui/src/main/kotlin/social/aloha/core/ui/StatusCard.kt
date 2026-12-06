@@ -388,7 +388,7 @@ private fun Actions(row: StatusRowUi, actions: StatusActions) {
     val tick = rememberTick()
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     ActAsAction(row, PostAct.Reply, R.string.status_reply_as) { long ->
-        ActionButton(AlohaIcons.Reply, row.counts.replies, muted, long) { actions.onReply(row) }
+        ActionButton(AlohaIcons.Reply, row.counts.replies, muted, long, row.mayReply) { actions.onReply(row) }
     }
     // where the screen quotes, the tick waits for the menu's choice
     val boosting = remember(row, actions) {
@@ -408,6 +408,7 @@ private fun Actions(row: StatusRowUi, actions: StatusActions) {
                 row.counts.boosts,
                 if (row.state.boosted) semantic.boost else muted,
                 boostWith,
+                row.mayBoost,
                 onClick,
             )
         }
@@ -419,6 +420,7 @@ private fun Actions(row: StatusRowUi, actions: StatusActions) {
             row.counts.favourites,
             if (row.state.favourited) semantic.favourite else muted,
             long,
+            row.mayFavourite,
         ) {
             tick(!row.state.favourited)
             actions.onFavourite(row)
@@ -467,14 +469,20 @@ private fun ActionButton(
     count: Int?,
     tint: Color,
     onLongClick: (() -> Unit)? = null,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (onLongClick != null) {
+        if (onLongClick != null && enabled) {
             PressableIcon(icon, tint, onClick, onLongClick)
         } else {
             val interactions = remember { MutableInteractionSource() }
-            IconButton(onClick = onClick, interactionSource = interactions, modifier = Modifier.squish(interactions)) {
+            IconButton(
+                onClick = onClick,
+                enabled = enabled,
+                interactionSource = interactions,
+                modifier = Modifier.squish(interactions),
+            ) {
                 Icon(icon, contentDescription = null, tint = tint)
             }
         }

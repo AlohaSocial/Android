@@ -107,6 +107,18 @@ internal data class StatusArticleDto(
 @Serializable
 internal data class QuoteApprovalDto(@SerialName("current_user") val currentUser: String? = null)
 
+/** Aloha Social's `reply_approval`: whether replies need approval, and where a reply of the reader's stands. */
+@Serializable
+internal data class ReplyApprovalDto(val policy: String? = null, val state: String? = null)
+
+/** Aloha Social's `interaction_policy` on a post from elsewhere: each key the author's server spoke about. */
+@Serializable
+internal data class AllowedInteractionsDto(
+    val reply: Boolean? = null,
+    val boost: Boolean? = null,
+    val like: Boolean? = null,
+)
+
 internal object QuoteApprovalOrNull : KSerializer<QuoteApprovalDto?> by OrNullSerializer(QuoteApprovalDto.serializer())
 
 internal object CardOrNull : KSerializer<CardDto?> by OrNullSerializer(CardDto.serializer())

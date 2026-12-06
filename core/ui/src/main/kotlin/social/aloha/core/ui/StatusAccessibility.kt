@@ -273,7 +273,8 @@ private fun countLabel(action: String, count: Int): String = if (count >
 private fun toggleActions(row: StatusRowUi, actions: StatusActions): List<CustomAccessibilityAction> {
     fun action(label: String, block: () -> Unit) = CustomAccessibilityAction(label) { block().let { true } }
     return listOfNotNull(
-        action(countLabel(stringResource(R.string.status_action_reply), row.counts.replies)) { actions.onReply(row) },
+        action(countLabel(stringResource(R.string.status_action_reply), row.counts.replies)) { actions.onReply(row) }
+            .takeIf { row.mayReply },
         action(
             countLabel(
                 stringResource(if (row.state.boosted) R.string.status_action_unboost else R.string.status_action_boost),
@@ -281,7 +282,7 @@ private fun toggleActions(row: StatusRowUi, actions: StatusActions): List<Custom
             ),
         ) {
             actions.onBoost(row)
-        },
+        }.takeIf { row.mayBoost },
         action(stringResource(quoteLabel(row.quoteAccess))) { actions.onQuote(row) }
             .takeIf { actions.quotes && row.quoteAccess != QuoteAccess.Denied },
         action(
@@ -293,7 +294,7 @@ private fun toggleActions(row: StatusRowUi, actions: StatusActions): List<Custom
             ),
         ) {
             actions.onFavourite(row)
-        },
+        }.takeIf { row.mayFavourite },
         action(
             stringResource(
                 if (row.state.bookmarked) R.string.status_action_unbookmark else R.string.status_action_bookmark,
