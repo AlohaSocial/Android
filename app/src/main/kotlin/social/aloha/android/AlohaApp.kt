@@ -90,6 +90,7 @@ import social.aloha.core.navigation.FollowGraphKey
 import social.aloha.core.navigation.HashtagsKey
 import social.aloha.core.navigation.HomeKey
 import social.aloha.core.navigation.InterestsKey
+import social.aloha.core.navigation.LinkKey
 import social.aloha.core.navigation.ListKey
 import social.aloha.core.navigation.ListMembersKey
 import social.aloha.core.navigation.ListsKey
@@ -136,6 +137,7 @@ import social.aloha.feature.audio.MiniPlayer
 import social.aloha.feature.composer.ComposerRoute
 import social.aloha.feature.conversations.ConversationsRoute
 import social.aloha.feature.conversations.NewMessageRoute
+import social.aloha.feature.explore.ExploreDestination
 import social.aloha.feature.explore.ExploreRoute
 import social.aloha.feature.explore.FollowGraphRoute
 import social.aloha.feature.hashtags.HashtagsRoute
@@ -651,7 +653,16 @@ fun AlohaApp(
                                     ExploreRoute(
                                         key.readerId,
                                         statusNavigation,
-                                        openFollowGraph = { backStack.push(FollowGraphKey(key.readerId)) },
+                                        onOpen = { destination ->
+                                            backStack.push(
+                                                when (destination) {
+                                                    ExploreDestination.FollowGraph -> FollowGraphKey(key.readerId)
+
+                                                    is ExploreDestination.LinkPosts ->
+                                                        LinkKey(key.readerId, destination.url, destination.title)
+                                                },
+                                            )
+                                        },
                                     )
                                 }
                             }
@@ -761,6 +772,19 @@ fun AlohaApp(
                             entry<AddToCollectionKey> { AddToCollectionRoute(it, onBack = { backStack.remove(it) }) }
                             entry<DeliveryKey> { DeliveryRoute(it, onBack = { backStack.remove(it) }) }
                             entry<TagPeopleKey> { TagPeopleRoute(it, onBack = { backStack.remove(it) }) }
+                            entry<LinkKey>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
+                                TitledTimelineRoute(
+                                    TimelineSource.Link(key.url),
+                                    key.title,
+                                    statusNavigation,
+                                    onBack = statusNavigation::back,
+                                    toolbar = {
+                                        IconButton(onClick = { statusNavigation.openWeb(key.url) }) {
+                                            Icon(AlohaIcons.OpenInBrowser, stringResource(R.string.link_open))
+                                        }
+                                    },
+                                )
+                            }
                             entry<FollowGraphKey>(metadata = ListDetailSceneStrategy.detailPane()) {
                                 FollowGraphRoute(it, statusNavigation, onBack = { backStack.remove(it) })
                             }

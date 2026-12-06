@@ -120,4 +120,6 @@
     <string name="focus_title">Focus mode</string>
     <!-- Under that switch: what it changes -->
     <string name="focus_summary">Hides numbers and trends, folds boosts and gathers notifications into a digest. Off, each goes back to what it was, unless you changed it meanwhile.</string>
+    <!-- Opens the web page itself, from the posts that share its link -->
+    <string name="link_open">Open the link</string>
 </resources>

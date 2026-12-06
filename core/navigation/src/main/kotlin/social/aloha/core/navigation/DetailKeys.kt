@@ -174,6 +174,10 @@ public data class PlaceKey(val readerId: String, val placeId: String, val name: 
 @Serializable
 public data class TagPeopleKey(val readerId: String, val statusId: String) : NavKey
 
+/** The posts that share the web address [url], titled [title], as [readerId] sees them. */
+@Serializable
+public data class LinkKey(val readerId: String, val url: String, val title: String) : NavKey
+
 /** Who the people [readerId] follows follow. */
 @Serializable
 public data class FollowGraphKey(val readerId: String) : NavKey

@@ -101,6 +101,12 @@ public sealed interface TimelineSource {
         override val storageKey: String get() = "list:$id"
     }
 
+    /** The posts that share the web address [url]. */
+    @Serializable
+    public data class Link(val url: String) : TimelineSource {
+        override val storageKey: String get() = "link:$url"
+    }
+
     /** The public posts tagged with the place [id]. */
     @Serializable
     public data class Place(val id: String) : TimelineSource {
