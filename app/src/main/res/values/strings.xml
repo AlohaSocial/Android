@@ -122,4 +122,10 @@
     <string name="focus_summary">Hides numbers and trends, folds boosts and gathers notifications into a digest. Off, each goes back to what it was, unless you changed it meanwhile.</string>
     <!-- Opens the web page itself, from the posts that share its link -->
     <string name="link_open">Open the link</string>
+    <!-- Quick Settings tile that opens a new post -->
+    <string name="tile_new_post">New post</string>
+    <!-- Quick Settings tile that opens a new short, a short vertical video, with the camera recording -->
+    <string name="tile_new_short">New short</string>
+    <!-- Quick Settings tile that opens a new story with the camera taking a picture -->
+    <string name="tile_story_camera">Story camera</string>
 </resources>

@@ -151,5 +151,35 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+        <service
+            android:name=".NewPostTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_compose"
+            android:label="@string/tile_new_post"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".NewShortTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_short"
+            android:label="@string/tile_new_short"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".StoryCameraTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_story"
+            android:label="@string/tile_story_camera"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

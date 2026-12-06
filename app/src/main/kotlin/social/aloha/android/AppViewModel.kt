@@ -42,6 +42,7 @@ import social.aloha.core.designsystem.ThemeSettings
 import social.aloha.core.model.ServerCapabilities
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.navigation.AccountKey
+import social.aloha.core.navigation.ComposerCamera
 import social.aloha.core.navigation.ComposerKey
 import social.aloha.core.navigation.DraftsKey
 import social.aloha.core.navigation.NotificationsKey
@@ -231,11 +232,13 @@ class AppViewModel @Inject constructor(
     /**
      * Opens draft [draftId] of [accountId] in the composer, or that account's drafts without one; a new
      * id is a new post. A notification, a widget or a shortcut asks, so an account no longer signed in
-     * here opens nothing; none named is the account in use.
+     * here opens nothing; none named is the account in use. A new post may start as a [story], or with the
+     * [camera] open.
      */
-    fun openDraft(accountId: String?, draftId: String?) = openAs(accountId) { id ->
-        draftId?.let { ComposerKey(id, draftId = it) } ?: DraftsKey(id)
-    }
+    fun openDraft(accountId: String?, draftId: String?, story: Boolean = false, camera: ComposerCamera? = null) =
+        openAs(accountId) { id ->
+            draftId?.let { ComposerKey(id, draftId = it, story = story, camera = camera) } ?: DraftsKey(id)
+        }
 
     /**
      * Opens what a notification is about, as the account it came to: its post, else the profile of

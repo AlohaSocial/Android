@@ -8,9 +8,16 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.MediaStore
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.core.content.FileProvider
 import java.io.File
 import java.util.UUID
+import social.aloha.core.navigation.ComposerCamera
 
 /** What the camera is asked for: a photo, a video, or a short of a set length in seconds. */
 internal sealed interface Capture {
@@ -59,4 +66,15 @@ internal object CaptureFiles {
     }
 
     private const val AUTHORITY = ".composer.captures"
+}
+
+/** Opens [camera] once, on the composer's first showing, where it was opened to start with it. */
+@Composable
+internal fun OpenCameraOnce(camera: ComposerCamera?, open: (Capture) -> Unit) {
+    var opened by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(camera) {
+        if (camera == null || opened) return@LaunchedEffect
+        opened = true
+        open(if (camera == ComposerCamera.Photo) Capture.Photo else Capture.Short(Capture.SHORT_SECONDS.last()))
+    }
 }

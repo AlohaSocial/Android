@@ -15,6 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import social.aloha.core.navigation.AppIntents
+import social.aloha.core.navigation.ComposerCamera
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -39,6 +40,18 @@ class OutsideRequestTest {
                 request,
             )
         }
+    }
+
+    @Test
+    fun `the short and story camera tiles start the composer with the camera open`() {
+        assertEquals(
+            OutsideRequest.Compose(null, camera = ComposerCamera.Short),
+            OutsideRequest.of(AppIntents.asActiveAccount(context, AppIntents.ACTION_SHORT), own),
+        )
+        assertEquals(
+            OutsideRequest.Compose(null, story = true, camera = ComposerCamera.Photo),
+            OutsideRequest.of(AppIntents.asActiveAccount(context, AppIntents.ACTION_STORY_CAMERA), own),
+        )
     }
 
     @Test

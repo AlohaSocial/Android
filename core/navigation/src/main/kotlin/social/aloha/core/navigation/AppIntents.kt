@@ -19,6 +19,12 @@ public object AppIntents {
     /** Opens the composer on a new post. */
     public const val ACTION_COMPOSE: String = "social.aloha.action.COMPOSE"
 
+    /** Opens the composer with the camera recording a short at once. */
+    public const val ACTION_SHORT: String = "social.aloha.action.SHORT"
+
+    /** Opens the story composer with the camera taking a picture at once. */
+    public const val ACTION_STORY_CAMERA: String = "social.aloha.action.STORY_CAMERA"
+
     /** Opens search. */
     public const val ACTION_SEARCH: String = "social.aloha.action.SEARCH"
 

@@ -84,7 +84,13 @@ public data class ComposerKey(
     val quoteId: String? = null,
     /** The post a reply answers, by its address, for an account whose server knows it by another id. */
     val replyToUrl: String? = null,
+    /** The camera the composer opens at once, for a tile or shortcut that starts with it. */
+    val camera: ComposerCamera? = null,
 ) : NavKey
+
+/** What the camera a composer opens at once takes: a picture, or a short video. */
+@Serializable
+public enum class ComposerCamera { Photo, Short }
 
 /**
  * A report by [readerId] about account [accountId], known as [handle], from its post [statusId] when

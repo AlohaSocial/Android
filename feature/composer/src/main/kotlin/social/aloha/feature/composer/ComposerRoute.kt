@@ -49,6 +49,7 @@ import social.aloha.core.model.ReplyPolicy
 import social.aloha.core.model.StatusEvent
 import social.aloha.core.model.StatusPlace
 import social.aloha.core.model.Visibility
+import social.aloha.core.navigation.ComposerCamera
 import social.aloha.core.navigation.ComposerKey
 import timber.log.Timber
 
@@ -104,6 +105,7 @@ public fun ComposerRoute(
     val draft by rememberUpdatedState(onDraft)
     val elsewhere = Elsewhere({ drafts() }, { search(it) }) { draft(it) }
     val actions = rememberActions(viewModel, state, dialogs, elsewhere) { done() }
+    OpenCameraOnce(key.camera, actions::onCapture)
     val hue = MaterialTheme.colorScheme.primary.toArgb()
     LaunchedEffect(hue) { viewModel.cards.onHue(hue) }
 
