@@ -28,7 +28,7 @@ object ModuleRules {
         ":core:intelligence" to setOf(":core:media"),
     )
 
-    private val widget = setOf(":core:data", ":core:navigation", ":core:designsystem", MODEL)
+    private val widget = setOf(":core:data", ":core:navigation", ":core:designsystem", ":core:media", MODEL)
 
     /** The watch app: its own UI on Wear's Material, so none of the phone's UI modules. */
     private val wear = setOf(MODEL, ":core:network", ":core:datastore", ":core:html")

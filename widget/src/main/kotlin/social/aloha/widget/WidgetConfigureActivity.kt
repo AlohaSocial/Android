@@ -61,7 +61,9 @@ public class WidgetConfigureActivity : ComponentActivity() {
             return
         }
         val provider = AppWidgetManager.getInstance(this).getAppWidgetInfo(id)?.provider?.className
-        val latest = provider == LatestPostsWidgetReceiver::class.java.name
+        val latest =
+            provider == LatestPostsWidgetReceiver::class.java.name ||
+                provider == PhotoFrameWidgetReceiver::class.java.name
         enableEdgeToEdge()
         lifecycleScope.launch {
             val accounts = widgetEntryPoint().accounts().all()
