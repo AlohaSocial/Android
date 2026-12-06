@@ -80,6 +80,12 @@ internal object WatchSection : SettingsSection {
     override val order: Int = 75
     override val title: Int = R.string.settings_watch_title
     override val icon: ImageVector = AlohaIcons.Watch
+    override val searchTerms: List<Int> = listOf(
+        R.string.watch_replies,
+        R.string.watch_replies_summary,
+        R.string.watch_reply_new,
+        R.string.watch_replies_reset,
+    )
 
     @Composable
     override fun Content() {

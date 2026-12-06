@@ -43,6 +43,14 @@ internal object NextcloudSection : SettingsSection {
     override val order: Int = NEXTCLOUD_SECTION_ORDER
     override val title: Int = R.string.settings_nextcloud
     override val icon: ImageVector = AlohaIcons.Nextcloud
+    override val searchTerms: List<Int> = listOf(
+        R.string.settings_nextcloud_not_available,
+        R.string.settings_nextcloud_connected,
+        R.string.settings_nextcloud_waiting,
+        R.string.settings_nextcloud_about,
+        R.string.settings_nextcloud_disconnect,
+        R.string.settings_nextcloud_connect,
+    )
 
     @Composable
     override fun Content() {

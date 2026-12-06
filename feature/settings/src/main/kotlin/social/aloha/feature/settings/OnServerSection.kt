@@ -150,6 +150,27 @@ internal object OnServerSection : SettingsSection {
     override val order: Int = 380
     override val title: Int = R.string.on_server_title
     override val icon: ImageVector = AlohaIcons.Settings
+    override val searchTerms: List<Int> = listOf(
+        R.string.on_server_not_available,
+        R.string.on_server_hide_ai,
+        R.string.on_server_hide_ai_summary,
+        R.string.on_server_files_comments,
+        R.string.on_server_files_comments_summary,
+        R.string.on_server_failed,
+        R.string.on_server_direct_messages,
+        R.string.on_server_direct_messages_anyone,
+        R.string.on_server_direct_messages_following,
+        R.string.on_server_direct_messages_no_one,
+        R.string.on_server_delivery,
+        R.string.on_server_delivery_now,
+        R.string.on_server_delivery_digest,
+        R.string.on_server_delivery_direct,
+        R.string.on_server_delivery_mentions,
+        R.string.on_server_delivery_remove,
+        R.string.on_server_delivery_add,
+        R.string.on_server_quiet,
+        R.string.on_server_pick_time,
+    )
 
     @Composable
     override fun Content() {

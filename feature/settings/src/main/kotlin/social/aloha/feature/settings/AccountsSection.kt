@@ -103,6 +103,12 @@ internal object AccountsSection : SettingsSection {
     override val order: Int = 10
     override val title: Int = R.string.settings_accounts_title
     override val icon: ImageVector = AlohaIcons.Members
+    override val searchTerms: List<Int> = listOf(
+        R.string.accounts_first_explained,
+        R.string.accounts_sign_in_again,
+        R.string.settings_accounts_sign_out,
+        R.string.settings_accounts_sign_out_body,
+    )
 
     @Composable
     override fun Content() {

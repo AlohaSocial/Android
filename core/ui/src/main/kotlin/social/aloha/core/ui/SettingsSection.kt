@@ -37,6 +37,9 @@ public interface SettingsSection {
 
     public val icon: ImageVector
 
+    /** The titles and summaries of the section's rows, which settings search finds it by. */
+    public val searchTerms: List<Int> get() = emptyList()
+
     /** The section's rows; they read and write through the DataStores themselves. */
     @Composable
     public fun Content()

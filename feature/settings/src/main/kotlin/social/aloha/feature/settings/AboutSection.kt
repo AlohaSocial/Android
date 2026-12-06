@@ -33,6 +33,14 @@ internal object AboutSection : SettingsSection {
     override val order: Int = 1_000
     override val title: Int = R.string.settings_about
     override val icon: ImageVector = AlohaIcons.About
+    override val searchTerms: List<Int> = listOf(
+        R.string.settings_terms,
+        R.string.settings_privacy,
+        R.string.settings_licences,
+        R.string.settings_source,
+        R.string.settings_issues,
+        R.string.settings_diagnostics,
+    )
 
     /** The pages About opens over Settings. */
     private enum class Page { Terms, Privacy, Licences, Diagnostics }

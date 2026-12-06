@@ -49,6 +49,20 @@ internal object IntelligenceSection : SettingsSection {
     override val order: Int = 250
     override val title: Int = R.string.settings_intelligence_title
     override val icon: ImageVector = AlohaIcons.Intelligence
+    override val searchTerms: List<Int> = listOf(
+        R.string.settings_intelligence_about,
+        R.string.settings_intelligence_alt_text,
+        R.string.settings_intelligence_alt_text_summary,
+        R.string.settings_intelligence_downloading,
+        R.string.settings_intelligence_not_eligible,
+        R.string.settings_intelligence_rewrite,
+        R.string.settings_intelligence_rewrite_summary,
+        R.string.settings_intelligence_summary,
+        R.string.settings_intelligence_summary_summary,
+        R.string.settings_intelligence_model_pictures,
+        R.string.settings_intelligence_model,
+        R.string.settings_intelligence_models,
+    )
 
     @Composable
     override fun Content() {

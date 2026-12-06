@@ -156,6 +156,33 @@ internal object NotificationsSettings : SettingsSection {
     override val order: Int = 300
     override val title: Int = R.string.settings_notifications
     override val icon: ImageVector = AlohaIcons.Notifications
+    override val searchTerms: List<Int> = listOf(
+        R.string.settings_from,
+        R.string.settings_from_anyone,
+        R.string.settings_from_following,
+        R.string.settings_from_followers,
+        R.string.settings_from_none,
+        R.string.settings_poll_frequency,
+        R.string.settings_poll_frequent,
+        R.string.settings_poll_normal,
+        R.string.settings_poll_battery,
+        R.string.settings_poll_manual,
+        R.string.settings_wifi_only,
+        R.string.settings_wifi_only_summary,
+        R.string.settings_notification_kinds_summary,
+        R.string.settings_notification_kinds,
+        R.string.settings_push_find,
+        R.string.settings_push,
+        R.string.settings_push_off,
+        R.string.settings_delivery,
+        R.string.settings_delivery_now,
+        R.string.settings_delivery_digest,
+        R.string.settings_digest_remove,
+        R.string.settings_digest_add,
+        R.string.settings_digest_personal,
+        R.string.settings_quiet_hours,
+        R.string.settings_quiet_pick,
+    )
 
     @Composable
     override fun Content() {

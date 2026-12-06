@@ -790,4 +790,8 @@
         <item>Talk later</item>
         <item>👍</item>
     </string-array>
+    <!-- Label of the field at the top of the settings that finds a setting by its name or description -->
+    <string name="settings_search">Search settings</string>
+    <!-- Shown, and read by a screen reader, when no setting matches what was typed in the settings search -->
+    <string name="settings_search_none">No setting matches</string>
 </resources>

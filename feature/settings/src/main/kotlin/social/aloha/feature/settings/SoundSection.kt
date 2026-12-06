@@ -31,6 +31,12 @@ internal object SoundSection : SettingsSection {
     override val order: Int = 350
     override val title: Int = R.string.sound_title
     override val icon: ImageVector = AlohaIcons.Unmuted
+    override val searchTerms: List<Int> = listOf(
+        R.string.sound_haptics,
+        R.string.sound_haptics_summary,
+        R.string.sound_notifications_summary,
+        R.string.sound_notifications,
+    )
 
     @Composable
     override fun Content() {
