@@ -175,6 +175,7 @@ import social.aloha.feature.search.SearchRoute
 import social.aloha.feature.settings.AccountExportRoute
 import social.aloha.feature.settings.AuthorizedAppsRoute
 import social.aloha.feature.settings.ChannelsRoute
+import social.aloha.feature.settings.LookingBackBanner
 import social.aloha.feature.settings.LookingBackRoute
 import social.aloha.feature.settings.R as SettingsR
 import social.aloha.feature.settings.SettingsDestination
@@ -498,6 +499,7 @@ fun AlohaApp(
                                 val links = HomeLinks(
                                     onSearch = { backStack.push(SearchKey(readerId)) },
                                     onAnnouncements = { backStack.push(AnnouncementsKey(readerId)) },
+                                    onLookingBack = { backStack.push(LookingBackKey(it)) },
                                     onEditFeeds = { backStack.push(FeedsKey(readerId)) },
                                     onComposeAs = { backStack.push(composerFor(it)) },
                                     onCatchUp = { backStack.push(CatchUpKey(readerId)) },
@@ -891,7 +893,12 @@ private fun ModeTimeline(
         HomeRoute(
             navigation,
             navigationIcon = accountButton,
-            header = { AnnouncementsBanner(onOpen = links.onAnnouncements) },
+            header = {
+                Column {
+                    AnnouncementsBanner(onOpen = links.onAnnouncements)
+                    LookingBackBanner(onOpen = links.onLookingBack)
+                }
+            },
             onSearch = links.onSearch,
             onEditFeeds = links.onEditFeeds,
             onComposeAs = links.onComposeAs,
@@ -952,6 +959,8 @@ private fun AlohaAppPreview() {
 data class HomeLinks(
     val onSearch: () -> Unit = {},
     val onAnnouncements: () -> Unit = {},
+    /** Looking back for the reader [readerId], which Home's cards open. */
+    val onLookingBack: (readerId: String) -> Unit = {},
     val onEditFeeds: () -> Unit = {},
     val onComposeAs: (accountId: String) -> Unit = {},
     val onCatchUp: () -> Unit = {},

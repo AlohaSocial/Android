@@ -745,4 +745,13 @@
     <string name="year_story_months">Month by month</string>
     <!-- The last card of the year in review; %1$d is the year, e.g. 2026 -->
     <string name="year_story_closing">That was %1$d.</string>
+    <!-- Card above Home: how many of the reader’s posts are from this day in earlier years. %d: how many -->
+    <plurals name="home_card_memories">
+        <item quantity="one">%d post from this day in earlier years</item>
+        <item quantity="other">%d posts from this day in earlier years</item>
+    </plurals>
+    <!-- Read aloud for the button that hides the On this day card above Home until tomorrow -->
+    <string name="home_card_hide_today">Hide until tomorrow</string>
+    <!-- Read aloud for the button that hides the weekly recap card above Home until next week -->
+    <string name="home_card_hide_week">Hide until next week</string>
 </resources>

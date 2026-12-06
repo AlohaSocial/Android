@@ -5,8 +5,10 @@ package social.aloha.feature.settings
 
 import android.app.Application
 import android.content.Context
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
+import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -30,6 +32,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import social.aloha.core.data.nextcloud.NextcloudExtras
+import social.aloha.core.datastore.HomeCardPreferences
 import social.aloha.core.model.WeeklyRecap
 import social.aloha.core.testing.MainDispatcherRule
 import social.aloha.core.testing.SignedInFixture
@@ -144,6 +147,28 @@ class LookingBackViewModelTest {
             while (memories.asked.count { it.startsWith("POST") } < 2 || memories.enabled) delay(POLL_MILLIS)
         }
         assertEquals(false, viewModel.uiState.value.recap?.enabled)
+    }
+
+    @Test
+    fun `Home shows a card each for this day and the recap, and one put away stays away`() = runBlocking<Unit> {
+        val memories = Memories(refuse = false).apply { enabled = true }
+        open(memories)
+        val file = File.createTempFile("home-cards", ".preferences_pb").apply { delete() }
+        val preferences = HomeCardPreferences(PreferenceDataStoreFactory.create { file })
+        val extras = NextcloudExtras(fixture.clients)
+        val banner = LookingBackBannerViewModel(fixture.accounts, extras, preferences).also { store.put("b1", it) }
+        val cards = withTimeout(WAIT_MILLIS) { banner.cards.first { it.readerId != null } }
+        assertEquals(2, cards.memories)
+        assertEquals(WeeklyRecap(enabled = true, thisWeek = 3, lastWeek = 1), cards.recap)
+        banner.onDismissMemories()
+        assertEquals(0, banner.cards.value.memories)
+        val away = preferences.dismissed(checkNotNull(cards.readerId), "memories")
+        withTimeout(WAIT_MILLIS) { while (away.first() == null) delay(POLL_MILLIS) }
+        val again = LookingBackBannerViewModel(fixture.accounts, extras, preferences).also { store.put("b2", it) }
+        val later = withTimeout(WAIT_MILLIS) { again.cards.first { it.readerId != null } }
+        assertEquals(0, later.memories)
+        assertEquals(3, later.recap?.thisWeek)
+        file.delete()
     }
 
     private companion object {

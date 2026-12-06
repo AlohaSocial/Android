@@ -111,9 +111,15 @@ private fun Heading(text: String) {
     )
 }
 
-/** The recap's sentence: this week's posts, and how that stands against last week's. */
 @Composable
 private fun RecapSummary(recap: WeeklyRecap) {
+    val (headline, comparison) = recapText(recap)
+    ListItem(supportingContent = { Text(comparison) }) { Text(headline) }
+}
+
+/** The recap's sentence: this week's posts, and how that stands against last week's. */
+@Composable
+internal fun recapText(recap: WeeklyRecap): Pair<String, String> {
     val headline = if (recap.thisWeek == 0) {
         stringResource(R.string.looking_back_week_none)
     } else {
@@ -130,7 +136,7 @@ private fun RecapSummary(recap: WeeklyRecap) {
 
         else -> stringResource(R.string.looking_back_week_same)
     }
-    ListItem(supportingContent = { Text(comparison) }) { Text(headline) }
+    return headline to comparison
 }
 
 @Composable
