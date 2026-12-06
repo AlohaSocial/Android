@@ -113,6 +113,12 @@ internal data class ReplyApprovalDto(val policy: String? = null, val state: Stri
 
 /** Aloha Social's `interaction_policy` on a post from elsewhere: each key the author's server spoke about. */
 @Serializable
+internal data class EventImportDto(
+    @SerialName("already_imported") val already: Boolean = false,
+    val calendar: String = "",
+)
+
+@Serializable
 internal data class AllowedInteractionsDto(
     val reply: Boolean? = null,
     val boost: Boolean? = null,

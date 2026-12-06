@@ -14,6 +14,7 @@ import androidx.compose.ui.text.LinkAnnotation
 import java.time.Instant
 import java.time.ZoneId
 import social.aloha.core.designsystem.AlohaIcons
+import social.aloha.core.model.StatusEvent
 
 internal fun menuItems(
     row: StatusRowUi,
@@ -237,28 +238,33 @@ private fun attachedActions(row: StatusRowUi, actions: StatusActions): List<Cust
 @Composable
 private fun eventActions(row: StatusRowUi, now: Instant, actions: StatusActions): List<CustomAccessibilityAction> {
     val event = row.event ?: return emptyList()
-    val context = LocalContext.current
     val upcoming = offersCalendar(event, now)
-    return listOfNotNull(
-        signUpPage(event)?.takeIf { upcoming }?.let { page ->
-            CustomAccessibilityAction(stringResource(R.string.status_event_take_part)) {
-                true.also { actions.onLink(RichLinkTarget.Web(page)) }
-            }
-        },
-        if (upcoming) {
-            CustomAccessibilityAction(stringResource(R.string.status_event_add_to_calendar)) {
-                true.also { addToCalendar(context, event, row.url) }
-            }
-        } else {
-            null
-        },
-        row.url?.takeIf { isEventPage(it) }?.let { page ->
-            CustomAccessibilityAction(stringResource(R.string.status_event_open_page)) {
-                true.also { actions.onLink(RichLinkTarget.Web(page)) }
-            }
-        },
-    )
+    val calendar = if (upcoming) calendarActions(row, event, actions) else emptyList()
+    val signUp = signUpPage(event)?.takeIf { upcoming }?.let { page ->
+        CustomAccessibilityAction(stringResource(R.string.status_event_take_part)) {
+            true.also { actions.onLink(RichLinkTarget.Web(page)) }
+        }
+    }
+    val open = row.url?.takeIf { isEventPage(it) }?.let { page ->
+        CustomAccessibilityAction(stringResource(R.string.status_event_open_page)) {
+            true.also { actions.onLink(RichLinkTarget.Web(page)) }
+        }
+    }
+    return listOfNotNull(signUp) + calendar + listOfNotNull(open)
 }
+
+/** Into the device's calendar, and into Nextcloud Calendar where the reader's server offers it. */
+@Composable
+private fun calendarActions(row: StatusRowUi, event: StatusEvent, actions: StatusActions) = listOfNotNull(
+    LocalContext.current.let { context ->
+        CustomAccessibilityAction(stringResource(R.string.status_event_add_to_calendar)) {
+            true.also { addToCalendar(context, event, row.url) }
+        }
+    },
+    nextcloudImport(row, actions)?.let { import ->
+        CustomAccessibilityAction(stringResource(R.string.status_event_add_to_nextcloud)) { true.also { import() } }
+    },
+)
 
 @Composable
 private fun countLabel(action: String, count: Int): String = if (count >

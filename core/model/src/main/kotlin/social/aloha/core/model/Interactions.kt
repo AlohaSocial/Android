@@ -5,6 +5,9 @@ package social.aloha.core.model
 
 import kotlinx.serialization.Serializable
 
+/** An event put into Nextcloud Calendar: [already] there before, in the calendar called [calendar]. */
+public data class EventImport(val already: Boolean, val calendar: String)
+
 /**
  * What the author's server lets the reader do with a post from elsewhere, as Aloha Social passes it on;
  * what it does not speak about is allowed.

@@ -83,6 +83,7 @@ import social.aloha.core.navigation.ConversationsKey
 import social.aloha.core.navigation.DeliveryKey
 import social.aloha.core.navigation.DraftsKey
 import social.aloha.core.navigation.EditProfileKey
+import social.aloha.core.navigation.EventImportKey
 import social.aloha.core.navigation.FeedsKey
 import social.aloha.core.navigation.FilterEditKey
 import social.aloha.core.navigation.FilterPostKey
@@ -184,6 +185,7 @@ import social.aloha.feature.settings.YearRoute
 import social.aloha.feature.shorts.ShortsRoute
 import social.aloha.feature.stories.StoriesRail
 import social.aloha.feature.thread.DeliveryRoute
+import social.aloha.feature.thread.EventImportRoute
 import social.aloha.feature.thread.StatusListRoute
 import social.aloha.feature.thread.ThreadNavigation
 import social.aloha.feature.thread.ThreadRoute
@@ -373,6 +375,7 @@ fun AlohaApp(
                         is StatusExtra.TagPeople -> TagPeopleKey(readerId, extra.statusId)
                         is StatusExtra.Place -> PlaceKey(readerId, extra.id, extra.name)
                         is StatusExtra.FilterPost -> FilterPostKey(readerId, extra.statusId)
+                        is StatusExtra.EventImport -> EventImportKey(readerId, extra.statusId)
                     },
                 )
             }
@@ -623,6 +626,13 @@ fun AlohaApp(
                             }
                             entry<FilterEditKey> { key -> FilterEditRoute(key, onDone = { backStack.remove(key) }) }
                             entry<FilterPostKey> { key -> FilterPostRoute(key, onDone = { backStack.remove(key) }) }
+                            entry<EventImportKey> { key ->
+                                EventImportRoute(
+                                    key,
+                                    onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
+                                    onBack = { backStack.remove(key) },
+                                )
+                            }
                             entry<ConversationsKey> { key ->
                                 ConversationsRoute(
                                     key,

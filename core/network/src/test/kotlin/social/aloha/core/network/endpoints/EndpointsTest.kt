@@ -88,6 +88,14 @@ class EndpointsTest {
     }
 
     @Test
+    fun `an event goes into Nextcloud Calendar through the session, never the token`() {
+        val endpoint = StatusExtraEndpoints.importEvent("42").endpoint
+        assertEquals(HttpMethod.POST, endpoint.method)
+        assertEquals("api/v1/statuses/42/calendar/import", endpoint.path)
+        assertEquals(Authentication.NextcloudSession, endpoint.authentication)
+    }
+
+    @Test
     fun `a post goes into a filter by its id and comes out by the filter's own id for it`() {
         val added = FilterEndpoints.addStatus("3", "42").endpoint
         assertEquals(HttpMethod.POST, added.method)

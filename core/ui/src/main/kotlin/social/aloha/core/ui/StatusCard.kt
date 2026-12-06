@@ -124,6 +124,7 @@ public enum class StatusMenuItem {
     ReplyPolicy,
     HideReply,
     FilterPost,
+    ImportEvent,
     DetachQuote,
     OpenInNewWindow,
 }

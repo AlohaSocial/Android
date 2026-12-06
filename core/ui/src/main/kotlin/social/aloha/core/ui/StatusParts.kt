@@ -76,7 +76,7 @@ internal fun StatusBody(
             LinkCard(card) { openCard(context, card, actions) }
         }
         row.quote?.let { QuoteCard(it) { actions.onOpen(it.statusId) } }
-        row.event?.let { EventCard(it, row.url, now, actions) }
+        row.event?.let { EventCard(it, row.url, now, actions, nextcloudImport(row, actions)) }
         StatusExtras(row, canReact, actions)
     }
 }

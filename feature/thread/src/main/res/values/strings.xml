@@ -198,4 +198,24 @@
     <string name="quote_detach_note">The post stays, but no longer shows yours. Its server shows the quote as withdrawn.</string>
     <!-- Button that detaches the quote -->
     <string name="quote_detach">Detach</string>
+    <!-- Title of the screen that puts a post's event into the person's Nextcloud Calendar -->
+    <string name="event_import_title">Add to Nextcloud Calendar</string>
+    <!-- Close button of the Nextcloud Calendar screen -->
+    <string name="event_import_close">Close</string>
+    <!-- The event is in the person's Nextcloud Calendar now. %1$s: the name of the calendar it went into -->
+    <string name="event_import_added">Added to your calendar “%1$s”.</string>
+    <!-- The event is in the person's Nextcloud Calendar now; the calendar's name is not known -->
+    <string name="event_import_added_plain">Added to your Nextcloud Calendar.</string>
+    <!-- The event was in the person's Nextcloud Calendar already -->
+    <string name="event_import_already">This event is in your Nextcloud Calendar already.</string>
+    <!-- Nextcloud Calendar needs the app connected to the person's Nextcloud first -->
+    <string name="event_import_not_connected">To add events to Nextcloud Calendar, connect the app to your Nextcloud first.</string>
+    <!-- Button that opens the settings page where the app is connected to Nextcloud -->
+    <string name="event_import_connect">Connect Nextcloud</string>
+    <!-- The person has no Nextcloud calendar the event can be written into -->
+    <string name="event_import_no_calendar">You have no Nextcloud calendar the event can go into. Make one in Nextcloud Calendar, then try again.</string>
+    <!-- The server did not add the event to Nextcloud Calendar -->
+    <string name="event_import_failed">Your server couldn’t add the event to Nextcloud Calendar.</string>
+    <!-- Button that tries adding the event to Nextcloud Calendar again -->
+    <string name="event_import_retry">Try again</string>
 </resources>

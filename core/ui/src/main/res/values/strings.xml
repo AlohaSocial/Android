@@ -368,4 +368,6 @@
         <item quantity="one">%s view</item>
         <item quantity="other">%s views</item>
     </plurals>
+    <!-- Button on an event post that puts the event into the person's Nextcloud Calendar -->
+    <string name="status_event_add_to_nextcloud">Add to Nextcloud Calendar</string>
 </resources>

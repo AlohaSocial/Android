@@ -206,6 +206,10 @@ public data class AnnouncementsKey(val readerId: String) : NavKey
 @Serializable
 public data class FiltersKey(val readerId: String) : NavKey
 
+/** Puts the event of post [statusId] into [readerId]'s Nextcloud Calendar. */
+@Serializable
+public data class EventImportKey(val readerId: String, val statusId: String) : NavKey
+
 /** One of [readerId]'s filters to put post [statusId] into. */
 @Serializable
 public data class FilterPostKey(val readerId: String, val statusId: String) : NavKey

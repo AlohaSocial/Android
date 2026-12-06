@@ -11,6 +11,7 @@ import social.aloha.core.data.answer
 import social.aloha.core.data.toAnswer
 import social.aloha.core.model.AccountStatistics
 import social.aloha.core.model.AuthorizedApp
+import social.aloha.core.model.EventImport
 import social.aloha.core.model.MigrationListKind
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.model.Status
@@ -21,6 +22,7 @@ import social.aloha.core.network.endpoints.ChannelEndpoints
 import social.aloha.core.network.endpoints.ExportEndpoints
 import social.aloha.core.network.endpoints.MemoryEndpoints
 import social.aloha.core.network.endpoints.StatisticsEndpoints
+import social.aloha.core.network.endpoints.StatusExtraEndpoints
 
 /**
  * What Aloha Social keeps for an account and gives only to its Nextcloud session: memories, the
@@ -32,6 +34,10 @@ public class NextcloudExtras @Inject constructor(private val clients: ClientFact
     /** The reader's own posts from this day in earlier years. */
     public suspend fun onThisDay(reader: SignedInAccount): Answer<List<Status>> =
         clients.answer(reader, MemoryEndpoints.onThisDay())
+
+    /** Puts the event of post [statusId] into the reader's Nextcloud Calendar. */
+    public suspend fun importEvent(reader: SignedInAccount, statusId: String): Answer<EventImport> =
+        clients.answer(reader, StatusExtraEndpoints.importEvent(statusId))
 
     public suspend fun recap(reader: SignedInAccount): Answer<WeeklyRecap> =
         clients.answer(reader, MemoryEndpoints.recap())

@@ -46,6 +46,9 @@ public sealed interface StatusExtra {
 
     /** The reader's filters, to put post [statusId] into. */
     public data class FilterPost(val statusId: String) : StatusExtra
+
+    /** Puts the event of post [statusId] into the reader's Nextcloud Calendar. */
+    public data class EventImport(val statusId: String) : StatusExtra
 }
 
 /** Where a post sends the person: its thread, a profile by id or handle, a hashtag, or a reply to it. */
@@ -243,6 +246,8 @@ public abstract class RoutedStatusActions(
 
             StatusMenuItem.FilterPost -> navigation().openExtra(StatusExtra.FilterPost(row.statusId))
 
+            StatusMenuItem.ImportEvent -> navigation().openExtra(StatusExtra.EventImport(row.statusId))
+
             StatusMenuItem.TagPeople -> navigation().openExtra(StatusExtra.TagPeople(row.statusId))
 
             StatusMenuItem.QuotePolicy -> onQuotePolicy(row)
@@ -281,6 +286,7 @@ private val ALOHA_SOCIAL = setOf(
     StatusMenuItem.ReplyPolicy,
     StatusMenuItem.HideReply,
     StatusMenuItem.DetachQuote,
+    StatusMenuItem.ImportEvent,
 )
 
 /**
