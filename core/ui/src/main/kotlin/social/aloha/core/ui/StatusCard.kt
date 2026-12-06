@@ -412,6 +412,7 @@ private fun Actions(row: StatusRowUi, actions: StatusActions) {
                 if (row.state.boosted) semantic.boost else muted,
                 boostWith,
                 row.mayBoost,
+                Celebrated(row.state.boosted, Celebration.Spin),
                 onClick,
             )
         }
@@ -424,6 +425,7 @@ private fun Actions(row: StatusRowUi, actions: StatusActions) {
             if (row.state.favourited) semantic.favourite else muted,
             long,
             row.mayFavourite,
+            Celebrated(row.state.favourited, Celebration.Burst),
         ) {
             tick(!row.state.favourited)
             actions.onFavourite(row)
@@ -473,11 +475,12 @@ private fun ActionButton(
     tint: Color,
     onLongClick: (() -> Unit)? = null,
     enabled: Boolean = true,
+    celebrated: Celebrated? = null,
     onClick: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (onLongClick != null && enabled) {
-            PressableIcon(icon, tint, onClick, onLongClick)
+            PressableIcon(icon, tint, onClick, onLongClick, celebrated = celebrated)
         } else {
             val interactions = remember { MutableInteractionSource() }
             IconButton(
@@ -486,7 +489,7 @@ private fun ActionButton(
                 interactionSource = interactions,
                 modifier = Modifier.squish(interactions),
             ) {
-                Icon(icon, contentDescription = null, tint = tint)
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.celebrate(celebrated))
             }
         }
         Text(

@@ -50,6 +50,7 @@ public fun PressableIcon(
     onLongClick: () -> Unit,
     description: String? = null,
     longClickLabel: String? = null,
+    celebrated: Celebrated? = null,
 ) {
     val interactions = remember { MutableInteractionSource() }
     Box(
@@ -67,7 +68,7 @@ public fun PressableIcon(
             .then(if (description == null) Modifier else Modifier.semantics { contentDescription = description })
             .squish(interactions),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, contentDescription = null, tint = tint) }
+    ) { Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.celebrate(celebrated)) }
 }
 
 /** The other accounts a post can be acted on as, where the app offers acting as another one. */
