@@ -4,6 +4,7 @@
 package social.aloha.widget
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -13,8 +14,11 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import social.aloha.core.data.Answer
 import social.aloha.core.data.previewText
 import social.aloha.core.data.timeline.TimelineRow
 import social.aloha.core.model.TimelineKey
@@ -94,6 +98,43 @@ internal class LatestPostsWidget : GlanceAppWidget() {
     }
 }
 
+/**
+ * An account's newest direct conversations, asked of the server when the widget draws, since the app
+ * keeps none; what was asked within the last few minutes is shown again, so redraws for other widgets ask
+ * nothing. Never asked, nor shown, behind the app lock.
+ */
+internal class MessagesWidget : GlanceAppWidget() {
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val (account, _) = context.widgetAccount(id)
+        val entry = context.widgetEntryPoint()
+        val locked = entry.lock().enabled
+        val rows = account?.takeUnless { locked.first() }?.let { reader ->
+            val now = SystemClock.elapsedRealtime()
+            recent[reader.id]?.takeIf { (at) -> now - at < FRESH_MILLIS }?.second
+                ?: (entry.conversations().page(reader) as? Answer.Got)?.value?.conversations?.let { found ->
+                    found.mapNotNull { conversation ->
+                        val last = conversation.lastStatus ?: return@mapNotNull null
+                        val with = conversation.accounts.joinToString { it.bestDisplayName }
+                        WidgetRow(last.id, with, last.previewText().orEmpty())
+                    }.take(MESSAGES).also { recent[reader.id] = now to it }
+                }
+        }.orEmpty()
+        val title = context.getString(R.string.widget_messages_title)
+        provideContent {
+            val behindLock by locked.collectAsState(true)
+            val empty = if (behindLock) R.string.widget_locked else R.string.widget_messages_empty
+            GlanceTheme { ListContent(account, title, if (behindLock) emptyList() else rows, empty) }
+        }
+    }
+
+    private companion object {
+        const val MESSAGES = 10
+        const val FRESH_MILLIS = 5 * 60_000L
+
+        val recent = ConcurrentHashMap<String, Pair<Long, List<WidgetRow>>>()
+    }
+}
+
 /** One tap to a new post by an account. */
 internal class ComposeWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -116,4 +157,8 @@ internal class LatestPostsWidgetReceiver : GlanceAppWidgetReceiver() {
 
 internal class ComposeWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = ComposeWidget()
+}
+
+internal class MessagesWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = MessagesWidget()
 }

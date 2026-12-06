@@ -70,4 +70,12 @@
     <string name="widget_unbookmark">Remove bookmark</string>
     <!-- Heading above the reader’s lists when setting up the Latest posts widget, each one a timeline to show -->
     <string name="widget_configure_lists">Lists</string>
+    <!-- Name of the widget with the newest direct messages, in the system’s widget picker -->
+    <string name="widget_messages_name">Direct messages</string>
+    <!-- Description of the direct messages widget, in the system’s widget picker -->
+    <string name="widget_messages_description">Your newest direct conversations</string>
+    <!-- Title on the direct messages widget -->
+    <string name="widget_messages_title">Direct messages</string>
+    <!-- On the direct messages widget when there are none, or they could not be loaded -->
+    <string name="widget_messages_empty">No direct messages to show.</string>
 </resources>

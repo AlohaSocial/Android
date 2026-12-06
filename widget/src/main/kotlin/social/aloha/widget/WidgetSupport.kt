@@ -15,6 +15,7 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import social.aloha.core.data.AccountRepository
 import social.aloha.core.data.AppLockSettings
+import social.aloha.core.data.conversations.Conversations
 import social.aloha.core.data.lists.Lists
 import social.aloha.core.data.sync.WidgetUpdates
 import social.aloha.core.data.timeline.StatusInteractions
@@ -40,6 +41,8 @@ internal interface WidgetEntryPoint {
     fun interactions(): StatusInteractions
 
     fun lists(): Lists
+
+    fun conversations(): Conversations
 }
 
 internal fun Context.widgetEntryPoint(): WidgetEntryPoint =

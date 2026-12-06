@@ -63,5 +63,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_compose" />
         </receiver>
+
+        <receiver
+            android:name="social.aloha.widget.MessagesWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_messages_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_messages" />
+        </receiver>
     </application>
 </manifest>
