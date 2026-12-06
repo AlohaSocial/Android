@@ -56,6 +56,7 @@ import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.designsystem.AlohaSpacing
 import social.aloha.core.model.MediaCollection
 import social.aloha.core.model.ProfileHighlights
+import social.aloha.core.navigation.PeopleKind
 import social.aloha.core.ui.Avatar
 import social.aloha.core.ui.LocalReadingStyle
 import social.aloha.core.ui.avatarShape
@@ -229,7 +230,7 @@ private fun Counts(header: ProfileHeader, actions: ProfileScreenActions) {
                 modifier = Modifier.padding(end = AlohaSpacing.s).align(Alignment.CenterVertically),
             )
         }
-        TextButton(onClick = { actions.onPeople(followers = false) }) {
+        TextButton(onClick = { actions.onPeople(PeopleKind.Following) }) {
             Text(
                 if (numbers) {
                     stringResource(R.string.profile_following_count, format.format(header.following))
@@ -238,7 +239,7 @@ private fun Counts(header: ProfileHeader, actions: ProfileScreenActions) {
                 },
             )
         }
-        TextButton(onClick = { actions.onPeople(followers = true) }) {
+        TextButton(onClick = { actions.onPeople(PeopleKind.Followers) }) {
             val followers = header.followers
             Text(
                 if (numbers && followers != null) {

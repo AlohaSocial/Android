@@ -81,7 +81,7 @@ class ProfileScreenshotTest {
         override fun onListed(listId: String, add: Boolean) = Unit
         override fun onEditProfile() = Unit
         override fun onReport() = Unit
-        override fun onPeople(followers: Boolean) = Unit
+        override fun onPeople(kind: PeopleKind) = Unit
         override fun onFeaturedTag(name: String) = Unit
         override fun onOpenInBrowser(url: String) = Unit
         override fun onCollection(collection: MediaCollection) = Unit

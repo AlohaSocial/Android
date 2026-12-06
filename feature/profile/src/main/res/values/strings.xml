@@ -345,4 +345,10 @@
     <string name="tag_people_failed">The names couldn’t be saved.</string>
     <!-- On the screen naming people in the reader's photo, when who is named now could not be read; saving waits for it -->
     <string name="tag_people_unreadable">Who is named in this photo couldn’t be loaded. Go back and try again.</string>
+    <!-- Menu item on a followed account's profile, checked when the reader features them on their own profile -->
+    <string name="profile_feature">Feature on my profile</string>
+    <!-- Menu item on the reader's own profile: the accounts they feature on it -->
+    <string name="profile_featured_people">Featured people</string>
+    <!-- Title of the list of accounts the reader features on their own profile -->
+    <string name="profile_featured_people_title">Featured people</string>
 </resources>

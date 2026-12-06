@@ -15,6 +15,7 @@ import social.aloha.core.model.CustomEmoji
 import social.aloha.core.model.FeaturedTag
 import social.aloha.core.model.MediaCollection
 import social.aloha.core.model.ProfileHighlights
+import social.aloha.core.navigation.PeopleKind
 import social.aloha.core.ui.StatusRowUi
 
 /**
@@ -96,6 +97,8 @@ internal data class Relation(
     val showingReblogs: Boolean = true,
     val notifying: Boolean = false,
     val domainBlocking: Boolean = false,
+    /** Whether the reader features the account on their own profile. */
+    val endorsed: Boolean = false,
     /** The reader's own note about the account. */
     val note: String? = null,
 )
@@ -186,7 +189,7 @@ internal interface ProfileScreenActions : ProfileActions {
 
     fun onNewWindow() {}
 
-    fun onPeople(followers: Boolean)
+    fun onPeople(kind: PeopleKind)
 
     /** A hashtag the account features: its posts with it, or everyone's where the server cannot narrow them. */
     fun onFeaturedTag(name: String)

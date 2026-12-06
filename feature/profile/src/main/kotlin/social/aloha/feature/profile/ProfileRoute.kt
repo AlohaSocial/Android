@@ -97,9 +97,9 @@ public fun ProfileRoute(
         object : ProfileScreenActions, ProfileActions by viewModel {
             override fun onBack() = nav.back()
 
-            override fun onPeople(followers: Boolean) {
+            override fun onPeople(kind: PeopleKind) {
                 val id = state.header?.author?.id ?: return
-                nav.openPeople(id, if (followers) PeopleKind.Followers else PeopleKind.Following)
+                nav.openPeople(id, kind)
             }
 
             override fun onFeaturedTag(name: String) {

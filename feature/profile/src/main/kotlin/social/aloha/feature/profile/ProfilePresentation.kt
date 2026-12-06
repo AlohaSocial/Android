@@ -153,6 +153,7 @@ internal object ProfilePresentation {
         showingReblogs = relationship.showingReblogs,
         notifying = relationship.notifying,
         domainBlocking = relationship.domainBlocking,
+        endorsed = relationship.endorsed,
         note = relationship.note,
     )
 

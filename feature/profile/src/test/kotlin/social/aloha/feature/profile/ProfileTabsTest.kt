@@ -29,6 +29,7 @@ import social.aloha.core.data.profile.RelationshipChange
 import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.html.RichTextCache
 import social.aloha.core.model.MediaCollection
+import social.aloha.core.navigation.PeopleKind
 import social.aloha.core.testing.StatusSamples
 import social.aloha.core.ui.RichLinkTarget
 import social.aloha.core.ui.RichTextColors
@@ -72,7 +73,7 @@ class ProfileTabsTest {
         override fun onListed(listId: String, add: Boolean) = Unit
         override fun onEditProfile() = Unit
         override fun onReport() = Unit
-        override fun onPeople(followers: Boolean) = Unit
+        override fun onPeople(kind: PeopleKind) = Unit
         override fun onFeaturedTag(name: String) = Unit
         override fun onOpenInBrowser(url: String) = Unit
         override fun onCollection(collection: MediaCollection) = Unit
