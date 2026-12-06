@@ -27,20 +27,18 @@ import social.aloha.core.navigation.StatusListKind
 import social.aloha.core.navigation.ThreadKey
 import social.aloha.core.ui.DeleteRequest
 import social.aloha.core.ui.DeleteStatusDialog
+import social.aloha.core.ui.PhotoTinted
 import social.aloha.core.ui.R as UiR
 import social.aloha.core.ui.RichTextColors
 import social.aloha.core.ui.RoutedStatusActions
 import social.aloha.core.ui.ShownLink
 import social.aloha.core.ui.StatusRowUi
+import social.aloha.core.ui.tintPicture
 
 @Composable
 public fun ThreadRoute(key: ThreadKey, navigation: ThreadNavigation, modifier: Modifier = Modifier) {
     val viewModel = hiltViewModel<ThreadViewModel, ThreadViewModel.Factory>(key = key.toString()) { it.create(key) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    ShownLink.Shows(
-        state.items.firstNotNullOfOrNull { (it as? ThreadItem.Post)?.takeIf { p -> p.focused }?.row }
-            ?.let(::publicUrl),
-    )
     val context = LocalContext.current
     val snackbars = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -154,14 +152,18 @@ public fun ThreadRoute(key: ThreadKey, navigation: ThreadNavigation, modifier: M
     val summary by summaries.summary.collectAsStateWithLifecycle()
     val translating = rememberThreadTranslation(state.items)
     val article = rememberArticle(state.items, rowActions::onLink)
-    ThreadScreen(state, screenActions, rowActions, modifier, snackbars, shake = shakes) {
-        ThreadMenu(
-            listOfNotNull(
-                translating,
-                (R.string.thread_summarise to { summaries.summarise(state.items) }).takeIf { summarising },
-                article,
-            ),
-        )
+    val focused = state.items.firstNotNullOfOrNull { (it as? ThreadItem.Post)?.takeIf { p -> p.focused }?.row }
+    ShownLink.Shows(focused?.let(::publicUrl))
+    PhotoTinted(tintPicture(focused)) {
+        ThreadScreen(state, screenActions, rowActions, modifier, snackbars, shake = shakes) {
+            ThreadMenu(
+                listOfNotNull(
+                    translating,
+                    (R.string.thread_summarise to { summaries.summarise(state.items) }).takeIf { summarising },
+                    article,
+                ),
+            )
+        }
     }
     summary?.let { SummarySheet(it, summaries::dismiss) }
     state.nudge?.let { NudgeSheet(it, viewModel.replies::onNudged) }

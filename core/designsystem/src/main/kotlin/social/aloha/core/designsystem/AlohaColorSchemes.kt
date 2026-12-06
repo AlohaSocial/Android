@@ -8,7 +8,9 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.hct.Hct
+import com.materialkolor.quantize.QuantizerCelebi
 import com.materialkolor.scheme.SchemeTonalSpot
+import com.materialkolor.score.Score
 
 /** The app's own seed, used when neither the server nor the wallpaper provides one: a warm coral. */
 @ColorInt
@@ -27,6 +29,13 @@ public enum class ContrastLevel(internal val level: Double) {
  */
 public fun seededColorScheme(@ColorInt seed: Int, dark: Boolean, contrast: ContrastLevel): ColorScheme =
     SchemeTonalSpot(Hct.fromInt(seed), dark, contrast.level, ColorSpec.SpecVersion.SPEC_2021).toColorScheme()
+
+/** The colour [pixels] (ARGB) are strongest in, as a theme's seed; null when none stands out. */
+public fun seedOf(pixels: IntArray): Int? =
+    Score.score(QuantizerCelebi.quantize(pixels, MAX_COLOURS), 1, NONE, true).first().takeIf { it != NONE }
+
+private const val MAX_COLOURS = 128
+private const val NONE = 0
 
 /**
  * The Black option: a dark scheme whose surfaces start at pure black and step up for containers, its
