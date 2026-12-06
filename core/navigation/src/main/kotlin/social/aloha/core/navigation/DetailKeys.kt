@@ -174,6 +174,10 @@ public data class PlaceKey(val readerId: String, val placeId: String, val name: 
 @Serializable
 public data class TagPeopleKey(val readerId: String, val statusId: String) : NavKey
 
+/** Who the people [readerId] follows follow. */
+@Serializable
+public data class FollowGraphKey(val readerId: String) : NavKey
+
 /** Photos' Explore: what is trending with pictures, hashtags and people, as [readerId] sees them. */
 @Serializable
 public data class PhotoExploreKey(val readerId: String) : NavKey

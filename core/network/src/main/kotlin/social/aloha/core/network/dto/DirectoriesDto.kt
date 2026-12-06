@@ -4,6 +4,7 @@
 package social.aloha.core.network.dto
 
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -138,7 +139,7 @@ internal fun DirectoryResultsDto<TagDto>.toHashtagResults(): DirectoryHashtagRes
     sources.map { it.toDomain() },
 )
 
-/** `{account, count, via}` (with `followers` and `through` as older names), or a bare account. */
+/** `{account, followed_by, via}` (with `count`, `followers` and `through` as older names), or a bare account. */
 internal object FollowGraphSuggestionSerializer : KSerializer<FollowGraphSuggestion> {
     override val descriptor: SerialDescriptor = AccountDto.serializer().descriptor
 
@@ -152,7 +153,7 @@ internal object FollowGraphSuggestionSerializer : KSerializer<FollowGraphSuggest
         val via = json.json.lossy(AccountDto.serializer(), root["via"] ?: root["through"])
         return FollowGraphSuggestion(
             account = json.json.decodeFromJsonElement(AccountDto.serializer(), nested).toDomain(),
-            count = count.count ?: count.followers ?: 0,
+            count = count.followedBy ?: count.count ?: count.followers ?: 0,
             via = via.map { it.toDomain() },
         )
     }
@@ -163,6 +164,7 @@ internal object FollowGraphSuggestionSerializer : KSerializer<FollowGraphSuggest
 
 @Serializable
 internal data class SuggestionCountsDto(
+    @SerialName("followed_by") @Serializable(with = OptionalIntSerializer::class) val followedBy: Int? = null,
     @Serializable(with = OptionalIntSerializer::class) val count: Int? = null,
     @Serializable(with = OptionalIntSerializer::class) val followers: Int? = null,
 )

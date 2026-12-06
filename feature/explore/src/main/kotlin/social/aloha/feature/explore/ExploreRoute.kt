@@ -42,7 +42,12 @@ import social.aloha.core.ui.rememberThreadRoutedActions
  * of the accounts here that chose to be in it. A post opens its thread, where it is acted on.
  */
 @Composable
-public fun ExploreRoute(readerId: String, navigation: StatusNavigation, modifier: Modifier = Modifier) {
+public fun ExploreRoute(
+    readerId: String,
+    navigation: StatusNavigation,
+    modifier: Modifier = Modifier,
+    openFollowGraph: () -> Unit = {},
+) {
     val viewModel = hiltViewModel<ExploreViewModel, ExploreViewModel.Factory>(key = "explore-$readerId") {
         it.create(readerId)
     }
@@ -79,6 +84,8 @@ public fun ExploreRoute(readerId: String, navigation: StatusNavigation, modifier
             override fun onRetryPack() = viewModel.packs.retry()
 
             override fun onFollowMember(member: Account) = viewModel.packs.followMember(member)
+
+            override fun onFollowGraph() = openFollowGraph()
         }
     }
     ExploreScreen(state, mapper, actions, rowActions, modifier)
@@ -111,6 +118,9 @@ internal interface ExploreActions {
     fun onRetryPack()
 
     fun onFollowMember(member: Account)
+
+    /** Opens who the people the reader follows follow. */
+    fun onFollowGraph()
 }
 
 @Composable

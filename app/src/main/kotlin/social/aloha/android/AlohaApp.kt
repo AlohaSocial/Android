@@ -86,6 +86,7 @@ import social.aloha.core.navigation.EditProfileKey
 import social.aloha.core.navigation.FeedsKey
 import social.aloha.core.navigation.FilterEditKey
 import social.aloha.core.navigation.FiltersKey
+import social.aloha.core.navigation.FollowGraphKey
 import social.aloha.core.navigation.HashtagsKey
 import social.aloha.core.navigation.HomeKey
 import social.aloha.core.navigation.InterestsKey
@@ -136,6 +137,7 @@ import social.aloha.feature.composer.ComposerRoute
 import social.aloha.feature.conversations.ConversationsRoute
 import social.aloha.feature.conversations.NewMessageRoute
 import social.aloha.feature.explore.ExploreRoute
+import social.aloha.feature.explore.FollowGraphRoute
 import social.aloha.feature.hashtags.HashtagsRoute
 import social.aloha.feature.hashtags.TagGroupRoute
 import social.aloha.feature.lists.ListMembersRoute
@@ -646,7 +648,11 @@ fun AlohaApp(
                             }
                             entry<SearchKey> { key ->
                                 SearchRoute(key, statusNavigation, onBack = { backStack.remove(key) }) {
-                                    ExploreRoute(key.readerId, statusNavigation)
+                                    ExploreRoute(
+                                        key.readerId,
+                                        statusNavigation,
+                                        openFollowGraph = { backStack.push(FollowGraphKey(key.readerId)) },
+                                    )
                                 }
                             }
                             entry<SettingsKey>(
@@ -755,6 +761,9 @@ fun AlohaApp(
                             entry<AddToCollectionKey> { AddToCollectionRoute(it, onBack = { backStack.remove(it) }) }
                             entry<DeliveryKey> { DeliveryRoute(it, onBack = { backStack.remove(it) }) }
                             entry<TagPeopleKey> { TagPeopleRoute(it, onBack = { backStack.remove(it) }) }
+                            entry<FollowGraphKey>(metadata = ListDetailSceneStrategy.detailPane()) {
+                                FollowGraphRoute(it, statusNavigation, onBack = { backStack.remove(it) })
+                            }
                             entry<PlaceKey>(metadata = ListDetailSceneStrategy.detailPane()) {
                                 TitledTimelineRoute(
                                     TimelineSource.Place(it.placeId),

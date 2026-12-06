@@ -103,4 +103,39 @@
     <string name="explore_error">This could not be loaded.</string>
     <!-- Tries loading again -->
     <string name="explore_retry">Try again</string>
+    <!-- Item at the top of Explore's people tab: opens who the people the reader follows follow -->
+    <string name="explore_follow_graph">Who your follows follow</string>
+    <!-- Line under that item: what it shows -->
+    <string name="explore_follow_graph_note">People several of the accounts you follow also follow</string>
+    <!-- Title of the screen showing who the people the reader follows follow -->
+    <string name="follow_graph_title">Who your follows follow</string>
+    <!-- Accessibility label of the back button on that screen -->
+    <string name="follow_graph_back">Back</string>
+    <!-- What the screen does, before the reader starts it -->
+    <string name="follow_graph_intro">Your server asks the servers of up to 20 people you follow whom they follow, and ranks who comes up most. This can take a moment, and can be asked a few times every few minutes.</string>
+    <!-- Button that starts asking -->
+    <string name="follow_graph_walk">Find them</string>
+    <!-- Shown when the asking failed or the server asks to wait -->
+    <string name="follow_graph_failed">Couldn’t ask right now. Try again in a few minutes.</string>
+    <!-- Button that asks again after a failure -->
+    <string name="follow_graph_retry">Try again</string>
+    <!-- Button that follows one of the accounts found -->
+    <string name="follow_graph_follow">Follow</string>
+    <!-- Shown in place of the follow button once the reader follows the account -->
+    <string name="follow_graph_following">Following</string>
+    <!-- The reader follows too few accounts for this to find anyone yet -->
+    <plurals name="follow_graph_too_few">
+        <item quantity="one">Follow %d more account, and this can find who your follows follow.</item>
+        <item quantity="other">Follow %d more accounts, and this can find who your follows follow.</item>
+    </plurals>
+    <!-- Nobody found; %d is how many of the reader's follows' servers said whom they follow -->
+    <plurals name="follow_graph_none">
+        <item quantity="one">Nobody came up. %d server said whom its people follow; many keep that private.</item>
+        <item quantity="other">Nobody came up. %d servers said whom their people follow; many keep that private.</item>
+    </plurals>
+    <!-- Under an account found: how many of the people the reader follows follow it -->
+    <plurals name="follow_graph_count">
+        <item quantity="one">Followed by %d person you follow</item>
+        <item quantity="other">Followed by %d people you follow</item>
+    </plurals>
 </resources>

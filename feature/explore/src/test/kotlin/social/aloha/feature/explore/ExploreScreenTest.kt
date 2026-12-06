@@ -109,6 +109,10 @@ class ExploreScreenTest {
         override fun onFollowMember(member: Account) {
             asked += "member:${member.id}"
         }
+
+        override fun onFollowGraph() {
+            asked += "graph"
+        }
     }
 
     private val rows = object : StatusActions {

@@ -153,9 +153,19 @@ internal fun PeopleTab(
     actions: ExploreActions,
     rowActions: StatusActions,
 ) {
-    if (people.isEmpty) return Empty(R.string.explore_people_none)
+    if (people.isEmpty && !state.periods) return Empty(R.string.explore_people_none)
     var asking by remember { mutableStateOf<StarterPack?>(null) }
     LazyColumn(Modifier.fillMaxSize()) {
+        if (state.periods) {
+            item(key = "graph") {
+                ListItem(
+                    leadingContent = { Icon(AlohaIcons.Members, contentDescription = null) },
+                    supportingContent = { Text(stringResource(R.string.explore_follow_graph_note)) },
+                    modifier = Modifier.clickable(onClick = actions::onFollowGraph),
+                ) { Text(stringResource(R.string.explore_follow_graph)) }
+                HorizontalDivider()
+            }
+        }
         section(R.string.explore_suggested, people.suggestions.isNotEmpty()) {
             items(people.suggestions, key = { "s:${it.id}" }) { suggestion ->
                 Person(suggestion.account, mapper, rowActions) {

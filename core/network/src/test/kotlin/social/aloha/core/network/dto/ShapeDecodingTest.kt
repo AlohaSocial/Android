@@ -57,6 +57,15 @@ class ShapeDecodingTest {
     }
 
     @Test
+    fun `Aloha Social counts a follow graph suggestion as followed_by, and names its via by handle`() {
+        val body = """{"suggestions": [{"account": $ACCOUNT, "followed_by": 3, "via": ["ana@example.social"]}],
+            "asked": 7, "needs": 0}"""
+        val suggestion = DiscoveryEndpoints.followGraph().value(body).suggestions.single()
+        assertEquals(3, suggestion.count)
+        assertEquals(emptyList<Any>(), suggestion.via)
+    }
+
+    @Test
     fun `with no flag, enough follows makes the follow graph worthwhile`() {
         assertTrue(DiscoveryEndpoints.followGraphStatus().value("""{"following": 12, "needs": 10}""").isWorthwhile)
         assertFalse(DiscoveryEndpoints.followGraphStatus().value("""{"following": 2, "needs": 10}""").isWorthwhile)
