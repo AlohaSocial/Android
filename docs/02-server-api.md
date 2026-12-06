@@ -2,7 +2,7 @@
 
 ## On Android
 
-This is the Apple app's specification, carried over as the product contract for Android. Where it names an Apple mechanism, read its Android counterpart from the table below; where it states a server fact, the facts below, verified against a live Nextcloud Social 0.26.97 instance, and where a row names a later version against 0.26.126 (AlohaSocial/social `cdd847797`, on 2026-10-06), win. Rows naming 0.26.222 to 0.26.278 are read from the server's code and its `docs/API.md` at `origin/master` on 2026-10-21, and rows naming 0.26.279 to 0.26.299 the same way from AlohaSocial/social `main` at `2eb023b11` on 2026-11-15, and rows naming builds after 0.26.299 the same way at `6fb80deee` on 2026-11-16, where versions are those of the first release commit containing each change; none of them from a live instance, except where a row states its own live check.
+This is the Apple app's specification, carried over as the product contract for Android. Where it names an Apple mechanism, read its Android counterpart from the table below; where it states a server fact, the facts below, verified against a live Nextcloud Social 0.26.97 instance, and where a row names a later version against 0.26.126 (AlohaSocial/social `cdd847797`, on 2026-10-06), win. Rows naming 0.26.222 to 0.26.278 are read from the server's code and its `docs/API.md` at `origin/master` on 2026-10-21, and rows naming 0.26.279 to 0.26.299 the same way from AlohaSocial/social `main` at `2eb023b11` on 2026-11-15, and rows naming builds after 0.26.299 the same way at `6fb80deee` on 2026-11-16, and rows naming 0.26.300 the same way at `3252ab2c9` on 2026-12-06, where versions are those of the first release commit containing each change; none of them from a live instance, except where a row states its own live check.
 
 | Topic | Android |
 |---|---|
@@ -18,6 +18,14 @@ This is the Apple app's specification, carried over as the product contract for 
 | Events | On builds after 0.26.278 a status for an ActivityStreams `Event` (Mobilizon, Gancio, or one made on Social) carries `event: {name, start_time, end_time, location, status?}`, and no other status has the field. The times are UTC (`2026-11-02T18:00:00Z`) or null, an end not after the start is sent as null, `location` is a plain string (venue name and address joined), empty where none was given, and `status` is `confirmed`, `tentative` or `cancelled` where the organiser said so (absent otherwise; an unknown value is dropped). The app shows, under the post and only once its content warning is open, the name, Cancelled (a cancelled event stays a post) or Tentative, where it stands (Happening now, Started where no end was given, Ended), the time in the reader's zone and the venue; Add to calendar, the device calendar's own insert screen (`CalendarContract`, no permission), while it is neither cancelled nor over; and Event page, the post's `url` where it is a web address. From 0.26.280 an event with `joinMode: external` also carries `participation_url`, the organiser's own sign-up page (a link, no federated RSVP); while the event is neither cancelled nor over the app offers it as Take part, where it is a web address, on the card and as the row's screen-reader action. `GET /statuses/{nid}/calendar` (an `.ics`) and `POST …/calendar/import` (web session only) are not used; posting events (`event[…]` on `POST`/`PUT /statuses`) is not built. |
 | Long-form | From 0.26.280 a status for an imported ActivityStreams `Article` or `Page` with a non-empty `name` carries `article: {title, type}`: `title` plain text of at most 500 characters (whitespace collapsed), `type` `Article` or `Page`; no other status has the field, and an edit replaces or removes it with the new revision. The server also prepends the title to `content` as `<h2>` unless the content already opens with a heading or paragraph saying it. The app reads the field into `Status.article` (a blank title is absent; the cache keeps it with the rest of the status), draws the title as the post's heading above the text in timeline rows and the thread's focused post, and leaves out the first `<h1>`–`<h6>` or `<p>` of the content where its text (tags and entities resolved, whitespace collapsed) is the title, or starts with it where the title was cut to 500 characters; nothing else is removed, and the content stays whole for filters, search, quotes and notifications. The title is hidden behind a content warning with the rest of the body; a screen reader hears it after the author and time, and the card is a heading to jump between. |
 | Places and reactions | Before 0.26.221, `place_*` is never stored and reactions come only from `/statuses/{id}/reactions`. From 0.26.221 every status carries its reactions, place and tagged people wherever it is served, so the single post takes its reactions from the status and asks the route only of older servers (`ServerCapabilities.reactionsOnStatus`, by the version nodeinfo reports). |
+| Delivery report | On 0.26.300 `GET /api/v1/statuses/{nid}/delivery` answers, for the author alone (anyone else gets the 404 of a missing post), where the post got to: `delivered`, `sending`, `waiting`, `failing` and `abandoned` counts, `total`, `retention` in seconds (seven days) and `instances`, one `{host, state, tries, last}` per server. A zero total means nothing is on record, not that nobody was meant to get it. The menu of the reader's own post opens it on Aloha Social as Where it was delivered. |
+| Tagged people | On 0.26.300 `POST /api/v1.1/compose/tag` takes `status_id` and `accounts[]`, the whole list the photo should name (anybody left out is untagged), from the author alone; a post without a picture or more than 20 names is a 422, a name the server cannot resolve is dropped, and it answers `{tagged_people: [Account, …]}`. Each name becomes a `Mention` sent out as an `Update`, without widening who sees the post. The app sends the whole list on every save and keeps the answer on the stored post, so its With line is right at once. |
+| Quote controls | On 0.26.300 `PUT /api/v1/statuses/{nid}/interaction_policy` with `quote_approval_policy` (`public`, `followers`, `nobody`) alone sets who may quote the author's post from then on, leaves who may reply as it was, and answers with the post. `POST /api/v1/statuses/{nid}/quotes/{quoting}/revoke` takes one quote of the author's post back: a remote quoting server is sent a `Reject` of the accepted request and shows the quote as revoked, a local quote is withdrawn, a Bluesky one is detached through the postgate; a post that does not quote it, or is not the caller's, is a 404. The app offers both from the post menu on Aloha Social and keeps a revoked quote as `revoked`. |
+| Featured accounts | `POST /api/v1/accounts/{id}/pin` and `/unpin` feature an account on the reader's profile, as on Mastodon, and `GET /api/v1/endorsements` (limit 40, at most 80, newest first) lists the reader's own. The app offers Feature on my profile on a followed account's profile and Featured people on the reader's own. |
+| Places | Since 0.26.221 a status carries `place {id, name, country, lat, lon}` (place search spells the longitude `long`). On 0.26.300 `GET /api/v1/places/search?q=` matches names that begin with `q` (at most 20), `GET /api/v1/places/{id}/statuses` pages the public posts taken there by `max_id` (replies left out, an unknown place a 404), and `POST /statuses` takes `place_id`, or `place_name` and `place_country` to make one. The composer tags the opening post through a search, or with the name typed as a new place; the place under a post opens its posts. |
+| Link timeline | On 0.26.300 `GET /api/v1/timelines/link?url=` pages the public posts that carry exactly that link; an unknown link is an empty timeline. A trending link opens it on Aloha Social, with the page one tap further. |
+| Follow graph | On 0.26.300 `GET /api/v1/follow_graph` asks the servers of up to 20 accounts the reader follows whom they follow, rate-limited to 10 in five minutes and kept half an hour; it answers `{suggestions, asked, needs}`, each suggestion `{account, followed_by, via}`, with `via` a list of handles. `GET /api/v1/follow_graph/status` answers the same shape with no suggestions, from this server alone and not rate-limited: `needs` above 0 says how many more follows the walk wants. The app asks the status when the screen opens and walks only when the reader asks. |
+| Quotes count | Since 0.26.201 a status and Aloha Social's `status_counts` carry `quotes_count`. The thread's quotes button shows it, and is left out when it is 0. |
 | Shorts | Since 0.26.222 the home, public, tag, list and account timelines and the interests feed (`/api/v1/timelines/interests`) take `only_short`: one attachment, a video of at most `limits.short_max_duration` seconds (180) and no wider than `limits.short_max_aspect_ratio` (1), read from its `meta`; `/api/v2/config` says `features.shorts: true`. |
 | Profiles | Since 0.26.237 `accounts/{id}/statuses` applies `exclude_replies` (ignored before), takes `tagged`, and lists the account's boosts unless `exclude_reblogs=true`. |
 | Counts | Since 0.26.241 an account's `followers_count`, `following_count` and `statuses_count` are real for every reader; a status's counts are 0 for a reader who hides numbers (`/api/v1/social/counts`, hidden by default). Before, a hiding reader saw 0 followers. |
@@ -383,7 +391,9 @@ Grouped by the feature that needs it. `{base}` is the resolved API base.
 `POST /api/v1/conversations/read_all` · `GET /api/v1/conversations/unread_count`
 
 **Statuses** — `GET /api/v1/statuses/{id}` · `/context` · `/history` ·
-`/source` · `/favourited_by` · `/reblogged_by` · `/quotes` · `/reactions` ·
+`/source` · `/favourited_by` · `/reblogged_by` · `/quotes` · `/reactions` · `/delivery` ·
+`PUT /api/v1/statuses/{id}/interaction_policy` · `POST /api/v1/statuses/{id}/quotes/{quoting}/revoke` ·
+`POST /api/v1.1/compose/tag` · `/compose/tag/untagme` ·
 `POST /api/v1/statuses` · `PUT /api/v1/statuses/{id}` ·
 `DELETE /api/v1/statuses/{id}` · `POST /api/v1/statuses/{id}/{favourite|unfavourite|reblog|unreblog|bookmark|unbookmark|pin|unpin|mute|unmute}` ·
 `POST /api/v1/statuses/{id}/translate` · `/react` · `/unreact` ·
@@ -428,7 +438,10 @@ no link is Mastodon's answer, not an error.
 `GET /api/v1/directory` (the instance's own profile directory, ordered `active`
 or `new`; its `local` parameter is accepted by the server and ignored, so it is
 not sent) · `GET /api/v1/tags/{hashtag}` · `/follow` · `/unfollow` ·
-`GET /api/v1/followed_tags` · `GET/POST/DELETE /api/v1/featured_tags…`
+`GET /api/v1/followed_tags` · `GET/POST/DELETE /api/v1/featured_tags…` ·
+`GET /api/v1/follow_graph` · `/follow_graph/status`
+
+**Places** *(Aloha Social)* — `GET /api/v1/places/search` · `GET /api/v1/places/{id}/statuses`
 
 **Lists** — `GET/POST/PUT/DELETE /api/v1/lists[/{id}]` ·
 `GET/POST/DELETE /api/v1/lists/{id}/accounts`
@@ -493,6 +506,30 @@ and two code paths over one set of posts is how the two drift.
 `GET /api/v1/admin/accounts[/{id}]` ·
 `POST /api/v1/admin/accounts/{id}/{action|unsilence|unsuspend|unsensitive}` ·
 `GET /api/v1/admin/trends/{tags|statuses|links}` ·
-`POST /api/v1/admin/trends/{kind}/{id}/{approve|reject}`. Instance configuration
-routes — domain, email and IP blocks, retention, measures, dimensions — are
-served and deliberately not called.
+`POST /api/v1/admin/trends/{kind}/{id}/{approve|reject}` ·
+`GET/POST /api/v1/admin/{domain_blocks|domain_allows|ip_blocks|email_domain_blocks}` ·
+`DELETE /api/v1/admin/{…}/{id}`. A domain block is `suspend` or `silence`
+(Mastodon's `noop` is a 422); an IP block goes out as `no_access`, the only
+severity the server honours, and a range wider than the server allows or one
+holding the caller's own address is refused. Every Social moderator may use the
+admin API (`AdminApiControllerBase::initAdmin`). Deleting an account, admin
+tags, updating a report, measures, dimensions and retention are served and not
+called yet.
+
+**Moving and importing** —
+`GET /api/v1/migration/imports` · `DELETE /api/v1/migration/imports/{id}` (a
+finished import only; a running one is a 404, and nothing cancels one) ·
+`POST /api/v1/migration/{follows|blocks|mutes|lists|bookmarks|domain_blocks}`
+(multipart `file`; **202** `{"import": job}`, 409 `import-running` while one of
+that kind runs, 413 `file-too-large`) · `GET /api/v1/migration/export/{kind}`,
+`bookmarks` and `domain_blocks` among the kinds · `GET/POST/DELETE
+/api/v1/migration/aliases` · `GET /api/v1/migration/announcement` (`handle`,
+`url`, `text`; the app read an `address` before) · `GET /api/v1/migration/move` ·
+`POST /api/v1/migration/move-in/inspect` · `POST /api/v1/migration/move-in`
+(202 `{"import": job}` of kind `move_in`). Aliases, the announcement and the
+move status take the Nextcloud session alone. `POST` and `DELETE
+/api/v1/migration/move` carry `#[PasswordConfirmationRequired]`, which an app
+password does not satisfy (403 "Password confirmation is required", tried on a
+live instance), so moving away and undoing a move open the server's migration
+page in the browser, as does finishing an authorized move, whose callback lands
+in the browser session.
