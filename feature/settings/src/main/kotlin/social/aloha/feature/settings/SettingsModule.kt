@@ -47,6 +47,10 @@ internal abstract class SettingsModule {
 
         @Provides
         @IntoSet
+        fun onServer(): SettingsSection = OnServerSection
+
+        @Provides
+        @IntoSet
         fun storage(): SettingsSection = StorageSection
 
         @Provides

@@ -119,6 +119,8 @@ class ComposerScreenshotTest {
 
         override fun onReplyPolicy(policy: ReplyPolicy) = Unit
 
+        override fun onMarkAi() = Unit
+
         override fun onPickSchedule() = Unit
 
         override fun onSchedule(at: Instant?) = Unit

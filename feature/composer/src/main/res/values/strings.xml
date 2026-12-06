@@ -705,4 +705,6 @@
     <string name="composer_place_cancel">Cancel</string>
     <!-- Toolbar button that opens who may reply to the post -->
     <string name="composer_reply_policy">Who can reply</string>
+    <!-- Toolbar button that adds the hashtag marking the post as made with AI -->
+    <string name="composer_ai_mark">Mark as made with AI</string>
 </resources>

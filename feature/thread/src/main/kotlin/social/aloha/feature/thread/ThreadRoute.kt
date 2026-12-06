@@ -102,7 +102,7 @@ public fun ThreadRoute(key: ThreadKey, navigation: ThreadNavigation, modifier: M
 
             override fun onReplyPolicy(row: StatusRowUi) = quotes.onAskReply(row.statusId)
 
-            override fun onHideReply(row: StatusRowUi) = quotes.onHideReply(row.statusId, !row.replyHiding.hidden)
+            override fun onHideReply(row: StatusRowUi) = quotes.onHideReply(row.statusId, !row.marks.hidden)
 
             override fun onVote(row: StatusRowUi, choices: List<Int>) = viewModel.onVote(row.statusId, choices)
 

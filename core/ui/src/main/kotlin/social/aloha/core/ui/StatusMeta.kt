@@ -58,7 +58,8 @@ import social.aloha.core.model.StatusPlace
 @Composable
 internal fun MetaChips(row: StatusRowUi, onPlace: (StatusPlace) -> Unit = {}) {
     val place = row.place
-    if (place == null && !row.archived && row.tagged.isEmpty()) return
+    val labelled = row.archived || row.marks.aiGenerated
+    if (place == null && !labelled && row.tagged.isEmpty()) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AlohaSpacing.xs)) {
         if (place != null) {
             val open = stringResource(R.string.status_place_open)
@@ -66,6 +67,7 @@ internal fun MetaChips(row: StatusRowUi, onPlace: (StatusPlace) -> Unit = {}) {
         }
         taggedText(row.tagged)?.let { MetaLabel(AlohaIcons.Members, it) }
         if (row.archived) MetaLabel(AlohaIcons.Archived, stringResource(R.string.status_archived))
+        if (row.marks.aiGenerated) MetaLabel(AlohaIcons.Intelligence, stringResource(R.string.status_ai_generated))
     }
 }
 
@@ -74,6 +76,7 @@ internal fun MetaChips(row: StatusRowUi, onPlace: (StatusPlace) -> Unit = {}) {
 internal fun spokenMeta(row: StatusRowUi): List<String> = listOfNotNull(
     taggedText(row.tagged),
     row.place?.let { stringResource(R.string.status_place, it.label) },
+    stringResource(R.string.status_ai_generated).takeIf { row.marks.aiGenerated },
 )
 
 /** Who is in a post's pictures: "With Ana", or the first two names and how many more; null for nobody. */

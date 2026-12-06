@@ -353,4 +353,6 @@
     <string name="status_menu_hide_reply">Hide reply</string>
     <!-- Menu item on a reply the reader hid from their conversation: show it there again -->
     <string name="status_menu_unhide_reply">Show reply again</string>
+    <!-- Quiet label on a post that says it was made with AI -->
+    <string name="status_ai_generated">Made with AI</string>
 </resources>

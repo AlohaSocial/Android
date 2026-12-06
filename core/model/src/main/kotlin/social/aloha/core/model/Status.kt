@@ -25,6 +25,8 @@ import kotlinx.serialization.Transient
  * @property hiddenByAuthor whether the author of the conversation's first post hid this reply, on Aloha Social
  *   in a conversation; null anywhere else.
  * @property canHide whether the reader may hide this reply, being that author; null outside a conversation.
+ * @property aiGenerated whether the post says it was made with AI, by a hashtag or its pictures' metadata, on
+ *   Aloha Social; null elsewhere.
  * @property replyPolicy who may reply, Aloha Social's `reply_policy` (see [ReplyPolicy]), on the reader's own
  *   posts there; null elsewhere.
  * @property archived off the profile, not deleted; null when the server does not say.
@@ -80,6 +82,7 @@ public data class Status(
     val replyPolicy: String? = null,
     val hiddenByAuthor: Boolean? = null,
     val canHide: Boolean? = null,
+    val aiGenerated: Boolean? = null,
     val archived: Boolean? = null,
     val place: StatusPlace? = null,
     /** The people its author named in its pictures, Pixelfed's `tagged_people`. */

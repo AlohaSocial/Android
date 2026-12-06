@@ -681,4 +681,14 @@
     <string name="statistics_described">With a description</string>
     <!-- Statistics number: the share of pictures with a description -->
     <string name="statistics_described_share">Described</string>
+    <!-- Settings section title: settings the account’s server keeps for it -->
+    <string name="on_server_title">On your server</string>
+    <!-- Shown in that section when the account’s server is not Aloha Social and keeps none of these settings -->
+    <string name="on_server_not_available">Your server doesn’t keep these settings. Aloha Social servers do.</string>
+    <!-- Switch: the server leaves out posts that say they were made with AI -->
+    <string name="on_server_hide_ai">Hide posts made with AI</string>
+    <!-- Summary under that switch -->
+    <string name="on_server_hide_ai_summary">Posts that say they were made with AI are left out everywhere, by a hashtag or their pictures.</string>
+    <!-- Error when the server did not take a change in that section -->
+    <string name="on_server_failed">Your server didn’t take the change. Try again later.</string>
 </resources>

@@ -223,6 +223,8 @@ private fun rememberActions(
                 viewModel.replyPolicy = policy
             }
 
+            override fun onMarkAi() = viewModel.onText(0, withAiMark(viewModel.segments[0]))
+
             override fun onPickMedia() =
                 pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
 

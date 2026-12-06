@@ -240,7 +240,7 @@ internal data class Collapse(
 )
 
 /** Whether a filter or the conversation's author holds the whole post back behind a placeholder. */
-internal val StatusRowUi.heldBack: Boolean get() = filterWarning != null || replyHiding.hidden
+internal val StatusRowUi.heldBack: Boolean get() = filterWarning != null || marks.hidden
 
 /** What a card holds back, and how the reader shows or hides it again. */
 internal data class Hiding(

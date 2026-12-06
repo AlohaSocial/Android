@@ -74,6 +74,7 @@ internal data class StatusDto(
     @SerialName("reply_policy") val replyPolicy: String? = null,
     @SerialName("hidden_by_author") val hiddenByAuthor: Boolean? = null,
     @SerialName("can_hide") val canHide: Boolean? = null,
+    @SerialName("ai_generated") val aiGenerated: Boolean? = null,
     @Serializable(with = OptionalBoolSerializer::class) val archived: Boolean? = null,
     @Serializable(with = StatusPlaceOrNull::class) val place: StatusPlaceDto? = null,
     @SerialName("tagged_people") @Serializable(with = TaggedPeopleSerializer::class)
@@ -133,6 +134,7 @@ internal fun StatusDto.toDomain(): Status = Status(
     replyPolicy = replyPolicy,
     hiddenByAuthor = hiddenByAuthor,
     canHide = canHide,
+    aiGenerated = aiGenerated,
     archived = archived,
     place = place?.toDomain(),
     taggedPeople = taggedPeople,

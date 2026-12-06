@@ -77,6 +77,9 @@ internal fun Toolbar(
             }
             if (state.quotePolicies.isNotEmpty()) QuoteMenu(state, actions::onQuotePolicy)
             ReplyButton(state, actions::onReplyPolicy)
+            IconButton(onClick = actions::onMarkAi) {
+                Icon(AlohaIcons.Intelligence, stringResource(R.string.composer_ai_mark))
+            }
             onRewrite?.let { RewriteMenu(it) }
         }
         // in a thread each post shows its own count instead

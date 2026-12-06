@@ -26,6 +26,7 @@ import social.aloha.core.network.Decoded
 import social.aloha.core.network.endpoints.AccountEndpoints
 import social.aloha.core.network.endpoints.InstanceEndpoints
 import social.aloha.core.network.endpoints.NotificationEndpoints
+import social.aloha.core.network.endpoints.ServerSwitchEndpoints
 import social.aloha.core.network.endpoints.StatusEndpoints
 import social.aloha.core.network.endpoints.TimelineEndpoints
 
@@ -51,6 +52,14 @@ class DtoDecodingTest {
         assertEquals(true, context.descendants.single().hiddenByAuthor)
         assertEquals(true, context.descendants.single().canHide)
         assertNull(context.ancestors.single().hiddenByAuthor)
+    }
+
+    @Test
+    fun `a post says whether it was made with AI, and the switch that hides such posts reads hide`() {
+        assertEquals(true, decodeStatus(status(""", "ai_generated": true""")).aiGenerated)
+        assertNull(decodeStatus(status()).aiGenerated)
+        assertTrue(ServerSwitchEndpoints.aiContentHidden().decode("""{"hide": true}""").value)
+        assertFalse(ServerSwitchEndpoints.hideAiContent(false).decode("""{"hide": false}""").value)
     }
 
     @Test

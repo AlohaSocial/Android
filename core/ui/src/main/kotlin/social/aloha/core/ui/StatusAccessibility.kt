@@ -30,8 +30,8 @@ internal fun menuItems(
     add(Triple(StatusMenuItem.TranslationLanguage, AlohaIcons.Translate, R.string.status_translation_get_language))
     val mute = if (row.state.muted) R.string.status_menu_unmute_conversation else R.string.status_menu_mute_conversation
     add(Triple(StatusMenuItem.MuteConversation, AlohaIcons.MuteConversation, mute))
-    if (row.replyHiding.mayHide) {
-        val hide = if (row.replyHiding.hidden) R.string.status_menu_unhide_reply else R.string.status_menu_hide_reply
+    if (row.marks.mayHide) {
+        val hide = if (row.marks.hidden) R.string.status_menu_unhide_reply else R.string.status_menu_hide_reply
         add(Triple(StatusMenuItem.HideReply, AlohaIcons.Sensitive, hide))
     }
     if (row.isOwn) {

@@ -85,6 +85,9 @@ internal interface PlaceActions {
 
     /** Lets [policy] decide who may reply to the opening post. */
     fun onReplyPolicy(policy: ReplyPolicy)
+
+    /** Marks the opening post as made with AI, with the hashtag servers label such posts by. */
+    fun onMarkAi()
 }
 
 /** What the controls for later do: scheduling, and the drafts. */
