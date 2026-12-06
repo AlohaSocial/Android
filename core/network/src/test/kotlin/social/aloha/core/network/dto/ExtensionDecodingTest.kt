@@ -36,6 +36,18 @@ private const val NEXTCLOUD_STORY =
 
 class ExtensionDecodingTest {
     @Test
+    fun `the author's copy says how often it was seen and that its video holds it back`() {
+        val own = StatusEndpoints.status("1").value(
+            """{"id": "1", "account": $ACCOUNT, "view_count": 12, "delivery": "held"}""",
+        )
+        assertEquals(12, own.viewCount)
+        assertTrue(own.deliveryHeld)
+        val other = StatusEndpoints.status("1").value("""{"id": "1", "account": $ACCOUNT, "view_count": null}""")
+        assertNull(other.viewCount)
+        assertFalse(other.deliveryHeld)
+    }
+
+    @Test
     fun `a Nextcloud story names its poster by uri and nests the file under media`() {
         val story = StoryEndpoints.own().value("[$NEXTCLOUD_STORY]").single()
         assertNull(story.account)

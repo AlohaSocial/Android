@@ -80,6 +80,8 @@ internal data class StatusDto(
     @SerialName("reply_approval") val replyApproval: ReplyApprovalDto? = null,
     @SerialName("interaction_policy") val allowed: AllowedInteractionsDto? = null,
     @Serializable(with = OptionalBoolSerializer::class) val archived: Boolean? = null,
+    @SerialName("view_count") @Serializable(with = OptionalIntSerializer::class) val viewCount: Int? = null,
+    val delivery: String? = null,
     @Serializable(with = StatusPlaceOrNull::class) val place: StatusPlaceDto? = null,
     @SerialName("tagged_people") @Serializable(with = TaggedPeopleSerializer::class)
     val taggedPeople: List<TaggedPerson> = emptyList(),
@@ -142,6 +144,8 @@ internal fun StatusDto.toDomain(): Status = Status(
     replyApproval = ReplyApproval.of(replyApproval?.state),
     allowed = allowed?.let { AllowedInteractions(it.reply ?: true, it.boost ?: true, it.like ?: true) },
     archived = archived,
+    viewCount = viewCount,
+    deliveryHeld = delivery == "held",
     place = place?.toDomain(),
     taggedPeople = taggedPeople,
     event = event?.toDomain(),

@@ -361,4 +361,11 @@
     <string name="status_reply_rejected">Reply not approved</string>
     <!-- Post menu item: put this post into a filter -->
     <string name="status_menu_filter_post">Filter this post</string>
+    <!-- Label under the person's own post while the server converts its video; the post goes out to followers once that is done -->
+    <string name="status_delivery_held">Waiting for the video to finish</string>
+    <!-- Label under the person's own post: how often it was seen. %s is the number, already formatted -->
+    <plurals name="status_views">
+        <item quantity="one">%s view</item>
+        <item quantity="other">%s views</item>
+    </plurals>
 </resources>

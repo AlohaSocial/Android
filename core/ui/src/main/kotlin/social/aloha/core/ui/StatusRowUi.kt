@@ -109,7 +109,14 @@ public data class StatusRowUi(
         val approval: ReplyApproval? = null,
         /** What the author's server lets the reader do; taking back what was done is never refused. */
         val allowed: AllowedInteractions = AllowedInteractions(),
-    )
+        /** The reader's own post waits for its video before it goes out. */
+        val held: Boolean = false,
+        /** How often the reader's own post was seen, where the server counts. */
+        val views: Int? = null,
+    ) {
+        /** Whether any of these shows as a label under the post. */
+        val labelled: Boolean get() = aiGenerated || approval != null || held || views != null
+    }
 
     public data class Counts(val replies: Int, val boosts: Int, val favourites: Int, val dislikes: Int)
 
@@ -290,6 +297,8 @@ private fun marksOf(shown: Status) = StatusRowUi.Marks(
     aiGenerated = shown.aiGenerated == true,
     approval = shown.replyApproval?.takeIf { it != ReplyApproval.Approved },
     allowed = shown.allowed ?: AllowedInteractions(),
+    held = shown.deliveryHeld,
+    views = shown.viewCount,
 )
 
 private fun countsOf(shown: Status) =

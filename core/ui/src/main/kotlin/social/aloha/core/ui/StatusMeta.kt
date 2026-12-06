@@ -73,11 +73,19 @@ internal fun MetaChips(row: StatusRowUi, onPlace: (StatusPlace) -> Unit = {}) {
         if (row.archived) MetaLabel(AlohaIcons.Archived, stringResource(R.string.status_archived))
         if (row.marks.aiGenerated) MetaLabel(AlohaIcons.Intelligence, stringResource(R.string.status_ai_generated))
         approvalLabel(row.marks.approval)?.let { MetaLabel(AlohaIcons.Reply, stringResource(it)) }
+        if (row.marks.held) MetaLabel(AlohaIcons.Schedule, stringResource(R.string.status_delivery_held))
+        viewsText(row.marks.views)?.let { MetaLabel(AlohaIcons.Statistics, it) }
     }
 }
 
 private val StatusRowUi.hasMeta: Boolean
-    get() = place != null || tagged.isNotEmpty() || archived || marks.aiGenerated || marks.approval != null
+    get() = place != null || tagged.isNotEmpty() || archived || marks.labelled
+
+/** "12 views", where the reader sees counts; null otherwise. */
+@Composable
+private fun viewsText(views: Int?): String? = views?.takeIf { LocalReadingStyle.current.showCounts }?.let {
+    pluralStringResource(R.plurals.status_views, it, NumberFormat.getIntegerInstance().format(it))
+}
 
 private fun approvalLabel(approval: ReplyApproval?): Int? = when (approval) {
     ReplyApproval.Pending -> R.string.status_reply_pending
@@ -92,6 +100,8 @@ internal fun spokenMeta(row: StatusRowUi): List<String> = listOfNotNull(
     row.place?.let { stringResource(R.string.status_place, it.label) },
     stringResource(R.string.status_ai_generated).takeIf { row.marks.aiGenerated },
     approvalLabel(row.marks.approval)?.let { stringResource(it) },
+    stringResource(R.string.status_delivery_held).takeIf { row.marks.held },
+    viewsText(row.marks.views),
 )
 
 /** Who is in a post's pictures: "With Ana", or the first two names and how many more; null for nobody. */

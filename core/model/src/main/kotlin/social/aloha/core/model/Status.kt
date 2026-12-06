@@ -90,6 +90,10 @@ public data class Status(
     val replyApproval: ReplyApproval? = null,
     val allowed: AllowedInteractions? = null,
     val archived: Boolean? = null,
+    /** How often the post was seen; only on the author's own copy, where the server counts. */
+    val viewCount: Int? = null,
+    /** Its deliveries wait for its video to be converted; only on the author's own copy. */
+    val deliveryHeld: Boolean = false,
     val place: StatusPlace? = null,
     /** The people its author named in its pictures, Pixelfed's `tagged_people`. */
     val taggedPeople: List<TaggedPerson> = emptyList(),
