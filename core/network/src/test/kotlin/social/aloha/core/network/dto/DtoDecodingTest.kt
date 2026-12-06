@@ -28,6 +28,7 @@ import social.aloha.core.network.Decoded
 import social.aloha.core.network.endpoints.AccountEndpoints
 import social.aloha.core.network.endpoints.InstanceEndpoints
 import social.aloha.core.network.endpoints.NotificationEndpoints
+import social.aloha.core.network.endpoints.NotificationFilteringEndpoints
 import social.aloha.core.network.endpoints.ServerSwitchEndpoints
 import social.aloha.core.network.endpoints.StatusEndpoints
 import social.aloha.core.network.endpoints.TimelineEndpoints
@@ -71,6 +72,14 @@ class DtoDecodingTest {
         assertNull(asked.decode("""{"from": "mutuals"}""").value)
         val change = ServerSwitchEndpoints.allowDirectMessages(DirectMessagesFrom.NoOne).endpoint.body
         assertEquals("none", (change as Body.Form).fields.single { it.name == "from" }.value)
+    }
+
+    @Test
+    fun `the policy carries Aloha Social's notice, and the allowed senders are accounts`() {
+        val policy = NotificationFilteringEndpoints.policy(v2 = true)
+        assertTrue(policy.decode("""{"for_new_accounts": "filter", "notice": true}""").value.notice)
+        assertFalse(policy.decode("""{}""").value.notice)
+        assertEquals("alice", NotificationFilteringEndpoints.allowed().decode("[$ACCOUNT]").value.single().acct)
     }
 
     @Test

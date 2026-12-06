@@ -82,6 +82,7 @@ public object NotificationEndpoints {
 /** What the server holds back: the policy that decides it, and the senders whose notifications wait. */
 public object NotificationFilteringEndpoints {
     private const val REQUESTS_LIMIT = 40
+    private const val ALLOWED_LIMIT = 80
 
     /** The v2 route is where a 4.3 client looks; the v1 spelling is for servers written against 4.2. */
     public fun policy(v2: Boolean): ApiRequest<NotificationPolicy> = request(
@@ -128,6 +129,22 @@ public object NotificationFilteringEndpoints {
     public fun dismissRequests(ids: List<String>): ApiRequest<Unit> = unitRequest(
         Endpoint("api/v1/notifications/requests/dismiss", HttpMethod.POST, body = Body.Form(repeatedQuery("id", ids))),
     )
+
+    /** Aloha Social: the senders accepted from the requests, always let through, the latest first. */
+    public fun allowed(): ApiRequest<List<Account>> = listRequest(
+        Endpoint("api/v1/social/notifications/allowed", query = listOf(Paging.limitItem(ALLOWED_LIMIT, ALLOWED_LIMIT))),
+        AccountDto.serializer(),
+    ) { it.toDomain() }
+
+    /** Aloha Social: the policy judges sender [accountId] again. */
+    public fun disallow(accountId: String): ApiRequest<Unit> =
+        unitRequest(Endpoint("api/v1/social/notifications/allowed/$accountId", HttpMethod.DELETE))
+
+    /** Aloha Social: puts the one-time pointer to the policy away for good, and answers the policy. */
+    public fun dismissNotice(): ApiRequest<NotificationPolicy> = request(
+        Endpoint("api/v1/social/notifications/policy/notice/dismiss", HttpMethod.POST),
+        NotificationPolicyDto.serializer(),
+    ) { it.toDomain() }
 }
 
 public object MarkerEndpoints {

@@ -167,6 +167,16 @@ internal fun RequestsRow(pending: Int, onRequests: () -> Unit) {
     ) { Text(stringResource(R.string.notifications_filtered_row)) }
 }
 
+/** The server's one-time pointer to what happens to notifications from strangers; it opens the policy. */
+@Composable
+internal fun PolicyNoticeRow(onPolicy: () -> Unit) {
+    ListItem(
+        modifier = Modifier.clickable(role = Role.Button, onClick = onPolicy),
+        leadingContent = { Icon(AlohaIcons.Rules, contentDescription = null, modifier = Modifier.size(KIND_ICON)) },
+        supportingContent = { Text(stringResource(R.string.notifications_policy_notice_detail)) },
+    ) { Text(stringResource(R.string.notifications_policy_notice)) }
+}
+
 /** The kinds whose post shows as a compact card rather than a preview line. */
 internal val CARD_KINDS = setOf(NotificationKind.Mention, NotificationKind.Update)
 

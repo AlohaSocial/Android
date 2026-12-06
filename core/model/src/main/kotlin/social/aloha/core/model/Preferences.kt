@@ -31,6 +31,8 @@ public data class NotificationPolicy(
     val forPrivateMentions: PolicyDecision = PolicyDecision.Accept,
     val forLimitedAccounts: PolicyDecision = PolicyDecision.Accept,
     val summary: NotificationPolicySummary? = null,
+    /** Aloha Social's one-time pointer to the policy, for an account that never chose one nor put it away. */
+    val notice: Boolean = false,
 )
 
 @Serializable

@@ -199,6 +199,7 @@ private fun Rows(state: NotificationsUiState, actions: NotificationsActions, lis
         modifier = Modifier.readingColumn(),
         contentPadding = PaddingValues(bottom = AlohaSpacing.xl),
     ) {
+        if (state.policyNotice) item(key = POLICY_NOTICE) { PolicyNoticeRow(actions::onPolicy) }
         if (state.pendingRequests > 0) item(key = REQUESTS) { RequestsRow(state.pendingRequests, actions::onRequests) }
         state.rows.forEachIndexed { index, row ->
             if (index > 0 && state.rows[index - 1].unread && !row.unread) {
@@ -216,6 +217,7 @@ private fun Rows(state: NotificationsUiState, actions: NotificationsActions, lis
 
 private const val CAUGHT_UP = "caught-up"
 private const val REQUESTS = "requests"
+private const val POLICY_NOTICE = "policy-notice"
 
 /**
  * One notification. A mention or reply can mute its conversation: a long press offers it, and a screen

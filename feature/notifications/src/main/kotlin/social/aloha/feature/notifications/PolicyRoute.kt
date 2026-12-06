@@ -10,14 +10,17 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -38,6 +41,7 @@ import social.aloha.core.data.Answer
 import social.aloha.core.data.notifications.NotificationFiltering
 import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.designsystem.AlohaSpacing
+import social.aloha.core.model.Account
 import social.aloha.core.model.NotificationPolicy
 import social.aloha.core.model.PolicyDecision
 import social.aloha.core.navigation.NotificationPolicyKey
@@ -73,6 +77,8 @@ internal data class PolicyUiState(
     val failed: Boolean = false,
     val saveFailed: Boolean = false,
     val dropFilters: Boolean = false,
+    /** The senders always let through, on Aloha Social; null where it does not list them or before they load. */
+    val allowed: List<Account>? = null,
 )
 
 @HiltViewModel(assistedFactory = PolicyViewModel.Factory::class)
@@ -98,6 +104,21 @@ internal class PolicyViewModel @AssistedInject constructor(
                 failed = answer is Answer.Missed,
                 dropFilters = reader.capabilities.isNextcloudSocial,
             )
+            if (!reader.capabilities.isNextcloudSocial) return@launch
+            if ((answer as? Answer.Got)?.value?.notice == true) filtering.dismissNotice(reader)
+            (filtering.allowed(reader) as? Answer.Got)?.let { got -> state.update { it.copy(allowed = got.value) } }
+        }
+    }
+
+    /** Lets the policy judge [accountId] again; they stay listed when the server refuses. */
+    fun onDisallow(accountId: String) {
+        val before = state.value.allowed ?: return
+        state.update { it.copy(allowed = before.filter { account -> account.id != accountId }, saveFailed = false) }
+        viewModelScope.launch {
+            val reader = accounts.byId(key.readerId) ?: return@launch
+            if (filtering.disallow(reader, accountId) is Answer.Missed) {
+                state.update { it.copy(allowed = before, saveFailed = true) }
+            }
         }
     }
 
@@ -120,7 +141,7 @@ internal class PolicyViewModel @AssistedInject constructor(
 public fun PolicyRoute(key: NotificationPolicyKey, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val viewModel = hiltViewModel<PolicyViewModel, PolicyViewModel.Factory>(key = key.toString()) { it.create(key) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    PolicyScreen(state, viewModel::onDecision, onBack, modifier)
+    PolicyScreen(state, viewModel::onDecision, viewModel::onDisallow, onBack, modifier)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -128,6 +149,7 @@ public fun PolicyRoute(key: NotificationPolicyKey, onBack: () -> Unit, modifier:
 internal fun PolicyScreen(
     state: PolicyUiState,
     onDecision: (rule: Int, decision: PolicyDecision) -> Unit,
+    onDisallow: (accountId: String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -153,7 +175,30 @@ internal fun PolicyScreen(
                 policy == null -> ListProgress()
                 else -> Rules(policy, state.dropFilters, onDecision)
             }
+            state.allowed?.let { Allowed(it, onDisallow) }
         }
+    }
+}
+
+/** The senders accepted from the requests, each with Remove; nothing while there are none. */
+@Composable
+private fun Allowed(accounts: List<Account>, onDisallow: (String) -> Unit) {
+    if (accounts.isEmpty()) return
+    Text(
+        stringResource(R.string.policy_allowed),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.semantics { heading() }.padding(horizontal = AlohaSpacing.m, vertical = AlohaSpacing.xs),
+    )
+    accounts.forEach { account ->
+        ListItem(
+            supportingContent = { Text("@${account.acct}") },
+            trailingContent = {
+                TextButton(onClick = {
+                    onDisallow(account.id)
+                }) { Text(stringResource(R.string.policy_allowed_remove)) }
+            },
+        ) { Text(account.bestDisplayName) }
     }
 }
 

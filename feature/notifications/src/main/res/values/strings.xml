@@ -237,4 +237,12 @@
         <item quantity="one">%d person you may know</item>
         <item quantity="other">%d people you may know</item>
     </plurals>
+    <!-- Row at the top of the notifications, shown once: points at what happens to notifications from strangers -->
+    <string name="notifications_policy_notice">Choose who can reach you</string>
+    <!-- Detail under that row -->
+    <string name="notifications_policy_notice_detail">Decide what happens to notifications from people you don’t know.</string>
+    <!-- Heading over the senders the reader accepted from the requests, whose notifications always come through -->
+    <string name="policy_allowed">Always allowed</string>
+    <!-- Button beside an always-allowed sender: the policy decides about them again -->
+    <string name="policy_allowed_remove">Remove</string>
 </resources>
