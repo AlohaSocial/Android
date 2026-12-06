@@ -64,6 +64,7 @@ import social.aloha.core.model.ServerLimits
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.model.Status
 import social.aloha.core.model.StatusEvent
+import social.aloha.core.model.StatusPlace
 import social.aloha.core.model.Visibility
 import social.aloha.core.model.Writing
 import social.aloha.core.navigation.ComposerKey
@@ -174,6 +175,11 @@ internal class ComposerViewModel @AssistedInject constructor(
 
     /** The account writing, once it is known; the writer can change it. */
     val readerId: String? get() = reader?.id
+
+    /** The place the opening post is tagged with; null for none. */
+    var place: StatusPlace?
+        get() = control.value.place
+        set(value) = control.update { it.copy(place = value) }
 
     private var parent: Status? = null
     private var emojiList: List<CustomEmoji> = emptyList()
@@ -562,6 +568,7 @@ internal class ComposerViewModel @AssistedInject constructor(
                 editsMedia = account.capabilities.editsMedia,
                 events = account.capabilities.postsEvents,
                 eventStatuses = account.capabilities.postsEventStatus,
+                places = account.capabilities.isNextcloudSocial,
             ).withEvent(state.event)
         }
         emojiList = compose.emojis(account)

@@ -63,6 +63,7 @@ import social.aloha.core.model.OutboxState
 import social.aloha.core.model.ScheduledStatus
 import social.aloha.core.model.ScheduledStatusParams
 import social.aloha.core.model.StatusEvent
+import social.aloha.core.model.StatusPlace
 import social.aloha.core.model.Visibility
 import social.aloha.core.model.Writing
 import social.aloha.core.sync.UploadState
@@ -110,6 +111,10 @@ class ComposerScreenshotTest {
         override fun onPoll(poll: PollUi?) = Unit
 
         override fun onEvent(event: StatusEvent?) = Unit
+
+        override fun onPickPlace() = Unit
+
+        override fun onPlace(place: StatusPlace?) = Unit
 
         override fun onPickSchedule() = Unit
 

@@ -325,4 +325,6 @@
     <string name="status_menu_quote_policy">Who can quote</string>
     <!-- Menu item on a post that quotes the reader's own: take the quote back -->
     <string name="status_menu_detach_quote">Detach my post</string>
+    <!-- Accessibility action of the place under a post: opens the posts tagged with that place -->
+    <string name="status_place_open">Show posts from this place</string>
 </resources>

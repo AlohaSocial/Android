@@ -73,7 +73,6 @@ internal fun accessibilityLabel(row: StatusRowUi, now: Instant, bodyShown: Boole
     val poll = if (row.poll != null) stringResource(R.string.status_poll) else null
     val quote = row.quote?.let { stringResource(R.string.status_quote, it.author.plainName) + ": " + it.excerpt.text }
     val card = row.card?.let { it.title.ifBlank { it.url.orEmpty() } }?.takeIf { it.isNotBlank() }
-    val tagged = taggedText(row.tagged)
     val event = row.event?.let { event ->
         val state = eventState(event, now)
         remember(event, state, ZoneId.systemDefault()) { spokenEvent(event, state) }
@@ -90,8 +89,8 @@ internal fun accessibilityLabel(row: StatusRowUi, now: Instant, bodyShown: Boole
         quote,
         card,
         event,
-        tagged,
     )
+        .plus(spokenMeta(row))
         .joinToString(". ")
 }
 
@@ -201,7 +200,7 @@ private fun pollActions(
     return choices + vote
 }
 
-/** The quoted post and the link card, each opened as a tap on it would. */
+/** The quoted post, the link card and the place, each opened as a tap on it would. */
 @Composable
 private fun attachedActions(row: StatusRowUi, actions: StatusActions): List<CustomAccessibilityAction> = listOfNotNull(
     row.quote?.let { quote ->
@@ -215,6 +214,11 @@ private fun attachedActions(row: StatusRowUi, actions: StatusActions): List<Cust
         val context = LocalContext.current
         CustomAccessibilityAction(stringResource(label, title)) {
             true.also { openCard(context, row.card, actions) }
+        }
+    },
+    row.place?.let { place ->
+        CustomAccessibilityAction(stringResource(R.string.status_place_open)) {
+            true.also { actions.onLink(RichLinkTarget.Place(place.id, place.label)) }
         }
     },
 )

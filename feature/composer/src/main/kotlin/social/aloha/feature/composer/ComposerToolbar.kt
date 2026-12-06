@@ -108,6 +108,7 @@ private fun MediaButtons(state: ComposerUiState, actions: ComposerActions) {
     ShareAs(state, actions)
     PollToggle(state, actions)
     EventToggle(state, actions)
+    PlaceToggle(state, actions)
     if (attached > 0) {
         OutlinedIconToggleButton(checked = state.mediaSensitive, onCheckedChange = actions::onSensitive) {
             Icon(AlohaIcons.Sensitive, stringResource(R.string.composer_media_sensitive))

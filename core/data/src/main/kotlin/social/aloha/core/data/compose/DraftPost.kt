@@ -12,6 +12,7 @@ import social.aloha.core.model.InstantSerializer
 import social.aloha.core.model.MediaAttachment
 import social.aloha.core.model.Status
 import social.aloha.core.model.StatusEvent
+import social.aloha.core.model.StatusPlace
 import social.aloha.core.model.Visibility
 import social.aloha.core.network.endpoints.MediaAttribute
 import social.aloha.core.network.endpoints.StatusPost
@@ -47,6 +48,8 @@ public data class DraftPost(
     val mediaAsPosted: List<String>? = null,
     /** What makes the opening post an event; it goes with a new post, an edit keeps the one it has. */
     val event: StatusEvent? = null,
+    /** The place the opening post is tagged with; one without an id is made by the server from its name. */
+    val place: StatusPlace? = null,
 ) {
     /**
      * Segment [index] as the server takes it, answering [inReplyToId]; the poll, event and time go with
@@ -58,6 +61,7 @@ public data class DraftPost(
         val damaged = editing && mediaAsPosted.damagedByEdit()
         val mediaIds = segment.media.mapNotNull(DraftMedia::mediaId)
         val poll = poll.takeIf { index == 0 }
+        val place = place.takeIf { index == 0 }
         return StatusPost(
             text = segment.sent ?: segment.text,
             visibility = visibility,
@@ -78,6 +82,8 @@ public data class DraftPost(
             mediaAttributes = if (editing && !damaged) segment.media.mapNotNull(DraftMedia::attribute) else emptyList(),
             keepsMedia = damaged || (editing && mediaIds == mediaAsPosted),
             event = event.takeIf { index == 0 },
+            placeId = place?.id?.ifEmpty { null },
+            placeName = place?.name?.takeIf { place.id.isEmpty() },
         )
     }
 

@@ -171,7 +171,7 @@ private fun StatusExtras(row: StatusRowUi, canReact: Boolean, actions: StatusAct
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    MetaChips(row)
+    MetaChips(row, onPlace = { actions.onLink(RichLinkTarget.Place(it.id, it.label)) })
     if (canReact || row.reactions.isNotEmpty()) ReactionRow(row, canReact, actions)
 }
 

@@ -76,6 +76,7 @@ public object TimelineEndpoints {
 
     private fun path(source: TimelineSource): String = when (source) {
         is TimelineSource.List -> "api/v1/timelines/list/${source.id}"
+        is TimelineSource.Place -> "api/v1/places/${source.id}/statuses"
         is TimelineSource.Hashtag -> "api/v1/timelines/tag/${Tag.normalise(source.name) ?: source.name}"
         is TimelineSource.Account -> "api/v1/accounts/${source.id}/statuses"
         is TimelineSource.Remote -> "api/v1/timelines/public/"

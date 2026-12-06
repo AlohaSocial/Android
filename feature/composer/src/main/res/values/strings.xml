@@ -691,4 +691,16 @@
     <string name="composer_file_connect_about">To attach a file from your Nextcloud, connect it first. Your server lets only the Nextcloud connection read your files.</string>
     <!-- Button in the path dialog that opens the settings to connect the Nextcloud -->
     <string name="composer_file_connect">Connect Nextcloud</string>
+    <!-- Toolbar toggle that tags the post with a place, or takes the place off -->
+    <string name="composer_place_toggle">Place</string>
+    <!-- Accessibility label of the button that takes the place off the post -->
+    <string name="composer_place_remove">Remove place</string>
+    <!-- Title of the dialog that finds a place to tag the post with -->
+    <string name="composer_place_title">Add a place</string>
+    <!-- Label of the field that searches the server’s places by name -->
+    <string name="composer_place_search">Search places</string>
+    <!-- Item that makes a new place from the name typed. %1$s is that name -->
+    <string name="composer_place_new">Add “%1$s” as a new place</string>
+    <!-- Button that closes the place dialog without choosing one -->
+    <string name="composer_place_cancel">Cancel</string>
 </resources>

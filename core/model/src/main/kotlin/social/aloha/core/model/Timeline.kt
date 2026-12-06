@@ -101,6 +101,12 @@ public sealed interface TimelineSource {
         override val storageKey: String get() = "list:$id"
     }
 
+    /** The public posts tagged with the place [id]. */
+    @Serializable
+    public data class Place(val id: String) : TimelineSource {
+        override val storageKey: String get() = "place:$id"
+    }
+
     /**
      * A hashtag's posts, with [any] of more tags, [all] of others and [none] of the rest, from this server
      * alone where [localOnly].

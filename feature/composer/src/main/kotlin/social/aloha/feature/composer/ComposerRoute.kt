@@ -46,6 +46,7 @@ import java.time.Instant
 import social.aloha.core.model.CustomEmoji
 import social.aloha.core.model.LogArea
 import social.aloha.core.model.StatusEvent
+import social.aloha.core.model.StatusPlace
 import social.aloha.core.model.Visibility
 import social.aloha.core.navigation.ComposerKey
 import timber.log.Timber
@@ -68,7 +69,7 @@ private class Dialogs(
 }
 
 /** The pickers that open over the composer, one at a time. */
-private enum class Picker { Gifs, NextcloudFile, NextcloudPath, Schedule }
+private enum class Picker { Gifs, NextcloudFile, NextcloudPath, Schedule, Place }
 
 /**
  * The composer for [key]; [onDone] leaves it, once posted, discarded or kept as a draft; [onDrafts]
@@ -207,6 +208,14 @@ private fun rememberActions(
 
             override fun onEvent(event: StatusEvent?) {
                 viewModel.event = event
+            }
+
+            override fun onPickPlace() {
+                dialogs.picker.value = Picker.Place
+            }
+
+            override fun onPlace(place: StatusPlace?) {
+                viewModel.place = place
             }
 
             override fun onPickMedia() =
@@ -412,6 +421,16 @@ private fun LibraryDialogs(
             onPick = { gif ->
                 picker = null
                 viewModel.library.onGif(gif)
+            },
+            onDismiss = { picker = null },
+        )
+    }
+    if (picker == Picker.Place) {
+        PlacePickerDialog(
+            search = viewModel.library::places,
+            onPick = { place ->
+                picker = null
+                viewModel.place = place
             },
             onDismiss = { picker = null },
         )

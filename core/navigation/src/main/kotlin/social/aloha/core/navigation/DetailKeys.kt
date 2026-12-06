@@ -166,6 +166,10 @@ public data class AddToCollectionKey(val readerId: String, val statusId: String)
 @Serializable
 public data class DeliveryKey(val readerId: String, val statusId: String) : NavKey
 
+/** The public posts tagged with the place [placeId], called [name], as [readerId] sees them. */
+@Serializable
+public data class PlaceKey(val readerId: String, val placeId: String, val name: String) : NavKey
+
 /** Who [readerId] names in the pictures of their own post [statusId]. */
 @Serializable
 public data class TagPeopleKey(val readerId: String, val statusId: String) : NavKey

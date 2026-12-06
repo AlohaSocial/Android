@@ -40,6 +40,9 @@ public sealed interface StatusExtra {
 
     /** Who is in the pictures of the reader's own post [statusId], named by its author. */
     public data class TagPeople(val statusId: String) : StatusExtra
+
+    /** The public posts tagged with the place [id], called [name]. */
+    public data class Place(val id: String, val name: String) : StatusExtra
 }
 
 /** Where a post sends the person: its thread, a profile by id or handle, a hashtag, or a reply to it. */
@@ -126,13 +129,14 @@ private class ThreadRoutedActions(context: Context, private val navigation: () -
 }
 
 /**
- * Where a link in rich text leads: a profile, a hashtag, or a web address. Someone named under another
+ * Where a link leads: a profile, a hashtag, a place, or a web address. Someone named under another
  * server's name ([namingFrom]) opens by their handle, never by that server's id.
  */
 public fun StatusNavigation.openLink(target: RichLinkTarget): Unit = when (target) {
     is RichLinkTarget.Mention -> openProfile(target.accountId?.takeUnless(::isElsewhere), target.acct)
     is RichLinkTarget.Hashtag -> openTag(target.name)
     is RichLinkTarget.Web -> openWeb(target.url)
+    is RichLinkTarget.Place -> openExtra(StatusExtra.Place(target.id, target.name))
 }
 
 /** A delete the person asked for, of [row]; with [redraft] the post is written again after. */

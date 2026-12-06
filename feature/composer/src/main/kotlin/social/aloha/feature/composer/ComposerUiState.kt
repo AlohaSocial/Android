@@ -12,6 +12,7 @@ import social.aloha.core.data.compose.DraftPost
 import social.aloha.core.data.compose.damagedByEdit
 import social.aloha.core.model.CustomEmoji
 import social.aloha.core.model.StatusEvent
+import social.aloha.core.model.StatusPlace
 import social.aloha.core.model.Visibility
 import social.aloha.core.sync.UploadState
 import social.aloha.core.sync.heldMessage
@@ -189,6 +190,10 @@ internal data class ComposerUiState(
     val event: StatusEvent? = null,
     /** A cancelled event was left out, as this server would post it as going ahead. */
     val eventLeftOut: Boolean = false,
+    /** Whether the server keeps places a post can be tagged with. */
+    val places: Boolean = false,
+    /** The place the opening post is tagged with. */
+    val place: StatusPlace? = null,
     /** When the post goes out, if not now; a thread cannot be scheduled. */
     val scheduledAt: Instant? = null,
     /** Whether the server has a GIF library of its own to attach from. */

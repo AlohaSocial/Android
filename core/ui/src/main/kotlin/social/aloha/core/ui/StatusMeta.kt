@@ -52,19 +52,29 @@ import social.aloha.core.model.MediaAttachment
 import social.aloha.core.model.Poll
 import social.aloha.core.model.Reaction
 import social.aloha.core.model.SensitiveMediaPolicy
+import social.aloha.core.model.StatusPlace
 
-/** The place and archive marks under a post: facts about it, not controls. */
+/** The place, tagged people and archive marks under a post; the place opens its posts through [onPlace]. */
 @Composable
-internal fun MetaChips(row: StatusRowUi) {
+internal fun MetaChips(row: StatusRowUi, onPlace: (StatusPlace) -> Unit = {}) {
     val place = row.place
     if (place == null && !row.archived && row.tagged.isEmpty()) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AlohaSpacing.xs)) {
-        // facts about the post, not controls: labels rather than chips that do nothing when tapped
-        if (place != null) MetaLabel(AlohaIcons.Place, place.label)
+        if (place != null) {
+            val open = stringResource(R.string.status_place_open)
+            MetaLabel(AlohaIcons.Place, place.label, Modifier.clickable(onClickLabel = open) { onPlace(place) })
+        }
         taggedText(row.tagged)?.let { MetaLabel(AlohaIcons.Members, it) }
         if (row.archived) MetaLabel(AlohaIcons.Archived, stringResource(R.string.status_archived))
     }
 }
+
+/** The marks [MetaChips] shows under a post, as a screen reader says them. */
+@Composable
+internal fun spokenMeta(row: StatusRowUi): List<String> = listOfNotNull(
+    taggedText(row.tagged),
+    row.place?.let { stringResource(R.string.status_place, it.label) },
+)
 
 /** Who is in a post's pictures: "With Ana", or the first two names and how many more; null for nobody. */
 @Composable
@@ -76,8 +86,9 @@ internal fun taggedText(names: List<String>): String? = when (names.size) {
 }
 
 @Composable
-private fun MetaLabel(icon: ImageVector, text: String) {
+private fun MetaLabel(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
     Surface(
+        modifier = Modifier.clip(MaterialTheme.shapes.small).then(modifier),
         shape = MaterialTheme.shapes.small,
         border = BorderStroke(Dp.Hairline, MaterialTheme.colorScheme.outline),
         color = Color.Transparent,

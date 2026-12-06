@@ -131,6 +131,7 @@ internal fun ComposerUiState.draft(
     replaces = replaces,
     mediaAsPosted = mediaAsPosted,
     event = event,
+    place = place,
 )
 
 /**
@@ -147,6 +148,7 @@ internal fun ComposerUiState.restored(draft: DraftPost, entry: OutboxEntry?, edi
     editing = editing,
     replaces = draft.replaces,
     mediaAsPosted = draft.mediaAsPosted,
+    place = draft.place,
 ).withEvent(draft.event)
 
 /**

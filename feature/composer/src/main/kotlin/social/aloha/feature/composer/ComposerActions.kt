@@ -7,6 +7,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import java.time.Instant
 import social.aloha.core.model.CustomEmoji
 import social.aloha.core.model.StatusEvent
+import social.aloha.core.model.StatusPlace
 import social.aloha.core.model.Visibility
 
 /** What the composer's controls do; the screen itself decides nothing. */
@@ -16,7 +17,8 @@ internal interface ComposerActions :
     LaterActions,
     QuoteActions,
     TypingActions,
-    EventActions {
+    EventActions,
+    PlaceActions {
     fun onClose()
 
     fun onPost()
@@ -70,6 +72,15 @@ internal interface TypingActions {
 internal interface EventActions {
     /** Sets what makes the opening post an event, which takes the place of its poll; null removes it. */
     fun onEvent(event: StatusEvent?)
+}
+
+/** What the place controls do. */
+internal interface PlaceActions {
+    /** Opens the search for a place to tag the opening post with. */
+    fun onPickPlace()
+
+    /** Tags the opening post with [place]; null takes the place off. */
+    fun onPlace(place: StatusPlace?)
 }
 
 /** What the controls for later do: scheduling, and the drafts. */

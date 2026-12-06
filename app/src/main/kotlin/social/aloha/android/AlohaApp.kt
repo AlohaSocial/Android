@@ -66,6 +66,7 @@ import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.designsystem.badgeCount
 import social.aloha.core.model.FeedMode
 import social.aloha.core.model.ModeChoices
+import social.aloha.core.model.TimelineSource
 import social.aloha.core.navigation.AccountExportKey
 import social.aloha.core.navigation.AccountKey
 import social.aloha.core.navigation.AddToCollectionKey
@@ -103,6 +104,7 @@ import social.aloha.core.navigation.PeopleKey
 import social.aloha.core.navigation.PeopleKind
 import social.aloha.core.navigation.PhotoExploreKey
 import social.aloha.core.navigation.PhotosKey
+import social.aloha.core.navigation.PlaceKey
 import social.aloha.core.navigation.ProfileKey
 import social.aloha.core.navigation.ReportKey
 import social.aloha.core.navigation.RouteResolver
@@ -186,6 +188,7 @@ import social.aloha.feature.timeline.ModesOffer
 import social.aloha.feature.timeline.TagRoute
 import social.aloha.feature.timeline.TimelineFeed
 import social.aloha.feature.timeline.TimelineRoute
+import social.aloha.feature.timeline.TitledTimelineRoute
 import social.aloha.feature.video.ContinueWatching
 import social.aloha.feature.video.WatchRoute
 
@@ -362,6 +365,7 @@ fun AlohaApp(
                         is StatusExtra.AddToCollection -> AddToCollectionKey(readerId, extra.statusId)
                         is StatusExtra.Delivery -> DeliveryKey(readerId, extra.statusId)
                         is StatusExtra.TagPeople -> TagPeopleKey(readerId, extra.statusId)
+                        is StatusExtra.Place -> PlaceKey(readerId, extra.id, extra.name)
                     },
                 )
             }
@@ -751,6 +755,14 @@ fun AlohaApp(
                             entry<AddToCollectionKey> { AddToCollectionRoute(it, onBack = { backStack.remove(it) }) }
                             entry<DeliveryKey> { DeliveryRoute(it, onBack = { backStack.remove(it) }) }
                             entry<TagPeopleKey> { TagPeopleRoute(it, onBack = { backStack.remove(it) }) }
+                            entry<PlaceKey>(metadata = ListDetailSceneStrategy.detailPane()) {
+                                TitledTimelineRoute(
+                                    TimelineSource.Place(it.placeId),
+                                    it.name,
+                                    statusNavigation,
+                                    onBack = statusNavigation::back,
+                                )
+                            }
                             entry<WatchKey>(metadata = ListDetailSceneStrategy.detailPane()) {
                                 WatchRoute(it, statusNavigation, onBack = { backStack.remove(it) })
                             }
