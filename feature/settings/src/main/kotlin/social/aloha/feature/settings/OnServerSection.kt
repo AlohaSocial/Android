@@ -35,6 +35,7 @@ import social.aloha.core.data.server.ServerSwitches
 import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.designsystem.AlohaSpacing
 import social.aloha.core.model.DirectMessagesFrom
+import social.aloha.core.model.NotificationDelivery
 import social.aloha.core.ui.ChoiceRows
 import social.aloha.core.ui.SettingsSection
 import social.aloha.core.ui.SwitchRow
@@ -43,7 +44,7 @@ import social.aloha.core.ui.SwitchRow
  * What the active account's server keeps for it: whether that server is Aloha Social, which keeps
  * these settings, null while that is read; who may send direct messages, null until read; whether it
  * hides posts made with AI; and whether replies to posts made from Files become comments on those files,
- * null where the server has no such switch.
+ * null where the server has no such switch; and when it raises Nextcloud notifications, null until read.
  */
 @Immutable
 internal data class OnServerState(
@@ -51,6 +52,7 @@ internal data class OnServerState(
     val directMessages: DirectMessagesFrom? = null,
     val aiHidden: Boolean = false,
     val filesComments: Boolean? = null,
+    val delivery: NotificationDelivery? = null,
     val failed: Boolean = false,
 )
 
@@ -61,6 +63,8 @@ internal interface OnServerActions {
     fun onHideAi(hide: Boolean)
 
     fun onFilesComments(enabled: Boolean)
+
+    fun onDelivery(delivery: NotificationDelivery)
 }
 
 @HiltViewModel
@@ -87,6 +91,9 @@ internal class OnServerViewModel @Inject constructor(
                 (switches.filesComments(reader) as? Answer.Got)?.let { got ->
                     loaded.update { it.copy(filesComments = got.value) }
                 }
+                (switches.delivery(reader) as? Answer.Got)?.let { got ->
+                    loaded.update { it.copy(delivery = got.value) }
+                }
             }
         }
     }
@@ -109,6 +116,18 @@ internal class OnServerViewModel @Inject constructor(
             when (val answer = switches.setFilesComments(reader, enabled)) {
                 is Answer.Got -> loaded.update { it.copy(filesComments = answer.value) }
                 is Answer.Missed -> loaded.update { it.copy(filesComments = !enabled, failed = true) }
+            }
+        }
+    }
+
+    override fun onDelivery(delivery: NotificationDelivery) {
+        val before = loaded.value.delivery
+        loaded.update { it.copy(delivery = delivery, failed = false) }
+        viewModelScope.launch {
+            val reader = accounts.activeAccount.filterNotNull().first()
+            when (val answer = switches.setDelivery(reader, delivery)) {
+                is Answer.Got -> loaded.update { it.copy(delivery = answer.value) }
+                is Answer.Missed -> loaded.update { it.copy(delivery = before, failed = true) }
             }
         }
     }
@@ -164,6 +183,7 @@ internal fun OnServerRows(state: OnServerState, actions: OnServerActions) {
                     summary = stringResource(R.string.on_server_files_comments_summary),
                 )
             }
+            state.delivery?.let { ServerDeliveryRows(it, actions::onDelivery) }
             if (state.failed) {
                 Text(
                     stringResource(R.string.on_server_failed),

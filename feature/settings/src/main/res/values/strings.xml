@@ -703,4 +703,34 @@
     <string name="on_server_files_comments">Replies as comments in Files</string>
     <!-- Summary under that switch -->
     <string name="on_server_files_comments_summary">Public replies to a post you made from Files show as comments on the file, and your comments there go out as replies.</string>
+    <!-- Heading over when the server raises Nextcloud’s own notifications -->
+    <string name="on_server_delivery">Nextcloud notifications</string>
+    <!-- Delivery choice: each notification is raised at once -->
+    <string name="on_server_delivery_now">As they happen</string>
+    <!-- Delivery choice: notifications are held and raised together at set times -->
+    <string name="on_server_delivery_digest">As a digest</string>
+    <!-- A digest time row; %s is the time, e.g. 18:00 -->
+    <string name="on_server_delivery_at">Digest at %s</string>
+    <!-- Button that adds another digest time -->
+    <string name="on_server_delivery_add">Add a time</string>
+    <!-- Button that removes a digest time -->
+    <string name="on_server_delivery_remove">Remove this time</string>
+    <!-- Switch: direct messages ring at once, also in a digest or quiet hours -->
+    <string name="on_server_delivery_direct">Direct messages at once</string>
+    <!-- Switch: mentions from people the account follows ring at once, also in a digest or quiet hours -->
+    <string name="on_server_delivery_mentions">Mentions from people you follow at once</string>
+    <!-- Switch: the server raises nothing but those during the quiet hours -->
+    <string name="on_server_quiet">Quiet hours</string>
+    <!-- Start of the server’s quiet hours; %s is the time -->
+    <string name="on_server_quiet_from">From %s</string>
+    <!-- End of the server’s quiet hours; %s is the time -->
+    <string name="on_server_quiet_until">Until %s</string>
+    <!-- Note under the server delivery rows: they hold only Nextcloud’s own notifications; the app’s digest is separate -->
+    <string name="on_server_delivery_note">This holds the notifications Nextcloud raises, and what its push sends for them. The app’s own digest in Notifications works on its own; on Nextcloud push, using both can hold a notification twice.</string>
+    <!-- Title of the dialog that picks a time -->
+    <string name="on_server_pick_time">Pick a time</string>
+    <!-- Confirms the picked time -->
+    <string name="on_server_pick_ok">OK</string>
+    <!-- Closes the time dialog without changing anything -->
+    <string name="on_server_pick_cancel">Cancel</string>
 </resources>

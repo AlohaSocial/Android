@@ -5,11 +5,15 @@ package social.aloha.core.network.endpoints
 
 import kotlinx.serialization.Serializable
 import social.aloha.core.model.DirectMessagesFrom
+import social.aloha.core.model.NotificationDelivery
 import social.aloha.core.network.ApiRequest
 import social.aloha.core.network.Body
 import social.aloha.core.network.Endpoint
 import social.aloha.core.network.HttpMethod
 import social.aloha.core.network.QueryItem
+import social.aloha.core.network.dto.NotificationDeliveryDto
+import social.aloha.core.network.dto.deliveryJson
+import social.aloha.core.network.dto.toDomain
 import social.aloha.core.network.request
 
 @Serializable
@@ -26,6 +30,7 @@ public object ServerSwitchEndpoints {
     private const val AI_CONTENT = "api/v1/social/ai_content"
     private const val DIRECT_MESSAGES = "api/v1/social/direct_messages"
     private const val FILES_COMMENTS = "api/v1/social/files_comments"
+    private const val DELIVERY = "api/v1/social/notification_delivery"
 
     /** Whether the server leaves out every post that says it was made with AI. */
     public fun aiContentHidden(): ApiRequest<Boolean> =
@@ -57,4 +62,13 @@ public object ServerSwitchEndpoints {
         ),
         EnabledSwitchDto.serializer(),
     ) { it.enabled }
+
+    /** When the server raises the reader's Nextcloud notifications. */
+    public fun notificationDelivery(): ApiRequest<NotificationDelivery> =
+        request(Endpoint(DELIVERY), NotificationDeliveryDto.serializer()) { it.toDomain() }
+
+    public fun setNotificationDelivery(delivery: NotificationDelivery): ApiRequest<NotificationDelivery> = request(
+        Endpoint(DELIVERY, HttpMethod.PATCH, body = Body.Json(deliveryJson(delivery).toString())),
+        NotificationDeliveryDto.serializer(),
+    ) { it.toDomain() }
 }

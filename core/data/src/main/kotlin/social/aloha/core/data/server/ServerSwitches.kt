@@ -8,6 +8,7 @@ import social.aloha.core.data.Answer
 import social.aloha.core.data.ClientFactory
 import social.aloha.core.data.answer
 import social.aloha.core.model.DirectMessagesFrom
+import social.aloha.core.model.NotificationDelivery
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.network.endpoints.ServerSwitchEndpoints
 
@@ -38,4 +39,14 @@ public class ServerSwitches @Inject constructor(private val clients: ClientFacto
     /** Turns that on or off; answers with what the server holds now. */
     public suspend fun setFilesComments(reader: SignedInAccount, enabled: Boolean): Answer<Boolean> =
         clients.answer(reader, ServerSwitchEndpoints.setFilesComments(enabled))
+
+    /** When the server raises the reader's Nextcloud notifications. */
+    public suspend fun delivery(reader: SignedInAccount): Answer<NotificationDelivery> =
+        clients.answer(reader, ServerSwitchEndpoints.notificationDelivery())
+
+    /** Stores [delivery] whole; answers with what the server holds now. */
+    public suspend fun setDelivery(
+        reader: SignedInAccount,
+        delivery: NotificationDelivery,
+    ): Answer<NotificationDelivery> = clients.answer(reader, ServerSwitchEndpoints.setNotificationDelivery(delivery))
 }
