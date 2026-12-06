@@ -4,6 +4,7 @@
 package social.aloha.android
 
 import android.app.KeyguardManager
+import android.app.assist.AssistContent
 import android.content.Intent
 import android.content.res.Configuration
 import android.hardware.biometrics.BiometricManager
@@ -32,6 +33,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.content.getSystemService
+import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,6 +53,7 @@ import social.aloha.core.sync.DeviceConditions
 import social.aloha.core.sync.SyncEngine
 import social.aloha.core.ui.LocalOnMobileData
 import social.aloha.core.ui.LocalReadingStyle
+import social.aloha.core.ui.ShownLink
 import social.aloha.feature.video.PictureInPicturePlayer
 import social.aloha.feature.video.VideoPlayback
 import social.aloha.feature.video.pictureInPictureParams
@@ -228,6 +231,12 @@ open class MainActivity : ComponentActivity() {
         data += KeyboardShortcutGroup(getString(R.string.keys_timeline), keys)
     }
 
+    override fun onProvideAssistContent(outContent: AssistContent) {
+        super.onProvideAssistContent(outContent)
+        if (lock.locked.value != false) return
+        ShownLink.current?.let { outContent.webUri = it.toUri() }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         deliver(intent)
@@ -250,7 +259,7 @@ open class MainActivity : ComponentActivity() {
             is OutsideRequest.Compose ->
                 app.openDraft(request.accountId, UUID.randomUUID().toString(), request.story, request.camera)
 
-            is OutsideRequest.Search -> app.openSearch(request.accountId)
+            is OutsideRequest.Search -> app.openSearch(request.accountId, request.query)
 
             null -> Unit
         }

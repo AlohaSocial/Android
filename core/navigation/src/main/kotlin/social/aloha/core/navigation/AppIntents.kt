@@ -25,6 +25,14 @@ public object AppIntents {
     /** Opens the story composer with the camera taking a picture at once. */
     public const val ACTION_STORY_CAMERA: String = "social.aloha.action.STORY_CAMERA"
 
+    /** Opens the part of the app [EXTRA_FEATURE] names, as the assistant asks: compose, notifications or search. */
+    public const val ACTION_FEATURE: String = "social.aloha.action.FEATURE"
+
+    public const val EXTRA_FEATURE: String = "feature"
+
+    /** What search opens on, as the assistant asks for it. */
+    public const val EXTRA_QUERY: String = "query"
+
     /** Opens search. */
     public const val ACTION_SEARCH: String = "social.aloha.action.SEARCH"
 

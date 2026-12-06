@@ -3,8 +3,9 @@
   ~ SPDX-FileCopyrightText: 2026 Aloha Social contributors
   ~ SPDX-License-Identifier: MIT
 -->
-<!-- Only the Direct Share target: the shortcuts themselves are published at run time, since the
-     system starts a static one with FLAG_ACTIVITY_CLEAR_TASK, which closes whatever was open -->
+<!-- The Direct Share target and the assistant's capabilities: the launcher's shortcuts are published at
+     run time, since the system starts a static one with FLAG_ACTIVITY_CLEAR_TASK, which closes whatever
+     was open -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Direct Share: an account's shortcut in the share sheet posts what is shared as that account -->
     <share-target android:targetClass="social.aloha.android.MainActivity">
@@ -13,4 +14,57 @@
         <data android:mimeType="video/*" />
         <category android:name="social.aloha.category.SHARE_TARGET" />
     </share-target>
+    <!-- App Actions: the assistant searches the app, people and posts alike, with what was asked -->
+    <capability android:name="actions.intent.GET_THING">
+        <intent
+            android:action="social.aloha.action.SEARCH"
+            android:targetClass="social.aloha.android.MainActivity"
+            android:targetPackage="social.aloha.android">
+            <parameter
+                android:name="thing.name"
+                android:key="query" />
+        </intent>
+    </capability>
+    <!-- App Actions: the assistant opens a part of the app by name, from the shortcuts below -->
+    <capability android:name="actions.intent.OPEN_APP_FEATURE">
+        <intent
+            android:action="social.aloha.action.FEATURE"
+            android:targetClass="social.aloha.android.MainActivity"
+            android:targetPackage="social.aloha.android">
+            <parameter
+                android:name="feature"
+                android:key="feature" />
+        </intent>
+    </capability>
+    <!-- The parts the assistant opens by name; never in the launcher, so none clears what is open -->
+    <shortcut
+        android:enabled="false"
+        android:shortcutId="feature_compose"
+        android:shortcutShortLabel="@string/assistant_compose">
+        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
+            <parameter-binding
+                android:key="feature"
+                android:value="@array/assistant_compose_names" />
+        </capability-binding>
+    </shortcut>
+    <shortcut
+        android:enabled="false"
+        android:shortcutId="feature_notifications"
+        android:shortcutShortLabel="@string/assistant_notifications">
+        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
+            <parameter-binding
+                android:key="feature"
+                android:value="@array/assistant_notifications_names" />
+        </capability-binding>
+    </shortcut>
+    <shortcut
+        android:enabled="false"
+        android:shortcutId="feature_search"
+        android:shortcutShortLabel="@string/assistant_search">
+        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
+            <parameter-binding
+                android:key="feature"
+                android:value="@array/assistant_search_names" />
+        </capability-binding>
+    </shortcut>
 </shortcuts>

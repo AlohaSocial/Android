@@ -250,7 +250,7 @@ class AppViewModel @Inject constructor(
     }
 
     /** Opens search, as [accountId] or the account in use. */
-    fun openSearch(accountId: String?) = openAs(accountId, key = ::SearchKey)
+    fun openSearch(accountId: String?, query: String? = null) = openAs(accountId) { SearchKey(it, query.orEmpty()) }
 
     /** Switches to the account [accountFor] picks and opens what [key] names there. */
     private fun openAs(accountId: String?, shared: Boolean = false, key: (accountId: String) -> NavKey) {

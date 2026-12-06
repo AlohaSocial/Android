@@ -28,6 +28,7 @@ import social.aloha.core.ui.DeleteStatusDialog
 import social.aloha.core.ui.R as UiR
 import social.aloha.core.ui.RichTextColors
 import social.aloha.core.ui.RoutedStatusActions
+import social.aloha.core.ui.ShownLink
 import social.aloha.core.ui.StatusRowUi
 import social.aloha.core.ui.openInBrowser
 
@@ -45,6 +46,7 @@ public fun ProfileRoute(
 ) {
     val viewModel = hiltViewModel<ProfileViewModel, ProfileViewModel.Factory>(key = key.toString()) { it.create(key) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    ShownLink.Shows(state.header?.url)
     val context = LocalContext.current
     val snackbars = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()

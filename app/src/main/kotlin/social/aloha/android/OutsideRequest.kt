@@ -28,7 +28,8 @@ sealed interface OutsideRequest {
     data class Compose(val accountId: String?, val story: Boolean = false, val camera: ComposerCamera? = null) :
         OutsideRequest
 
-    data class Search(val accountId: String?) : OutsideRequest
+    /** Search, on [query] where the assistant asked for one. */
+    data class Search(val accountId: String?, val query: String? = null) : OutsideRequest
 
     companion object {
         /** The activity alias the share sheet lists as "Open in Aloha". */
@@ -73,7 +74,14 @@ sealed interface OutsideRequest {
 
                 AppIntents.ACTION_STORY_CAMERA -> Compose(account, story = true, camera = ComposerCamera.Photo)
 
-                AppIntents.ACTION_SEARCH -> Search(account)
+                AppIntents.ACTION_SEARCH -> Search(account, intent.getStringExtra(AppIntents.EXTRA_QUERY))
+
+                AppIntents.ACTION_FEATURE -> when (intent.getStringExtra(AppIntents.EXTRA_FEATURE)) {
+                    "feature_compose" -> Compose(account)
+                    "feature_notifications" -> Open(account, null, null)
+                    "feature_search" -> Search(account)
+                    else -> null
+                }
 
                 else -> null
             }

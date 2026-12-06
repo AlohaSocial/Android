@@ -43,6 +43,24 @@ class OutsideRequestTest {
     }
 
     @Test
+    fun `the assistant opens search on what was asked, and a part of the app by name, nothing else`() {
+        val search = AppIntents.asActiveAccount(
+            context,
+            AppIntents.ACTION_SEARCH,
+        ).putExtra(AppIntents.EXTRA_QUERY, "tides")
+        assertEquals(OutsideRequest.Search(null, "tides"), OutsideRequest.of(search, own))
+        val feature = { name: String ->
+            OutsideRequest.of(
+                AppIntents.asActiveAccount(context, AppIntents.ACTION_FEATURE).putExtra(AppIntents.EXTRA_FEATURE, name),
+                own,
+            )
+        }
+        assertEquals(OutsideRequest.Compose(null), feature("feature_compose"))
+        assertEquals(OutsideRequest.Open(null, null, null), feature("feature_notifications"))
+        assertEquals(null, feature("settings"))
+    }
+
+    @Test
     fun `the short and story camera tiles start the composer with the camera open`() {
         assertEquals(
             OutsideRequest.Compose(null, camera = ComposerCamera.Short),

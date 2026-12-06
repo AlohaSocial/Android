@@ -22,6 +22,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import social.aloha.core.data.timeline.Toggle
+import social.aloha.core.model.Visibility
 import social.aloha.core.navigation.StatusListKind
 import social.aloha.core.navigation.ThreadKey
 import social.aloha.core.ui.DeleteRequest
@@ -29,12 +30,17 @@ import social.aloha.core.ui.DeleteStatusDialog
 import social.aloha.core.ui.R as UiR
 import social.aloha.core.ui.RichTextColors
 import social.aloha.core.ui.RoutedStatusActions
+import social.aloha.core.ui.ShownLink
 import social.aloha.core.ui.StatusRowUi
 
 @Composable
 public fun ThreadRoute(key: ThreadKey, navigation: ThreadNavigation, modifier: Modifier = Modifier) {
     val viewModel = hiltViewModel<ThreadViewModel, ThreadViewModel.Factory>(key = key.toString()) { it.create(key) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    ShownLink.Shows(
+        state.items.firstNotNullOfOrNull { (it as? ThreadItem.Post)?.takeIf { p -> p.focused }?.row }
+            ?.let(::publicUrl),
+    )
     val context = LocalContext.current
     val snackbars = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -171,3 +177,7 @@ public fun ThreadRoute(key: ThreadKey, navigation: ThreadNavigation, modifier: M
         )
     }
 }
+
+/** The web address of a post anyone may see, which the assistant may be told of; null for any other. */
+private fun publicUrl(row: StatusRowUi): String? =
+    row.url.takeIf { row.visibility == Visibility.Public || row.visibility == Visibility.Unlisted }

@@ -128,4 +128,26 @@
     <string name="tile_new_short">New short</string>
     <!-- Quick Settings tile that opens a new story with the camera taking a picture -->
     <string name="tile_story_camera">Story camera</string>
+    <!-- The assistant’s name for opening a new post, e.g. “Hey Google, new post in Aloha Social” -->
+    <string name="assistant_compose">New post</string>
+    <!-- The assistant’s name for opening the notifications and mentions -->
+    <string name="assistant_notifications">Notifications</string>
+    <!-- The assistant’s name for opening search -->
+    <string name="assistant_search">Search</string>
+    <!-- What a person may say to the assistant to open a new post; each item one way of saying it -->
+    <string-array name="assistant_compose_names">
+        <item>new post</item>
+        <item>post</item>
+        <item>write a post</item>
+    </string-array>
+    <!-- What a person may say to the assistant to open notifications or mentions; each item one way of saying it -->
+    <string-array name="assistant_notifications_names">
+        <item>notifications</item>
+        <item>mentions</item>
+        <item>my mentions</item>
+    </string-array>
+    <!-- What a person may say to the assistant to open search; each item one way of saying it -->
+    <string-array name="assistant_search_names">
+        <item>search</item>
+    </string-array>
 </resources>
