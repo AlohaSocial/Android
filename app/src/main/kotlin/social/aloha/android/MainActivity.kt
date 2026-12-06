@@ -236,6 +236,16 @@ open class MainActivity : ComponentActivity() {
             R.string.keys_compose to KeyEvent.KEYCODE_N,
         ).map { (label, key) -> KeyboardShortcutInfo(getString(label), key, 0) }
         data += KeyboardShortcutGroup(getString(R.string.keys_timeline), keys)
+        val app = KeyboardShortcutInfo(getString(R.string.keys_palette), KeyEvent.KEYCODE_K, KeyEvent.META_CTRL_ON)
+        data += KeyboardShortcutGroup(getString(R.string.keys_app), listOf(app))
+    }
+
+    override fun onKeyShortcut(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode != KeyEvent.KEYCODE_K || !(event.isCtrlPressed || event.isMetaPressed)) {
+            return super.onKeyShortcut(keyCode, event)
+        }
+        app.paletteRequests.tryEmit(Unit)
+        return true
     }
 
     override fun onProvideAssistContent(outContent: AssistContent) {

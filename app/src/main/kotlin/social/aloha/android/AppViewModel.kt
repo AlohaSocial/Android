@@ -14,6 +14,7 @@ import java.io.File
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -191,6 +192,9 @@ class AppViewModel @Inject constructor(
     /** Whether every account shows together, the first in use. */
     val showingAll: StateFlow<Boolean> =
         allAccounts.on.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), false)
+
+    /** A keyboard shortcut asked for the command palette. */
+    val paletteRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     val switcher: StateFlow<List<SwitcherAccount>> =
         combine(accounts.accounts, accounts.activeAccount, unread.all) { all, active, counts ->

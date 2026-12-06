@@ -89,6 +89,9 @@ fun AlohaRoot(viewModel: AppViewModel = hiltViewModel()) {
                         accountButton = { links -> AccountSwitcher(viewModel, links) },
                         modes = modes,
                         allAccounts = all,
+                        paletteRequests = viewModel.paletteRequests,
+                        accounts = switcher,
+                        onSwitchAccount = viewModel::switchTo,
                     )
                     sharing?.let { content ->
                         AccountPicker(

@@ -57,7 +57,9 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.window.core.layout.WindowSizeClass
 import java.util.UUID
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.designsystem.AlohaPreviews
@@ -292,8 +294,13 @@ fun AlohaApp(
         accountButton: @Composable () -> Unit,
     ) -> Unit = { feed, navigation, links, button -> ModeTimeline(feed, navigation, links, button) },
     nowPlaying: @Composable (navigation: StatusNavigation) -> Unit = { MiniPlayer(it) },
+    paletteRequests: Flow<Unit> = emptyFlow(),
+    accounts: List<SwitcherAccount> = emptyList(),
+    onSwitchAccount: (String) -> Unit = {},
 ) {
     val backStack = rememberNavBackStack(HomeKey)
+    var palette by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(paletteRequests) { paletteRequests.collect { palette = true } }
     // a detail opened from a destination keeps that destination selected
     val current = backStack.lastOrNull { it is TopLevelKey }
     val context = LocalContext.current
@@ -447,6 +454,16 @@ fun AlohaApp(
     val panes = rememberListDetailSceneStrategy<NavKey>()
     val reselections = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
     Box(Modifier.fillMaxSize()) {
+        ShellPalette(palette, {
+            palette = false
+        }, { shellCommands(readerId, accounts, onSwitchAccount, backStack::push) }) {
+            destinationsFor(NavigationSuiteType.NavigationDrawer, modes).map { place ->
+                PaletteCommand(stringResource(place.label), place.icon) {
+                    backStack.clear()
+                    backStack.add(place.key)
+                }
+            }
+        }
         NavigationSuiteScaffold(
             layoutType = suiteType,
             navigationSuiteItems = {

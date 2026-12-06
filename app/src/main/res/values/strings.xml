@@ -150,4 +150,18 @@
     <string-array name="assistant_search_names">
         <item>search</item>
     </string-array>
+    <!-- Label of the command palette’s field, opened with Ctrl+K, that finds a place to go or a thing to do -->
+    <string name="palette_title">Go to or do…</string>
+    <!-- Command palette entry that opens a new post -->
+    <string name="palette_new_post">New post</string>
+    <!-- Command palette entry that opens search -->
+    <string name="palette_search">Search</string>
+    <!-- Command palette entry that opens the settings -->
+    <string name="palette_settings">Settings</string>
+    <!-- Command palette entry that switches to another signed-in account; %s is its handle -->
+    <string name="palette_switch">Switch to %s</string>
+    <!-- Keyboard shortcuts helper: the group of shortcuts that work anywhere in the app -->
+    <string name="keys_app">App</string>
+    <!-- Keyboard shortcuts helper: Ctrl+K opens the command palette -->
+    <string name="keys_palette">Command palette</string>
 </resources>
