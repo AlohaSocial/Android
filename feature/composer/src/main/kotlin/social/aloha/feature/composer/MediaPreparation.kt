@@ -92,6 +92,8 @@ internal data class Prepared(val picked: Picked, val check: Preflight)
  * Copies what the writer picks into the app's own storage and makes pictures fit: HEIC and HEIF
  * become JPEG where the server does not take them, and a picture over the server's ceiling is
  * scaled down until it fits. JPEG at 0.92; a PNG stays PNG so a screenshot keeps its transparency.
+ * The position in a picture's metadata never leaves the device: it is removed from the file, or the
+ * picture is drawn again without it where its type cannot be written to.
  */
 internal class MediaPreparation(
     private val resolver: ContentResolver,
@@ -123,6 +125,15 @@ internal class MediaPreparation(
                     prepare(converted, limits)
                 }
                 ?: Prepared(picked, Preflight.Unsupported(picked.mimeType))
+
+            Preflight.Fits -> withContext(Dispatchers.IO) {
+                if (PictureLocation.removed(picked.file, picked.mimeType)) {
+                    Prepared(picked, check)
+                } else {
+                    shrink(picked, limits)?.let { Prepared(it, check) }
+                        ?: Prepared(picked, Preflight.Unsupported(picked.mimeType))
+                }
+            }
 
             else -> Prepared(picked, check)
         }
