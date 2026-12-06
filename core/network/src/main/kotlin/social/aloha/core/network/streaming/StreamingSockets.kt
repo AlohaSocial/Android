@@ -12,9 +12,11 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -22,6 +24,7 @@ import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import social.aloha.core.model.Conversation
 import social.aloha.core.model.Status
+import social.aloha.core.model.TimelineSource
 import social.aloha.core.network.AlohaJson
 import social.aloha.core.network.dto.ConversationDto
 import social.aloha.core.network.dto.StatusDto
@@ -60,10 +63,28 @@ public interface StreamListener {
     public fun onClosed(failure: Throwable?)
 }
 
+/** A stream besides the reader's own: its name and, for a hashtag or a list, which one. */
+public data class StreamTopic(val stream: String, val param: Pair<String, String>? = null) {
+    public companion object {
+        /** The stream that brings [source]'s new posts, where it has one. */
+        public fun of(source: TimelineSource): StreamTopic? = when (source) {
+            is TimelineSource.Hashtag -> StreamTopic("hashtag", "tag" to source.name)
+            is TimelineSource.List -> StreamTopic("list", "list" to source.id)
+            else -> null
+        }
+    }
+}
+
+/** An open socket, which ends when closed. */
+public fun interface StreamSocket : Closeable {
+    /** Starts, or with [on] false stops, [topic]'s events on this socket. */
+    public fun follow(topic: StreamTopic, on: Boolean): Unit = Unit
+}
+
 /** Opens a server's streaming socket for the reader's own stream. */
 public fun interface UserSockets {
     /** Opens [streamingUrl]'s `user` and `direct` streams with [token]; closing what it returns ends the socket. */
-    public fun open(streamingUrl: String, token: String, listener: StreamListener): Closeable
+    public fun open(streamingUrl: String, token: String, listener: StreamListener): StreamSocket
 }
 
 /**
@@ -80,14 +101,22 @@ public class StreamingSockets @Inject constructor(http: OkHttpClient) : UserSock
         .pingInterval(PING_SECONDS, TimeUnit.SECONDS)
         .build()
 
-    override fun open(streamingUrl: String, token: String, listener: StreamListener): Closeable {
+    override fun open(streamingUrl: String, token: String, listener: StreamListener): StreamSocket {
         val request = Request.Builder()
             .url(streamingUrl.trimEnd('/') + "/api/v1/streaming?stream=user")
             .header("Authorization", "Bearer $token")
             .build()
         val socket = sockets.newWebSocket(request, Relay(listener))
         socket.send(SUBSCRIBE_DIRECT)
-        return Closeable { socket.close(NORMAL, null) }
+        return object : StreamSocket {
+            override fun close() {
+                socket.close(NORMAL, null)
+            }
+
+            override fun follow(topic: StreamTopic, on: Boolean) {
+                socket.send(subscription(topic, on))
+            }
+        }
     }
 
     private class Relay(private val listener: StreamListener) : WebSocketListener() {
@@ -112,6 +141,13 @@ public class StreamingSockets @Inject constructor(http: OkHttpClient) : UserSock
         const val SUBSCRIBE_DIRECT = """{"type":"subscribe","stream":"direct"}"""
     }
 }
+
+/** The frame that starts or, with [on] false, stops [topic] on an open socket. */
+internal fun subscription(topic: StreamTopic, on: Boolean): String = buildJsonObject {
+    put("type", if (on) "subscribe" else "unsubscribe")
+    put("stream", topic.stream)
+    topic.param?.let { (name, value) -> put(name, value) }
+}.toString()
 
 /**
  * One frame of the stream as an event: `{"stream":[…],"event":…,"payload":…}`, the payload a JSON string

@@ -7,7 +7,12 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import social.aloha.core.model.TimelineSource
 
 /**
  * Between the timeline on screen and the poll that keeps it fresh. The screen says when it shows an
@@ -28,6 +33,24 @@ public class TimelineSignals @Inject constructor() {
     }
 
     public fun onScreen(accountId: String): Boolean = accountId in onScreen
+
+    private val shown = MutableStateFlow<Set<Pair<String, TimelineSource>>>(emptySet())
+    private val showing = HashMap<Pair<String, TimelineSource>, Int>()
+
+    /** The timelines on screen, by account, whose own streams the account's socket follows. */
+    public val watched: StateFlow<Set<Pair<String, TimelineSource>>> = shown.asStateFlow()
+
+    /**
+     * [timeline], an account's id and its source, came on screen, or with [on] false left it; shown in two
+     * places, it stays watched until both left.
+     */
+    public fun noteWatched(timeline: Pair<String, TimelineSource>, on: Boolean) {
+        synchronized(showing) {
+            val count = (showing[timeline] ?: 0) + if (on) 1 else -1
+            if (count > 0) showing[timeline] = count else showing -= timeline
+            shown.value = showing.keys.toSet()
+        }
+    }
 
     public fun markDue(accountId: String) {
         due.tryEmit(accountId)

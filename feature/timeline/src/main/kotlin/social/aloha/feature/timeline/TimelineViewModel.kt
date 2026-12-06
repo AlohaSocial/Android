@@ -281,6 +281,7 @@ internal class TimelineViewModel @AssistedInject constructor(
                         shownFor = account.id
                         signals.noteShown(account.id, isShown = true)
                     }
+                    if (shownFor != null) watch(account.id to key.source)
                     prefetchedFrom = -1
                     rows.clear()
                     scheduleRestore(account, key)
@@ -299,6 +300,15 @@ internal class TimelineViewModel @AssistedInject constructor(
 
     private var shownFor: String? = null
 
+    private var streamed: Pair<String, TimelineSource>? = null
+
+    /** The timeline on screen whose own stream the socket follows; null when none is. */
+    private fun watch(timeline: Pair<String, TimelineSource>?) {
+        streamed?.let { signals.noteWatched(it, on = false) }
+        streamed = timeline
+        timeline?.let { signals.noteWatched(it, on = true) }
+    }
+
     /**
      * The screen came into view or left it. Coming into view refreshes unless this timeline fetched
      * within the last minute; while in view, the poll keeps it fresh.
@@ -306,10 +316,16 @@ internal class TimelineViewModel @AssistedInject constructor(
     override fun onShown(isShown: Boolean) {
         if (isShown) {
             shownFor = account.value?.id?.also { signals.noteShown(it, isShown = true) }
-            viewModelScope.launch { current()?.let { (account, key) -> pager.refreshIfStale(account, key) } }
+            viewModelScope.launch {
+                current()?.let { (account, key) ->
+                    if (shownFor != null) watch(account.id to key.source)
+                    pager.refreshIfStale(account, key)
+                }
+            }
         } else {
             shownFor?.let { signals.noteShown(it, isShown = false) }
             shownFor = null
+            watch(null)
         }
     }
 
