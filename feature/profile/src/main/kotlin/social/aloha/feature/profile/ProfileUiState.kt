@@ -70,6 +70,12 @@ internal data class ProfileHeader(
     /** Where the account moved to, when it did. */
     val movedTo: Moved? = null,
     val memorial: Boolean = false,
+    val pronouns: String = "",
+    val supportLink: String? = null,
+    /** Whom the reader's server verified the account in the name of, where it did. */
+    val verifiedBy: String? = null,
+    val group: Boolean = false,
+    val roles: List<String> = emptyList(),
 ) {
     @Immutable
     data class Moved(val id: String, val handle: String)

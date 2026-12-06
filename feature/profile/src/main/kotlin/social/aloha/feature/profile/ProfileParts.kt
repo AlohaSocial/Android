@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -106,19 +107,14 @@ internal fun Header(
             if (header.isSelf) {
                 OutlinedButton(onClick = actions::onEditProfile) { Text(stringResource(R.string.profile_edit)) }
             } else {
-                state.relation?.let { RelationButton(it, state.changing, actions) }
+                state.relation?.let { RelationButton(it, header.group, state.changing, actions) }
             }
         }
         Column(
             Modifier.padding(horizontal = AlohaSpacing.m),
             verticalArrangement = Arrangement.spacedBy(AlohaSpacing.xs),
         ) {
-            Text(
-                header.author.name,
-                inlineContent = rememberEmojiContent(header.emojis, animate = true),
-                style = MaterialTheme.typography.headlineSmall.contentDirection(),
-                modifier = Modifier.semantics { heading() },
-            )
+            Name(header)
             HandleRow(header.author.handle)
             Badges(header, state.relation)
             Notices(header, onProfile)
@@ -130,6 +126,7 @@ internal fun Header(
                 )
             }
             header.fields.forEach { Field(it) }
+            header.supportLink?.let { SupportButton(it) }
             FeaturedTags(state.featured?.tags.orEmpty(), actions::onFeaturedTag)
             header.joined?.let { Joined(it) }
             Counts(header, actions)
@@ -140,8 +137,37 @@ internal fun Header(
     }
 }
 
+/** The account's name as the screen's heading, with its pronouns after it. */
 @Composable
-private fun RelationButton(relation: Relation, changing: Boolean, actions: ProfileScreenActions) {
+private fun Name(header: ProfileHeader) {
+    Text(
+        header.author.name,
+        inlineContent = rememberEmojiContent(header.emojis, animate = true),
+        style = MaterialTheme.typography.headlineSmall.contentDirection(),
+        modifier = Modifier.semantics { heading() },
+    )
+    if (header.pronouns.isNotEmpty()) {
+        Text(
+            header.pronouns,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** Opens where the account asks to be supported. */
+@Composable
+private fun SupportButton(link: String) {
+    val uris = LocalUriHandler.current
+    OutlinedButton(onClick = { uris.openUri(link) }) {
+        Icon(AlohaIcons.Favourite, contentDescription = null, modifier = Modifier.size(VERIFIED))
+        Text(stringResource(R.string.profile_support), Modifier.padding(start = AlohaSpacing.xs))
+    }
+}
+
+/** Follow and its states; a [group] is subscribed to instead. */
+@Composable
+private fun RelationButton(relation: Relation, group: Boolean, changing: Boolean, actions: ProfileScreenActions) {
     when {
         relation.blocking -> OutlinedButton(onClick = {
             actions.onChange(RelationshipChange.Unblock)
@@ -155,22 +181,37 @@ private fun RelationButton(relation: Relation, changing: Boolean, actions: Profi
             onClick = { actions.onChange(RelationshipChange.Unfollow) },
             enabled = !changing,
         ) {
-            Text(stringResource(if (relation.following) R.string.profile_following else R.string.profile_requested))
+            Text(stringResource(followingLabel(relation, group)))
         }
 
         else -> Button(onClick = { actions.onChange(RelationshipChange.Follow()) }, enabled = !changing) {
-            Text(stringResource(if (relation.followedBy) R.string.profile_follow_back else R.string.profile_follow))
+            Text(stringResource(followLabel(relation, group)))
         }
     }
+}
+
+private fun followingLabel(relation: Relation, group: Boolean) = when {
+    !relation.following -> R.string.profile_requested
+    group -> R.string.profile_subscribed
+    else -> R.string.profile_following
+}
+
+private fun followLabel(relation: Relation, group: Boolean) = when {
+    group -> R.string.profile_subscribe
+    relation.followedBy -> R.string.profile_follow_back
+    else -> R.string.profile_follow
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Badges(header: ProfileHeader, relation: Relation?) {
     val labels = buildList {
+        header.verifiedBy?.let { add(stringResource(R.string.profile_verified_by, it)) }
         if (relation?.followedBy == true) add(stringResource(R.string.profile_follows_you))
+        if (header.group) add(stringResource(R.string.profile_group))
         if (header.locked) add(stringResource(R.string.profile_locked))
         if (header.author.bot) add(stringResource(R.string.profile_bot))
+        addAll(header.roles)
     }
     if (labels.isEmpty()) return
     FlowRow(

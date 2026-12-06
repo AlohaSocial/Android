@@ -57,6 +57,16 @@ public data class Account(
      * where the server does not say, which Aloha Social does for an account embedded in another entity.
      */
     val hideCollections: Boolean? = null,
+    /** The account's pronouns, or empty. */
+    val pronouns: String = "",
+    /** An `https://` address to support the account at, where the server names one. */
+    val supportLink: String? = null,
+    /** The reader's server vouches for the account, where it does. */
+    val verification: AccountVerification? = null,
+    /** A group, which is subscribed to rather than followed. */
+    val group: Boolean = false,
+    /** The account's highlighted roles on its server; Aloha Social names only the reader's own. */
+    val roles: List<AccountRole> = emptyList(),
 ) {
     /** What a person reads; never empty, it falls back through the handle. */
     val bestDisplayName: String
@@ -76,6 +86,17 @@ public data class Account(
             return hostOf(url)
         }
 }
+
+/** The server's word for an account: [by] whom it was verified, and [at] what time. */
+@Serializable
+public data class AccountVerification(
+    val by: String,
+    @Serializable(with = InstantSerializer::class) val at: Instant? = null,
+)
+
+/** A role an account holds on its server, called [name]. */
+@Serializable
+public data class AccountRole(val id: String, val name: String)
 
 @Serializable
 public data class AccountField(
