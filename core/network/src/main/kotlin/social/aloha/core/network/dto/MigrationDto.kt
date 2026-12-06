@@ -3,6 +3,7 @@
 
 package social.aloha.core.network.dto
 
+import java.time.Instant
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -26,9 +27,14 @@ import social.aloha.core.model.MigrationEntry
 import social.aloha.core.model.MigrationLine
 import social.aloha.core.model.MigrationLookup
 import social.aloha.core.model.MigrationReport
+import social.aloha.core.model.MoveInCandidate
+import social.aloha.core.model.MoveStatus
+import social.aloha.core.model.Reach
 import social.aloha.core.network.decoding.FlexibleIdSerializer
+import social.aloha.core.network.decoding.LenientInstantSerializer
 import social.aloha.core.network.decoding.LenientIntSerializer
 import social.aloha.core.network.decoding.LenientTextSerializer
+import social.aloha.core.network.decoding.LenientUrlSerializer
 import social.aloha.core.network.decoding.OptionalBoolSerializer
 import social.aloha.core.network.decoding.decodeOrRecord
 import social.aloha.core.network.decoding.lossy
@@ -48,6 +54,48 @@ internal data class ImportJobDto(
 
 internal fun ImportJobDto.toDomain(): ImportJob =
     ImportJob(id, ImportKind.fromWire(kind), ImportStatus.fromWire(status), total, done, skipped, failed)
+
+@Serializable
+internal data class MoveStatusDto(
+    @SerialName("moved_to") @Serializable(with = LenientTextSerializer::class) val movedTo: String? = null,
+    @SerialName("moved_at") @Serializable(with = LenientInstantSerializer::class) val movedAt: Instant? = null,
+    @SerialName("can_move_at") @Serializable(with = LenientInstantSerializer::class) val canMoveAt: Instant? = null,
+)
+
+/** A `can_move_at` of 0 means the account may move now. */
+internal fun MoveStatusDto.toDomain(): MoveStatus =
+    MoveStatus(movedTo.orEmpty(), movedAt, canMoveAt?.takeIf { it.epochSecond > 0 })
+
+@Serializable
+internal data class ReachDto(
+    @Serializable(with = LenientIntSerializer::class) val total: Int = 0,
+    @Serializable(with = OptionalBoolSerializer::class) val readable: Boolean? = null,
+)
+
+@Serializable
+internal data class MoveInCandidateDto(
+    @Serializable(with = LenientTextSerializer::class) val acct: String? = null,
+    @Serializable(with = LenientTextSerializer::class) val name: String? = null,
+    @Serializable(with = LenientUrlSerializer::class) val avatar: String? = null,
+    val following: ReachDto? = null,
+    val posts: ReachDto? = null,
+    @Serializable(with = OptionalBoolSerializer::class) val finishable: Boolean? = null,
+)
+
+/** The inspected account, `{"account": …}`. */
+@Serializable
+internal data class InspectedDto(val account: MoveInCandidateDto)
+
+internal fun InspectedDto.toDomain(): MoveInCandidate = with(account) {
+    MoveInCandidate(
+        acct.orEmpty(),
+        name.orEmpty(),
+        avatar,
+        following?.let { Reach(it.total, it.readable == true) } ?: Reach(),
+        posts?.let { Reach(it.total, it.readable == true) } ?: Reach(),
+        finishable == true,
+    )
+}
 
 /** A queued upload's answer, `{"import": job}`. */
 @Serializable

@@ -842,4 +842,68 @@
     <string name="import_failed">Couldn’t start the import. Try again.</string>
     <!-- Shown when a finished import could not be removed from the list -->
     <string name="import_dismiss_failed">Couldn’t remove this import.</string>
+    <!-- Title of the page for moving the account between servers -->
+    <string name="move_title">Move your account</string>
+    <!-- Shown when this account has moved away; %1$s is the new account’s address -->
+    <string name="move_moved_to">This account moved to %1$s. Posting and following from here are off.</string>
+    <!-- Button that opens the server’s web page, where a move can be undone -->
+    <string name="move_undo_on_web">Undo on the web</string>
+    <!-- Heading of the part about moving from an old account to this one -->
+    <string name="move_here_heading">Moving here</string>
+    <!-- Explains how to move an old account here -->
+    <string name="move_here_about">Add your old account below, so this one says it’s also you. Then, on the old server, move to this address:</string>
+    <!-- Explains what an alias is -->
+    <string name="move_aliases_about">Your other accounts. An account listed here can move its followers to this one.</string>
+    <!-- Label of the field for another account of the reader’s -->
+    <string name="move_alias_label">Your old account</string>
+    <!-- Placeholder showing what an account address looks like -->
+    <string name="move_handle_hint">name@server.example</string>
+    <!-- Button that adds the account typed as one of the reader’s other accounts -->
+    <string name="move_alias_add">Add</string>
+    <!-- Spoken label of the button removing one of the reader’s other accounts; %1$s is its address -->
+    <string name="move_alias_remove_for">Remove %1$s</string>
+    <!-- Heading of the part about copying an old account’s follows and posts here -->
+    <string name="move_copy_heading">Copy an account here</string>
+    <!-- Explains copying an old account here -->
+    <string name="move_copy_about">Follow the accounts your old account follows and bring its public posts here. Your followers come along once the old server moves them.</string>
+    <!-- Label of the field for the old account to copy -->
+    <string name="move_copy_label">Old account</string>
+    <!-- Button that looks up the account typed -->
+    <string name="move_look_up">Look up</string>
+    <!-- Switch: follow the accounts the old account follows -->
+    <string name="move_copy_follows">Follow the same accounts</string>
+    <!-- Switch: bring the old account’s public posts here -->
+    <string name="move_copy_posts">Bring its public posts</string>
+    <!-- How many accounts the old account follows -->
+    <plurals name="move_follows_count">
+        <item quantity="one">It follows %d account</item>
+        <item quantity="other">It follows %d accounts</item>
+    </plurals>
+    <!-- How many posts the old account has -->
+    <plurals name="move_posts_count">
+        <item quantity="one">%d post</item>
+        <item quantity="other">%d posts</item>
+    </plurals>
+    <!-- When the old server does not let this list be read; Import is the name of the import page -->
+    <string name="move_hidden">Hidden by the old server. Export it there and use Import instead.</string>
+    <!-- Button that starts moving the old account here -->
+    <string name="move_in">Move here</string>
+    <!-- Heading of the part about moving this account away -->
+    <string name="move_away_heading">Moving away</string>
+    <!-- Explains moving away and why it happens on the web -->
+    <string name="move_away_about">Moving away tells your followers’ servers to follow your new account instead. It needs your password, so it’s done on the web.</string>
+    <!-- Button that opens the server’s migration page in the browser -->
+    <string name="move_open_web">Open on the web</string>
+    <!-- Shown when adding or removing another account failed -->
+    <string name="move_alias_failed">Couldn’t change your other accounts.</string>
+    <!-- Shown when the account typed could not be found -->
+    <string name="move_not_found">Couldn’t find that account.</string>
+    <!-- Shown once moving here started -->
+    <string name="move_queued">Moving here started. Its progress shows under Import.</string>
+    <!-- Shown when a move here is still running -->
+    <string name="move_already_running">A move is still running. Try again once it’s done.</string>
+    <!-- Shown when moving here could not start -->
+    <string name="move_failed">Couldn’t start moving here. Try again.</string>
+    <!-- On the move page, under the reader's other accounts, when the server could not be asked for them -->
+    <string name="move_aliases_unread">Your other accounts couldn’t be loaded. Open this page again to see them.</string>
 </resources>

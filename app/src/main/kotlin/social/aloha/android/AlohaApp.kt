@@ -103,6 +103,7 @@ import social.aloha.core.navigation.ListsKey
 import social.aloha.core.navigation.LookingBackKey
 import social.aloha.core.navigation.MediaViewerKey
 import social.aloha.core.navigation.ModerationKey
+import social.aloha.core.navigation.MoveAccountKey
 import social.aloha.core.navigation.NewMessageKey
 import social.aloha.core.navigation.NewsKey
 import social.aloha.core.navigation.NotificationPolicyKey
@@ -182,6 +183,7 @@ import social.aloha.feature.settings.AuthorizedAppsRoute
 import social.aloha.feature.settings.ChannelsRoute
 import social.aloha.feature.settings.LookingBackBanner
 import social.aloha.feature.settings.LookingBackRoute
+import social.aloha.feature.settings.MoveAccountRoute
 import social.aloha.feature.settings.R as SettingsR
 import social.aloha.feature.settings.SettingsDestination
 import social.aloha.feature.settings.SettingsPlaceholder
@@ -628,6 +630,13 @@ fun AlohaApp(
                                 }
                                 entry<AccountImportKey> { key ->
                                     AccountImportRoute(
+                                        key,
+                                        onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<MoveAccountKey> { key ->
+                                    MoveAccountRoute(
                                         key,
                                         onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
                                         onBack = { backStack.remove(key) },

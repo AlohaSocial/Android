@@ -11,6 +11,8 @@ import social.aloha.core.model.MigrationAnnouncement
 import social.aloha.core.model.MigrationListKind
 import social.aloha.core.model.MigrationLookup
 import social.aloha.core.model.MigrationReport
+import social.aloha.core.model.MoveInCandidate
+import social.aloha.core.model.MoveStatus
 import social.aloha.core.model.VideoChannel
 import social.aloha.core.network.ApiRequest
 import social.aloha.core.network.Authentication
@@ -21,9 +23,11 @@ import social.aloha.core.network.Part
 import social.aloha.core.network.QueryItem
 import social.aloha.core.network.decoding.ListOrMemberSerializer
 import social.aloha.core.network.dto.ImportJobDto
+import social.aloha.core.network.dto.InspectedDto
 import social.aloha.core.network.dto.MigrationAnnouncementDto
 import social.aloha.core.network.dto.MigrationLookupSerializer
 import social.aloha.core.network.dto.MigrationReportSerializer
+import social.aloha.core.network.dto.MoveStatusDto
 import social.aloha.core.network.dto.QueuedImportDto
 import social.aloha.core.network.dto.StatisticsDto
 import social.aloha.core.network.dto.VideoChannelDto
@@ -37,6 +41,7 @@ private fun Boolean.asFlag(): String = if (this) "1" else "0"
 private const val ZIP = "application/zip"
 private const val CSV = "text/csv"
 private val SESSION_OR_TOKEN = Authentication.SessionOrBearer
+private val SESSION = Authentication.NextcloudSession
 
 /**
  * The account to keep or take to another server. Routes taking the session or the token, and downloads
@@ -127,18 +132,66 @@ public object MigrationEndpoints {
     ) { it }
 
     /** What to paste into the old server's "move to" box. */
-    public fun announcement(): ApiRequest<MigrationAnnouncement> =
-        request(Endpoint("api/v1/migration/announcement"), MigrationAnnouncementDto.serializer()) { it.toDomain() }
+    public fun announcement(): ApiRequest<MigrationAnnouncement> = request(
+        Endpoint("api/v1/migration/announcement", authentication = SESSION),
+        MigrationAnnouncementDto.serializer(),
+    ) { it.toDomain() }
 
-    public fun aliases(): ApiRequest<List<String>> = aliases(Endpoint("api/v1/migration/aliases"))
+    public fun aliases(): ApiRequest<List<String>> =
+        aliases(Endpoint("api/v1/migration/aliases", authentication = SESSION))
 
     public fun addAlias(alias: String): ApiRequest<List<String>> = aliases(
-        Endpoint("api/v1/migration/aliases", HttpMethod.POST, body = Body.Form(listOf(QueryItem("alias", alias)))),
+        Endpoint(
+            "api/v1/migration/aliases",
+            HttpMethod.POST,
+            body = Body.Form(listOf(QueryItem("alias", alias))),
+            authentication = SESSION,
+        ),
     )
 
     /** The alias rides in the query: a DELETE with a body is dropped by some of the proxies a Nextcloud sits behind. */
-    public fun removeAlias(alias: String): ApiRequest<List<String>> =
-        aliases(Endpoint("api/v1/migration/aliases", HttpMethod.DELETE, query = listOf(QueryItem("alias", alias))))
+    public fun removeAlias(alias: String): ApiRequest<List<String>> = aliases(
+        Endpoint(
+            "api/v1/migration/aliases",
+            HttpMethod.DELETE,
+            query = listOf(QueryItem("alias", alias)),
+            authentication = SESSION,
+        ),
+    )
+
+    /** Whether the account moved away; moving away itself asks for the password, so the web does it. */
+    public fun moveStatus(): ApiRequest<MoveStatus> =
+        request(Endpoint("api/v1/migration/move", authentication = SESSION), MoveStatusDto.serializer()) {
+            it.toDomain()
+        }
+
+    /** The account at [handle] elsewhere, and how much of it moving here can copy. */
+    public fun inspectMoveIn(handle: String): ApiRequest<MoveInCandidate> = request(
+        Endpoint(
+            "api/v1/migration/move-in/inspect",
+            HttpMethod.POST,
+            body = Body.Form(listOf(QueryItem("handle", handle))),
+            authentication = SESSION_OR_TOKEN,
+        ),
+        InspectedDto.serializer(),
+    ) { it.toDomain() }
+
+    /** Moves here from [handle]: sets the alias and queues following its follows and copying its posts. */
+    public fun moveIn(handle: String, follows: Boolean, posts: Boolean): ApiRequest<ImportJob> = request(
+        Endpoint(
+            "api/v1/migration/move-in",
+            HttpMethod.POST,
+            body = Body.Form(
+                listOf(
+                    QueryItem("handle", handle),
+                    QueryItem("follows", follows.asFlag()),
+                    QueryItem("posts", posts.asFlag()),
+                ),
+            ),
+            authentication = SESSION_OR_TOKEN,
+        ),
+        QueuedImportDto.serializer(),
+    ) { it.job.toDomain() }
 }
 
 /** The reader's own numbers; routes taking the session or the token. */

@@ -80,6 +80,7 @@ import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Luggage
 import androidx.compose.material.icons.outlined.Mail
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Newspaper
@@ -262,6 +263,7 @@ public object AlohaIcons {
     public val Folder: ImageVector = Icons.Outlined.Folder
     public val File: ImageVector = Icons.AutoMirrored.Outlined.InsertDriveFile
     public val Upload: ImageVector = Icons.Outlined.Upload
+    public val Move: ImageVector = Icons.Outlined.Luggage
     public val Retry: ImageVector = Icons.Outlined.Refresh
     public val TextCard: ImageVector = Icons.Outlined.TextFields
     public val Trim: ImageVector = Icons.Outlined.ContentCut

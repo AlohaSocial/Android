@@ -252,6 +252,10 @@ public data class AccountExportKey(val readerId: String) : NavKey
 @Serializable
 public data class AccountImportKey(val readerId: String) : NavKey
 
+/** [readerId]'s account moving here from another server, or away from this one. */
+@Serializable
+public data class MoveAccountKey(val readerId: String) : NavKey
+
 /** [readerId]'s filter [filterId] being changed, or a new one without. */
 @Serializable
 public data class FilterEditKey(val readerId: String, val filterId: String? = null) : NavKey
