@@ -303,5 +303,11 @@
         <item quantity="one">%d post arrived since you last read</item>
         <item quantity="other">%d posts arrived since you last read</item>
     </plurals>
+    <!-- One-time tip above the timeline about pressing and holding a post -->
+    <string name="tip_long_press">Press and hold a post for everything you can do with it.</string>
+    <!-- One-time tip above the timeline, shown once the person chose swipe actions in the settings -->
+    <string name="tip_swipe">Swipe a post sideways for the actions you chose in Settings.</string>
+    <!-- Read by a screen reader for the button that puts a timeline tip away for good -->
+    <string name="tip_dismiss">Got it</string>
 </resources>
 

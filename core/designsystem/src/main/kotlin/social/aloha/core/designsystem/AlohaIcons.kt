@@ -77,6 +77,7 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Mail
@@ -222,6 +223,7 @@ public object AlohaIcons {
     public val Back: ImageVector = Icons.AutoMirrored.Outlined.ArrowBack
     public val Close: ImageVector = Icons.Outlined.Close
     public val Watch: ImageVector = Icons.Outlined.Watch
+    public val Tip: ImageVector = Icons.Outlined.Lightbulb
     public val Search: ImageVector = Icons.Outlined.Search
     public val Recent: ImageVector = Icons.Outlined.History
     public val Hashtag: ImageVector = Icons.Outlined.Tag

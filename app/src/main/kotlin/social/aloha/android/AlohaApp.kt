@@ -195,6 +195,7 @@ import social.aloha.feature.thread.ThreadNavigation
 import social.aloha.feature.thread.ThreadRoute
 import social.aloha.feature.timeline.CatchUpRoute
 import social.aloha.feature.timeline.EditFeedsRoute
+import social.aloha.feature.timeline.GestureTips
 import social.aloha.feature.timeline.HomeRoute
 import social.aloha.feature.timeline.ModesOffer
 import social.aloha.feature.timeline.TagRoute
@@ -924,6 +925,7 @@ private fun ModeTimeline(
                 Column {
                     AnnouncementsBanner(onOpen = links.onAnnouncements)
                     LookingBackBanner(onOpen = links.onLookingBack)
+                    GestureTips()
                 }
             },
             onSearch = links.onSearch,
