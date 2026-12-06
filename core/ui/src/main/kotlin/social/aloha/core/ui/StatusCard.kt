@@ -119,6 +119,7 @@ public enum class StatusMenuItem {
     AddToCollection,
     Archive,
     Delivery,
+    TagPeople,
     OpenInNewWindow,
 }
 

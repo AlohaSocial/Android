@@ -114,6 +114,7 @@ import social.aloha.core.navigation.StatusListKey
 import social.aloha.core.navigation.StatusListKind
 import social.aloha.core.navigation.TagGroupKey
 import social.aloha.core.navigation.TagKey
+import social.aloha.core.navigation.TagPeopleKey
 import social.aloha.core.navigation.ThreadKey
 import social.aloha.core.navigation.TopLevelKey
 import social.aloha.core.navigation.VideoKey
@@ -153,6 +154,7 @@ import social.aloha.feature.profile.PeopleRoute
 import social.aloha.feature.profile.ProfileNavigation
 import social.aloha.feature.profile.ProfileRoute
 import social.aloha.feature.profile.ReportRoute
+import social.aloha.feature.profile.TagPeopleRoute
 import social.aloha.feature.safety.AnnouncementsBanner
 import social.aloha.feature.safety.AnnouncementsRoute
 import social.aloha.feature.safety.BlockedRoute
@@ -359,6 +361,7 @@ fun AlohaApp(
                     when (extra) {
                         is StatusExtra.AddToCollection -> AddToCollectionKey(readerId, extra.statusId)
                         is StatusExtra.Delivery -> DeliveryKey(readerId, extra.statusId)
+                        is StatusExtra.TagPeople -> TagPeopleKey(readerId, extra.statusId)
                     },
                 )
             }
@@ -747,6 +750,7 @@ fun AlohaApp(
                             }
                             entry<AddToCollectionKey> { AddToCollectionRoute(it, onBack = { backStack.remove(it) }) }
                             entry<DeliveryKey> { DeliveryRoute(it, onBack = { backStack.remove(it) }) }
+                            entry<TagPeopleKey> { TagPeopleRoute(it, onBack = { backStack.remove(it) }) }
                             entry<WatchKey>(metadata = ListDetailSceneStrategy.detailPane()) {
                                 WatchRoute(it, statusNavigation, onBack = { backStack.remove(it) })
                             }

@@ -37,6 +37,9 @@ public sealed interface StatusExtra {
 
     /** Where the reader's own post [statusId] was delivered, server by server. */
     public data class Delivery(val statusId: String) : StatusExtra
+
+    /** Who is in the pictures of the reader's own post [statusId], named by its author. */
+    public data class TagPeople(val statusId: String) : StatusExtra
 }
 
 /** Where a post sends the person: its thread, a profile by id or handle, a hashtag, or a reply to it. */
@@ -219,6 +222,8 @@ public abstract class RoutedStatusActions(
 
             StatusMenuItem.Delivery -> navigation().openExtra(StatusExtra.Delivery(row.statusId))
 
+            StatusMenuItem.TagPeople -> navigation().openExtra(StatusExtra.TagPeople(row.statusId))
+
             StatusMenuItem.OpenInNewWindow -> navigation().newWindow?.invoke(row.statusId, null)
 
             else -> Unit
@@ -238,7 +243,7 @@ private val SHARED = setOf(
     StatusMenuItem.Report,
 )
 
-private val ALOHA_SOCIAL = setOf(StatusMenuItem.Archive, StatusMenuItem.Delivery)
+private val ALOHA_SOCIAL = setOf(StatusMenuItem.Archive, StatusMenuItem.Delivery, StatusMenuItem.TagPeople)
 
 /**
  * Opens [url] in a Custom Tab, the browser's view inside the app. Only web links open: a post can carry

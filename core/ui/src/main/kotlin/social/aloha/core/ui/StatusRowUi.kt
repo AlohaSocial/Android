@@ -48,6 +48,8 @@ public data class StatusRowUi(
     val quoteWithdrawn: Boolean,
     val place: StatusPlace?,
     val archived: Boolean,
+    /** The names of the people tagged in its pictures. */
+    val tagged: List<String> = emptyList(),
     val reactions: List<Reaction>,
     val counts: Counts,
     val state: State,
@@ -137,7 +139,6 @@ public class StatusRowMapper(private val cache: RichTextCache, private val color
         filterMatches: List<String> = emptyList(),
     ): StatusRowUi {
         val shown = status.displayed
-        val quoted = shown.quote?.quotedStatus
         return StatusRowUi(
             rowId = status.id,
             statusId = shown.id,
@@ -157,9 +158,10 @@ public class StatusRowMapper(private val cache: RichTextCache, private val color
             poll = shown.poll,
             // a card is the preview of a link; next to media it would repeat what the post already shows
             card = shown.card?.takeIf { it.url != null && shown.mediaAttachments.isEmpty() },
-            quote = quoted?.let(::quote),
+            quote = shown.quote?.quotedStatus?.let(::quote),
             quoteWithdrawn = shown.quote?.state in WITHDRAWN,
             place = shown.place,
+            tagged = shown.taggedPeople.map { it.displayName?.takeIf(String::isNotBlank) ?: it.acct },
             archived = shown.archived == true,
             reactions = shown.reactions.orEmpty(),
             counts = countsOf(shown),

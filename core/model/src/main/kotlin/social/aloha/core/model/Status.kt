@@ -72,6 +72,8 @@ public data class Status(
     val disliked: Boolean = false,
     val archived: Boolean? = null,
     val place: StatusPlace? = null,
+    /** The people its author named in its pictures, Pixelfed's `tagged_people`. */
+    val taggedPeople: List<TaggedPerson> = emptyList(),
     val video: VideoDetails? = null,
     val videoCard: VideoCardInfo? = null,
     val event: StatusEvent? = null,

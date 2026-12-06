@@ -17,6 +17,7 @@ import social.aloha.core.model.SeveranceEvent
 import social.aloha.core.model.Status
 import social.aloha.core.model.StatusArticle
 import social.aloha.core.model.StatusEvent
+import social.aloha.core.model.TaggedPerson
 import social.aloha.core.model.TimelineSource
 import social.aloha.core.model.Visibility
 import social.aloha.core.network.AlohaJson
@@ -120,6 +121,15 @@ class DtoDecodingTest {
         assertNull(s.reblog)
         assertEquals(emptyList<Any>(), s.reactions)
         assertNull(s.place)
+    }
+
+    @Test
+    fun `the people tagged in a photo decode as accounts or bare handles`() {
+        val s = decodeStatus(
+            status(""", "tagged_people": [{"id": "7", "acct": "ana@cloud.example", "display_name": "Ana"}, "ben"]"""),
+        )
+        assertEquals(listOf(TaggedPerson("7", "ana@cloud.example", "Ana"), TaggedPerson("ben", "ben")), s.taggedPeople)
+        assertEquals(emptyList<TaggedPerson>(), decodeStatus(status()).taggedPeople)
     }
 
     @Test

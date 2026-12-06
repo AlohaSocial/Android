@@ -166,6 +166,10 @@ public data class AddToCollectionKey(val readerId: String, val statusId: String)
 @Serializable
 public data class DeliveryKey(val readerId: String, val statusId: String) : NavKey
 
+/** Who [readerId] names in the pictures of their own post [statusId]. */
+@Serializable
+public data class TagPeopleKey(val readerId: String, val statusId: String) : NavKey
+
 /** Photos' Explore: what is trending with pictures, hashtags and people, as [readerId] sees them. */
 @Serializable
 public data class PhotoExploreKey(val readerId: String) : NavKey

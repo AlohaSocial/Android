@@ -324,4 +324,25 @@
     <string name="profile_search_none">No posts match “%1$s”.</string>
     <!-- That search did not work -->
     <string name="profile_search_failed">The search did not work. Try again in a moment.</string>
+    <!-- Title of the screen that names the people in one of the reader's photos -->
+    <string name="tag_people_title">Who is in this photo?</string>
+    <!-- Button that saves the names on the photo -->
+    <string name="tag_people_save">Save</string>
+    <!-- Placeholder of the field that searches for someone to name -->
+    <string name="tag_people_search">Find someone by name</string>
+    <!-- Shown when the photo already names the most people it can -->
+    <string name="tag_people_full">A photo names 20 people at most.</string>
+    <!-- Shown when nobody is named in the photo yet -->
+    <string name="tag_people_none">Nobody is named in this photo.</string>
+    <!-- How many people the photo names -->
+    <plurals name="tag_people_count">
+        <item quantity="one">%d person named</item>
+        <item quantity="other">%d people named</item>
+    </plurals>
+    <!-- Accessibility label of the button that takes one name off the photo. %1$s is their handle -->
+    <string name="tag_people_remove">Take @%1$s off this photo</string>
+    <!-- Shown when the names could not be saved -->
+    <string name="tag_people_failed">The names couldn’t be saved.</string>
+    <!-- On the screen naming people in the reader's photo, when who is named now could not be read; saving waits for it -->
+    <string name="tag_people_unreadable">Who is named in this photo couldn’t be loaded. Go back and try again.</string>
 </resources>

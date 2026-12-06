@@ -41,6 +41,7 @@ internal fun menuItems(
         // only the author's own posts with pictures go into their collections
         if (row.media.isNotEmpty()) {
             add(Triple(StatusMenuItem.AddToCollection, AlohaIcons.Collection, R.string.status_menu_add_to_collection))
+            add(Triple(StatusMenuItem.TagPeople, AlohaIcons.Members, R.string.status_menu_tag_people))
         }
         add(Triple(StatusMenuItem.Archive, AlohaIcons.Archived, R.string.status_menu_archive))
         add(Triple(StatusMenuItem.Delivery, AlohaIcons.Send, R.string.status_menu_delivery))
@@ -68,6 +69,7 @@ internal fun accessibilityLabel(row: StatusRowUi, now: Instant, bodyShown: Boole
     val poll = if (row.poll != null) stringResource(R.string.status_poll) else null
     val quote = row.quote?.let { stringResource(R.string.status_quote, it.author.plainName) + ": " + it.excerpt.text }
     val card = row.card?.let { it.title.ifBlank { it.url.orEmpty() } }?.takeIf { it.isNotBlank() }
+    val tagged = taggedText(row.tagged)
     val event = row.event?.let { event ->
         val state = eventState(event, now)
         remember(event, state, ZoneId.systemDefault()) { spokenEvent(event, state) }
@@ -84,6 +86,7 @@ internal fun accessibilityLabel(row: StatusRowUi, now: Instant, bodyShown: Boole
         quote,
         card,
         event,
+        tagged,
     )
         .joinToString(". ")
 }

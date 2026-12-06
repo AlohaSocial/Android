@@ -8,6 +8,7 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import social.aloha.core.model.Status
+import social.aloha.core.model.TaggedPerson
 import social.aloha.core.model.Visibility
 import social.aloha.core.network.decoding.FlexibleIdSerializer
 import social.aloha.core.network.decoding.LenientBoolSerializer
@@ -70,6 +71,8 @@ internal data class StatusDto(
     @Serializable(with = LenientBoolSerializer::class) val disliked: Boolean = false,
     @Serializable(with = OptionalBoolSerializer::class) val archived: Boolean? = null,
     @Serializable(with = StatusPlaceOrNull::class) val place: StatusPlaceDto? = null,
+    @SerialName("tagged_people") @Serializable(with = TaggedPeopleSerializer::class)
+    val taggedPeople: List<TaggedPerson> = emptyList(),
     @Serializable(with = StatusEventOrNull::class) val event: StatusEventDto? = null,
     @Serializable(with = StatusArticleOrNull::class) val article: StatusArticleDto? = null,
     @Serializable(with = VideoDetailsOrNull::class) val video: VideoDetailsDto? = null,
@@ -123,6 +126,7 @@ internal fun StatusDto.toDomain(): Status = Status(
     disliked = disliked,
     archived = archived,
     place = place?.toDomain(),
+    taggedPeople = taggedPeople,
     event = event?.toDomain(),
     article = article?.toDomain(),
     video = video?.toDomain(),

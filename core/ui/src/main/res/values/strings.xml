@@ -310,4 +310,15 @@
     <string name="app_terms_conduct">There is no tolerance for objectionable content or abusive behavior. By continuing you agree not to post anything illegal, hateful, harassing or threatening, nor sexual content involving minors, and not to abuse other people.</string>
     <!-- Third paragraph of the terms screen: the tools against what breaks the terms -->
     <string name="app_terms_tools">Every post and every account can be reported to the server\'s moderators, who can remove posts and close accounts, and anyone can be muted or blocked. The terms are in Settings, About, whenever you need them.</string>
+    <!-- Menu item on the reader's own photo post: name the people in it -->
+    <string name="status_menu_tag_people">Who is in this photo</string>
+    <!-- Under a photo post: the one person named in it. %1$s is their name -->
+    <string name="status_tagged_one">With %1$s</string>
+    <!-- Under a photo post: the two people named in it -->
+    <string name="status_tagged_two">With %1$s and %2$s</string>
+    <!-- Under a photo post: the first two people named in it, and how many more -->
+    <plurals name="status_tagged_more">
+        <item quantity="one">With %1$s, %2$s and %3$d more</item>
+        <item quantity="other">With %1$s, %2$s and %3$d more</item>
+    </plurals>
 </resources>
