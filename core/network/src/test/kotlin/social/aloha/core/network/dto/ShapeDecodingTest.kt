@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test
 import social.aloha.core.model.ImportJob
 import social.aloha.core.model.ImportKind
 import social.aloha.core.model.ImportStatus
+import social.aloha.core.model.MigrationAnnouncement
 import social.aloha.core.model.MigrationEntry
 import social.aloha.core.model.MigrationLine
 import social.aloha.core.model.MigrationListKind
@@ -120,6 +121,14 @@ class ShapeDecodingTest {
             report.lines,
         )
         assertEquals(listOf("one"), report.log)
+    }
+
+    @Test
+    fun `the move announcement reads the address the server sends as url`() {
+        val announcement = MigrationEndpoints.announcement().value(
+            """{"handle": "@bob@x.example", "url": "https://x.example/@bob", "text": "I've moved"}""",
+        )
+        assertEquals(MigrationAnnouncement("@bob@x.example", "https://x.example/@bob"), announcement)
     }
 
     @Test

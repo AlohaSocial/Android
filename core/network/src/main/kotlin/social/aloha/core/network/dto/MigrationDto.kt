@@ -56,11 +56,13 @@ internal data class QueuedImportDto(@SerialName("import") val job: ImportJobDto)
 @Serializable
 internal data class MigrationAnnouncementDto(
     @Serializable(with = LenientTextSerializer::class) val handle: String? = null,
+    @Serializable(with = LenientTextSerializer::class) val url: String? = null,
     @Serializable(with = LenientTextSerializer::class) val address: String? = null,
 )
 
+/** The server sends the account's address as `url`; `address` is read where it is absent. */
 internal fun MigrationAnnouncementDto.toDomain(): MigrationAnnouncement =
-    MigrationAnnouncement(handle.orEmpty(), address.orEmpty())
+    MigrationAnnouncement(handle.orEmpty(), (url ?: address).orEmpty())
 
 @Serializable
 internal data class MigrationRawEntryDto(
