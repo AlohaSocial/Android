@@ -19,7 +19,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import social.aloha.core.data.AccountRepository
 import social.aloha.core.data.Answer
+import social.aloha.core.data.previewText
 import social.aloha.core.data.timeline.FilterRepository
+import social.aloha.core.data.timeline.StatusRepository
 import social.aloha.core.model.Filter
 import social.aloha.core.model.FilterAction
 import social.aloha.core.model.FilterContext
@@ -37,6 +39,9 @@ internal sealed interface Expiry {
 
     data class In(val seconds: Long) : Expiry
 }
+
+/** A post in a filter: the filter's own [id] for it, and the start of its [text] where it is kept. */
+internal data class FilteredPost(val id: String, val text: String?)
 
 @Immutable
 internal data class FilterEditUiState(
@@ -57,6 +62,8 @@ internal data class FilterEditUiState(
     val refused: Refused? = null,
     /** Saved or deleted: the editor closes. */
     val done: Boolean = false,
+    /** The posts in the filter, each by the filter's own id for it, with its text where it is kept. */
+    val posts: List<FilteredPost> = emptyList(),
 ) {
     val shownKeywords: List<KeywordDraft> get() = keywords.filterNot { it.destroy }
 
@@ -78,6 +85,7 @@ internal class FilterEditViewModel @AssistedInject constructor(
     @Assisted private val key: FilterEditKey,
     private val accounts: AccountRepository,
     private val filters: FilterRepository,
+    private val statuses: StatusRepository,
 ) : ViewModel(),
     FilterEditActions {
     @AssistedFactory
@@ -100,6 +108,23 @@ internal class FilterEditViewModel @AssistedInject constructor(
             val filter = filters.observe(account.id).first().firstOrNull { it.id == id }
                 ?: (filters.get(account, id) as? Answer.Got)?.value
             state.update { filter?.editing() ?: it.copy(loading = false, loadFailed = true) }
+            filter?.let { shown -> state.update { it.copy(posts = postsOf(account, shown)) } }
+        }
+    }
+
+    private suspend fun postsOf(account: SignedInAccount, filter: Filter) = filter.statuses.map {
+        FilteredPost(it.id, statuses.get(account.id, it.statusId)?.displayed?.previewText())
+    }
+
+    /** Takes post [id] out of the filter at once; it stays listed when the server refuses. */
+    override fun onRemovePost(id: String) {
+        val account = reader ?: return
+        val filterId = key.filterId ?: return
+        viewModelScope.launch {
+            when (val answer = filters.removeStatus(account, filterId, id)) {
+                is Answer.Got -> state.update { it.copy(posts = postsOf(account, answer.value)) }
+                is Answer.Missed -> state.update { it.copy(refused = Refused.Save) }
+            }
         }
     }
 

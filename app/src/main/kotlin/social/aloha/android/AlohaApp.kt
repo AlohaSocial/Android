@@ -85,6 +85,7 @@ import social.aloha.core.navigation.DraftsKey
 import social.aloha.core.navigation.EditProfileKey
 import social.aloha.core.navigation.FeedsKey
 import social.aloha.core.navigation.FilterEditKey
+import social.aloha.core.navigation.FilterPostKey
 import social.aloha.core.navigation.FiltersKey
 import social.aloha.core.navigation.FollowGraphKey
 import social.aloha.core.navigation.HashtagsKey
@@ -165,6 +166,7 @@ import social.aloha.feature.safety.AnnouncementsBanner
 import social.aloha.feature.safety.AnnouncementsRoute
 import social.aloha.feature.safety.BlockedRoute
 import social.aloha.feature.safety.FilterEditRoute
+import social.aloha.feature.safety.FilterPostRoute
 import social.aloha.feature.safety.FiltersRoute
 import social.aloha.feature.safety.InterestsRoute
 import social.aloha.feature.safety.R as SafetyR
@@ -370,6 +372,7 @@ fun AlohaApp(
                         is StatusExtra.Delivery -> DeliveryKey(readerId, extra.statusId)
                         is StatusExtra.TagPeople -> TagPeopleKey(readerId, extra.statusId)
                         is StatusExtra.Place -> PlaceKey(readerId, extra.id, extra.name)
+                        is StatusExtra.FilterPost -> FilterPostKey(readerId, extra.statusId)
                     },
                 )
             }
@@ -619,6 +622,7 @@ fun AlohaApp(
                                 )
                             }
                             entry<FilterEditKey> { key -> FilterEditRoute(key, onDone = { backStack.remove(key) }) }
+                            entry<FilterPostKey> { key -> FilterPostRoute(key, onDone = { backStack.remove(key) }) }
                             entry<ConversationsKey> { key ->
                                 ConversationsRoute(
                                     key,

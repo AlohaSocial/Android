@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
@@ -83,6 +84,8 @@ internal interface FilterEditActions {
     fun onDelete()
 
     fun onFailureShown()
+
+    fun onRemovePost(id: String)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -196,6 +199,20 @@ private fun LazyListScope.fields(state: FilterEditUiState, actions: FilterEditAc
             state.expiry,
             actions::onExpiry,
         )
+    }
+    posts(state.posts, actions::onRemovePost)
+}
+
+/** The posts put into the filter one by one, each with Remove; nothing while there are none. */
+private fun LazyListScope.posts(posts: List<FilteredPost>, onRemove: (String) -> Unit) {
+    if (posts.isEmpty()) return
+    heading(R.string.filters_posts)
+    items(posts, key = { "p:${it.id}" }) { post ->
+        ListItem(
+            trailingContent = {
+                TextButton(onClick = { onRemove(post.id) }) { Text(stringResource(R.string.filters_post_remove)) }
+            },
+        ) { Text(post.text ?: stringResource(R.string.filters_post_unknown), maxLines = 2) }
     }
 }
 

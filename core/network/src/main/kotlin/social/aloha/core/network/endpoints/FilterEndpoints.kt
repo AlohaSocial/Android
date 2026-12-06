@@ -54,6 +54,19 @@ public object FilterEndpoints {
 
     public fun delete(id: String): ApiRequest<Unit> = unitRequest(Endpoint("api/v2/filters/$id", HttpMethod.DELETE))
 
+    /** Puts post [statusId] into filter [filterId]. */
+    public fun addStatus(filterId: String, statusId: String): ApiRequest<Unit> = unitRequest(
+        Endpoint(
+            "api/v2/filters/$filterId/statuses",
+            HttpMethod.POST,
+            body = Body.Form(listOf(QueryItem("status_id", statusId))),
+        ),
+    )
+
+    /** Takes the filtered post [filterStatusId], a filter's own id for it, out of its filter. */
+    public fun removeStatus(filterStatusId: String): ApiRequest<Unit> =
+        unitRequest(Endpoint("api/v2/filters/statuses/$filterStatusId", HttpMethod.DELETE))
+
     public fun create(draft: FilterDraft): ApiRequest<Filter> = request(
         Endpoint("api/v2/filters", HttpMethod.POST, body = Body.Form(formItems(draft))),
         FilterDto.serializer(),

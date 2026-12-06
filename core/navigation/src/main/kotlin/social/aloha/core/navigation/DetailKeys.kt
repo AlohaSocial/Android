@@ -206,6 +206,10 @@ public data class AnnouncementsKey(val readerId: String) : NavKey
 @Serializable
 public data class FiltersKey(val readerId: String) : NavKey
 
+/** One of [readerId]'s filters to put post [statusId] into. */
+@Serializable
+public data class FilterPostKey(val readerId: String, val statusId: String) : NavKey
+
 /** Who [readerId] blocked and muted, and the servers they blocked. */
 @Serializable
 public data class BlockedKey(val readerId: String) : NavKey

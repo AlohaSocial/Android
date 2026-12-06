@@ -182,4 +182,18 @@
     <string name="blocked_server_invalid">Type a server’s address, such as spam.example.</string>
     <!-- Button: block the server typed -->
     <string name="blocked_server_block">Block</string>
+    <!-- Title of the screen that picks a filter to put one post into -->
+    <string name="filter_post_title">Filter this post</string>
+    <!-- Row that makes a new filter for the post -->
+    <string name="filter_post_new">New filter</string>
+    <!-- Name a new filter for single posts is given -->
+    <string name="filter_post_new_name">Filtered posts</string>
+    <!-- Shown when the server did not take the post into the filter -->
+    <string name="filter_post_failed">Your server didn’t filter the post. Try again later.</string>
+    <!-- Heading over the posts put into a filter one by one -->
+    <string name="filters_posts">Posts</string>
+    <!-- Button beside a filtered post: take it out of the filter -->
+    <string name="filters_post_remove">Remove</string>
+    <!-- Stands in for a filtered post whose text is not kept on the device -->
+    <string name="filters_post_unknown">A post not kept on this device</string>
 </resources>

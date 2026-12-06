@@ -69,6 +69,23 @@ public class FilterRepository @Inject constructor(private val dao: FilterDao, pr
         }
     }
 
+    /** Puts post [statusId] into filter [filterId]; the filter as the server has it then is kept. */
+    public suspend fun addStatus(account: SignedInAccount, filterId: String, statusId: String): Answer<Filter> =
+        when (val added = clients.answer(account, FilterEndpoints.addStatus(filterId, statusId))) {
+            is Answer.Got -> get(account, filterId)
+            is Answer.Missed -> added
+        }
+
+    /** Takes [filterStatusId] out of filter [filterId]; the filter as the server has it then is kept. */
+    public suspend fun removeStatus(
+        account: SignedInAccount,
+        filterId: String,
+        filterStatusId: String,
+    ): Answer<Filter> = when (val removed = clients.answer(account, FilterEndpoints.removeStatus(filterStatusId))) {
+        is Answer.Got -> get(account, filterId)
+        is Answer.Missed -> removed
+    }
+
     public suspend fun delete(account: SignedInAccount, id: String): Answer<Unit> =
         clients.answer(account, FilterEndpoints.delete(id)).also { answer ->
             if (answer is Answer.Got) dao.delete(account.id, id)

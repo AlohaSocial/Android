@@ -40,6 +40,7 @@ internal fun menuItems(
         if (row.quote?.ofReader == true) {
             add(Triple(StatusMenuItem.DetachQuote, AlohaIcons.Remove, R.string.status_menu_detach_quote))
         }
+        add(Triple(StatusMenuItem.FilterPost, AlohaIcons.Filtered, R.string.status_menu_filter_post))
         // report, block and mute are never more than two taps away
         add(Triple(StatusMenuItem.Report, AlohaIcons.Report, R.string.status_menu_report))
     }

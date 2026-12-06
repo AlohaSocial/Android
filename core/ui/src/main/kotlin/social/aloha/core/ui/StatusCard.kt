@@ -123,6 +123,7 @@ public enum class StatusMenuItem {
     QuotePolicy,
     ReplyPolicy,
     HideReply,
+    FilterPost,
     DetachQuote,
     OpenInNewWindow,
 }

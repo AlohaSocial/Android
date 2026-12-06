@@ -359,4 +359,6 @@
     <string name="status_reply_pending">Waiting for approval</string>
     <!-- Label on the reader’s reply that the other server did not approve -->
     <string name="status_reply_rejected">Reply not approved</string>
+    <!-- Post menu item: put this post into a filter -->
+    <string name="status_menu_filter_post">Filter this post</string>
 </resources>

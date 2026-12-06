@@ -43,6 +43,9 @@ public sealed interface StatusExtra {
 
     /** The public posts tagged with the place [id], called [name]. */
     public data class Place(val id: String, val name: String) : StatusExtra
+
+    /** The reader's filters, to put post [statusId] into. */
+    public data class FilterPost(val statusId: String) : StatusExtra
 }
 
 /** Where a post sends the person: its thread, a profile by id or handle, a hashtag, or a reply to it. */
@@ -238,6 +241,8 @@ public abstract class RoutedStatusActions(
 
             StatusMenuItem.Delivery -> navigation().openExtra(StatusExtra.Delivery(row.statusId))
 
+            StatusMenuItem.FilterPost -> navigation().openExtra(StatusExtra.FilterPost(row.statusId))
+
             StatusMenuItem.TagPeople -> navigation().openExtra(StatusExtra.TagPeople(row.statusId))
 
             StatusMenuItem.QuotePolicy -> onQuotePolicy(row)
@@ -264,6 +269,7 @@ private val SHARED = setOf(
     StatusMenuItem.Edit,
     StatusMenuItem.Redraft,
     StatusMenuItem.Delete,
+    StatusMenuItem.FilterPost,
     StatusMenuItem.Report,
 )
 

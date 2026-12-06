@@ -88,6 +88,17 @@ class EndpointsTest {
     }
 
     @Test
+    fun `a post goes into a filter by its id and comes out by the filter's own id for it`() {
+        val added = FilterEndpoints.addStatus("3", "42").endpoint
+        assertEquals(HttpMethod.POST, added.method)
+        assertEquals("api/v2/filters/3/statuses", added.path)
+        assertEquals("42", added.formValue("status_id"))
+        val removed = FilterEndpoints.removeStatus("7").endpoint
+        assertEquals(HttpMethod.DELETE, removed.method)
+        assertEquals("api/v2/filters/statuses/7", removed.path)
+    }
+
+    @Test
     fun `a status opened forces its counts, one read in the background leaves them alone`() {
         assertEquals(emptyList<QueryItem>(), StatusEndpoints.status("42").endpoint.query)
         val opened = StatusEndpoints.status("42", CountRefresh.Forced).endpoint
