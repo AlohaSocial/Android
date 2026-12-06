@@ -15,6 +15,7 @@ import java.time.Instant
 import java.time.ZoneId
 import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.model.StatusEvent
+import social.aloha.core.model.Visibility
 
 internal fun menuItems(
     row: StatusRowUi,
@@ -22,6 +23,9 @@ internal fun menuItems(
 ): List<Triple<StatusMenuItem, ImageVector, Int>> = buildList {
     add(Triple(StatusMenuItem.Share, AlohaIcons.Share, R.string.status_menu_share))
     if (row.url != null) {
+        if (row.visibility == Visibility.Public || row.visibility == Visibility.Unlisted) {
+            add(Triple(StatusMenuItem.ShareImage, AlohaIcons.ShareImage, R.string.status_menu_share_image))
+        }
         add(Triple(StatusMenuItem.CopyLink, AlohaIcons.CopyLink, R.string.status_menu_copy_link))
         add(Triple(StatusMenuItem.OpenInBrowser, AlohaIcons.OpenInBrowser, R.string.status_menu_open_in_browser))
     }

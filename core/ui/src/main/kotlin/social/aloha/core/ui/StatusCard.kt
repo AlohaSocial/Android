@@ -105,6 +105,7 @@ public data class SeenBy(val handle: String, val avatarUrl: String?, val colour:
 /** The overflow menu. The author's own items appear only on their own posts. */
 public enum class StatusMenuItem {
     Share,
+    ShareImage,
     CopyLink,
     OpenInBrowser,
     Translate,

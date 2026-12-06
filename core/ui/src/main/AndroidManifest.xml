@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Aloha Social contributors
+  ~ SPDX-License-Identifier: MIT
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <provider
+            android:name="social.aloha.core.ui.PostImageProvider"
+            android:authorities="${applicationId}.posts"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>

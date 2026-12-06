@@ -370,4 +370,10 @@
     </plurals>
     <!-- Button on an event post that puts the event into the person's Nextcloud Calendar -->
     <string name="status_event_add_to_nextcloud">Add to Nextcloud Calendar</string>
+    <!-- Menu item: share a post as a picture of it, with a QR code to the post -->
+    <string name="status_menu_share_image">Share as image</string>
+    <!-- On a post shared as a picture, under its content warning, where the words and pictures are left out -->
+    <string name="post_image_warned">The post is behind this warning.</string>
+    <!-- On a post shared as a picture, where its picture is marked sensitive and left out -->
+    <string name="post_image_sensitive">A sensitive picture is left out.</string>
 </resources>

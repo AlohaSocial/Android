@@ -219,6 +219,8 @@ public abstract class RoutedStatusActions(
         when (item) {
             StatusMenuItem.Share -> url?.let { shareLink(context, it) }
 
+            StatusMenuItem.ShareImage -> sharePostImage(context, row)
+
             StatusMenuItem.CopyLink -> url?.let {
                 copyLink(context, it)
                 onCopied()
@@ -267,6 +269,7 @@ public abstract class RoutedStatusActions(
 
 private val SHARED = setOf(
     StatusMenuItem.Share,
+    StatusMenuItem.ShareImage,
     StatusMenuItem.CopyLink,
     StatusMenuItem.OpenInBrowser,
     StatusMenuItem.MuteConversation,

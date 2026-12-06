@@ -73,6 +73,7 @@ import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.HistoryToggleOff
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Language
@@ -175,6 +176,7 @@ public object AlohaIcons {
     public val Bot: ImageVector = Icons.Outlined.SmartToy
     public val Filtered: ImageVector = Icons.Outlined.FilterAlt
     public val Share: ImageVector = Icons.Outlined.Share
+    public val ShareImage: ImageVector = Icons.Outlined.Image
     public val CopyLink: ImageVector = Icons.Outlined.Link
     public val OpenInBrowser: ImageVector = Icons.Outlined.OpenInBrowser
     public val NewWindow: ImageVector = Icons.AutoMirrored.Outlined.OpenInNew

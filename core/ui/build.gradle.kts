@@ -13,5 +13,6 @@ dependencies {
     api(project(":core:media"))
     implementation(libs.androidx.browser)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.zxing.core)
     testImplementation(project(":core:testing"))
 }
