@@ -30,4 +30,12 @@ public class ServerSwitches @Inject constructor(private val clients: ClientFacto
         reader: SignedInAccount,
         from: DirectMessagesFrom,
     ): Answer<DirectMessagesFrom?> = clients.answer(reader, ServerSwitchEndpoints.allowDirectMessages(from))
+
+    /** Whether replies to the reader's posts made from Files show as comments on those files. */
+    public suspend fun filesComments(reader: SignedInAccount): Answer<Boolean> =
+        clients.answer(reader, ServerSwitchEndpoints.filesComments())
+
+    /** Turns that on or off; answers with what the server holds now. */
+    public suspend fun setFilesComments(reader: SignedInAccount, enabled: Boolean): Answer<Boolean> =
+        clients.answer(reader, ServerSwitchEndpoints.setFilesComments(enabled))
 }

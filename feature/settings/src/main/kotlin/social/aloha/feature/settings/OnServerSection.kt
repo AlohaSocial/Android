@@ -41,22 +41,34 @@ import social.aloha.core.ui.SwitchRow
 
 /**
  * What the active account's server keeps for it: whether that server is Aloha Social, which keeps
- * these settings, null while that is read; who may send direct messages, null until read; and whether it
- * hides posts made with AI.
+ * these settings, null while that is read; who may send direct messages, null until read; whether it
+ * hides posts made with AI; and whether replies to posts made from Files become comments on those files,
+ * null where the server has no such switch.
  */
 @Immutable
 internal data class OnServerState(
     val social: Boolean? = null,
     val directMessages: DirectMessagesFrom? = null,
     val aiHidden: Boolean = false,
+    val filesComments: Boolean? = null,
     val failed: Boolean = false,
 )
+
+/** What the rows of the "On your server" section change. */
+internal interface OnServerActions {
+    fun onDirectMessages(from: DirectMessagesFrom)
+
+    fun onHideAi(hide: Boolean)
+
+    fun onFilesComments(enabled: Boolean)
+}
 
 @HiltViewModel
 internal class OnServerViewModel @Inject constructor(
     private val accounts: AccountRepository,
     private val switches: ServerSwitches,
-) : ViewModel() {
+) : ViewModel(),
+    OnServerActions {
     private val loaded = MutableStateFlow(OnServerState())
     val state: StateFlow<OnServerState> = loaded.asStateFlow()
 
@@ -72,11 +84,14 @@ internal class OnServerViewModel @Inject constructor(
                 (switches.aiHidden(reader) as? Answer.Got)?.let { got ->
                     loaded.update { it.copy(aiHidden = got.value) }
                 }
+                (switches.filesComments(reader) as? Answer.Got)?.let { got ->
+                    loaded.update { it.copy(filesComments = got.value) }
+                }
             }
         }
     }
 
-    fun onHideAi(hide: Boolean) {
+    override fun onHideAi(hide: Boolean) {
         loaded.update { it.copy(aiHidden = hide, failed = false) }
         viewModelScope.launch {
             val reader = accounts.activeAccount.filterNotNull().first()
@@ -87,7 +102,18 @@ internal class OnServerViewModel @Inject constructor(
         }
     }
 
-    fun onDirectMessages(from: DirectMessagesFrom) {
+    override fun onFilesComments(enabled: Boolean) {
+        loaded.update { it.copy(filesComments = enabled, failed = false) }
+        viewModelScope.launch {
+            val reader = accounts.activeAccount.filterNotNull().first()
+            when (val answer = switches.setFilesComments(reader, enabled)) {
+                is Answer.Got -> loaded.update { it.copy(filesComments = answer.value) }
+                is Answer.Missed -> loaded.update { it.copy(filesComments = !enabled, failed = true) }
+            }
+        }
+    }
+
+    override fun onDirectMessages(from: DirectMessagesFrom) {
         val before = loaded.value.directMessages
         loaded.update { it.copy(directMessages = from, failed = false) }
         viewModelScope.launch {
@@ -110,16 +136,12 @@ internal object OnServerSection : SettingsSection {
     override fun Content() {
         val viewModel: OnServerViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
-        OnServerRows(state, viewModel::onDirectMessages, viewModel::onHideAi)
+        OnServerRows(state, viewModel)
     }
 }
 
 @Composable
-internal fun OnServerRows(
-    state: OnServerState,
-    onDirectMessages: (DirectMessagesFrom) -> Unit,
-    onHideAi: (Boolean) -> Unit,
-) {
+internal fun OnServerRows(state: OnServerState, actions: OnServerActions) {
     val padding = Modifier.padding(horizontal = AlohaSpacing.m, vertical = AlohaSpacing.s)
     when (state.social) {
         null -> Unit
@@ -127,13 +149,21 @@ internal fun OnServerRows(
         false -> Text(stringResource(R.string.on_server_not_available), padding)
 
         true -> Column {
-            state.directMessages?.let { DirectMessageRows(it, onDirectMessages) }
+            state.directMessages?.let { DirectMessageRows(it, actions::onDirectMessages) }
             SwitchRow(
                 stringResource(R.string.on_server_hide_ai),
                 state.aiHidden,
-                onHideAi,
+                actions::onHideAi,
                 summary = stringResource(R.string.on_server_hide_ai_summary),
             )
+            state.filesComments?.let {
+                SwitchRow(
+                    stringResource(R.string.on_server_files_comments),
+                    it,
+                    actions::onFilesComments,
+                    summary = stringResource(R.string.on_server_files_comments_summary),
+                )
+            }
             if (state.failed) {
                 Text(
                     stringResource(R.string.on_server_failed),

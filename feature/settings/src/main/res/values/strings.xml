@@ -699,4 +699,8 @@
     <string name="on_server_direct_messages_following">People you follow</string>
     <!-- Direct message choice: nobody; held messages wait among the requests -->
     <string name="on_server_direct_messages_no_one">No one</string>
+    <!-- Switch: replies to posts made from Nextcloud Files show as comments on those files -->
+    <string name="on_server_files_comments">Replies as comments in Files</string>
+    <!-- Summary under that switch -->
+    <string name="on_server_files_comments_summary">Public replies to a post you made from Files show as comments on the file, and your comments there go out as replies.</string>
 </resources>
