@@ -218,4 +218,12 @@
     <string name="event_import_failed">Your server couldn’t add the event to Nextcloud Calendar.</string>
     <!-- Button that tries adding the event to Nextcloud Calendar again -->
     <string name="event_import_retry">Try again</string>
+    <!-- Thread menu item: reads the author’s own chain of posts through this one as a single article -->
+    <string name="thread_read_article">Read as article</string>
+    <!-- Title of a thread read as one article; %1$s is the author’s name -->
+    <string name="thread_article_title">Thread by %1$s</string>
+    <!-- Read aloud for the button that closes a thread read as one article -->
+    <string name="thread_article_close">Close</string>
+    <!-- In a thread read as one article, in place of a picture marked sensitive, which the thread itself shows -->
+    <string name="thread_article_sensitive">Sensitive picture: open the thread to see it.</string>
 </resources>

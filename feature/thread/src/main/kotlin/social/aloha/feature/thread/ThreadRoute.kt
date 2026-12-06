@@ -147,11 +147,13 @@ public fun ThreadRoute(key: ThreadKey, navigation: ThreadNavigation, modifier: M
     val summarising by summaries.offered.collectAsStateWithLifecycle()
     val summary by summaries.summary.collectAsStateWithLifecycle()
     val translating = rememberThreadTranslation(state.items)
+    val article = rememberArticle(state.items, rowActions::onLink)
     ThreadScreen(state, screenActions, rowActions, modifier, snackbars, shake = shakes) {
         ThreadMenu(
             listOfNotNull(
                 translating,
                 (R.string.thread_summarise to { summaries.summarise(state.items) }).takeIf { summarising },
+                article,
             ),
         )
     }
