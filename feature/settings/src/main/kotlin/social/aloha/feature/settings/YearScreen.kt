@@ -31,6 +31,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -73,6 +76,8 @@ internal fun YearScreen(
     modifier: Modifier = Modifier,
 ) {
     val title = stringResource(R.string.year_title)
+    var story by rememberSaveable { mutableStateOf(false) }
+    state.report?.takeIf { story }?.let { YearStoryDialog(it, state.posts[it.year].orEmpty()) { story = false } }
     Scaffold(
         modifier = modifier.semantics { paneTitle = title },
         topBar = {
@@ -80,6 +85,13 @@ internal fun YearScreen(
                 title = { Text(title) },
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(AlohaIcons.Back, stringResource(R.string.settings_back)) }
+                },
+                actions = {
+                    if (state.report != null) {
+                        IconButton(onClick = { story = true }) {
+                            Icon(AlohaIcons.Story, stringResource(R.string.year_story_play))
+                        }
+                    }
                 },
             )
         },
@@ -198,7 +210,7 @@ private fun Section(title: String) {
 
 /** A bar a month, as tall as its posts; a screen reader hears the months that had any. */
 @Composable
-private fun Months(report: AnnualReport) {
+internal fun Months(report: AnnualReport) {
     val months = report.data.timeSeries.sortedBy { it.month }
     val most = months.maxOfOrNull { it.statuses }?.takeIf { it > 0 } ?: return
     val spoken = months.filter { it.statuses > 0 }.joinToString(", ") { "${monthName(it.month)} ${it.statuses}" }
@@ -220,10 +232,10 @@ private fun Months(report: AnnualReport) {
     }
 }
 
-private fun monthName(month: Int): String =
+internal fun monthName(month: Int): String =
     Month.of(month.coerceIn(1, MONTHS)).getDisplayName(TextStyle.FULL, Locale.getDefault())
 
-private fun archetype(archetype: AnnualArchetype): Pair<Int, Int>? = when (archetype) {
+internal fun archetype(archetype: AnnualArchetype): Pair<Int, Int>? = when (archetype) {
     AnnualArchetype.Lurker -> R.string.year_lurker to R.string.year_lurker_line
     AnnualArchetype.Booster -> R.string.year_booster to R.string.year_booster_line
     AnnualArchetype.Pollster -> R.string.year_pollster to R.string.year_pollster_line
@@ -232,7 +244,7 @@ private fun archetype(archetype: AnnualArchetype): Pair<Int, Int>? = when (arche
     AnnualArchetype.Unknown -> null
 }
 
-private fun why(kind: TopKind): Int = when (kind) {
+internal fun why(kind: TopKind): Int = when (kind) {
     TopKind.Boosts -> R.string.year_top_boosts
     TopKind.Replies -> R.string.year_top_replies
     TopKind.Favourites -> R.string.year_top_favourites
@@ -241,4 +253,4 @@ private fun why(kind: TopKind): Int = when (kind) {
 private val CHART = 96.dp
 private const val MIN_BAR = 0.02f
 private const val MONTHS = 12
-private const val TOP_TAGS = 5
+internal const val TOP_TAGS = 5

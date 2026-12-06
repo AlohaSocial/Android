@@ -733,4 +733,16 @@
     <string name="on_server_pick_ok">OK</string>
     <!-- Closes the time dialog without changing anything -->
     <string name="on_server_pick_cancel">Cancel</string>
+    <!-- Toolbar button on the year in review: shows the year as full-screen cards, one after another -->
+    <string name="year_story_play">Play as story</string>
+    <!-- Button that closes the year shown as full-screen cards -->
+    <string name="year_story_close">Close</string>
+    <!-- Button under a card of the year in review: shares the card as a picture -->
+    <string name="year_story_share">Share card</string>
+    <!-- Read aloud for the progress bar above the year’s cards; %1$d is the card shown, %2$d how many there are -->
+    <string name="year_story_position">Card %1$d of %2$d</string>
+    <!-- Heading of the card with a bar for each month of the year, as tall as the posts written in it -->
+    <string name="year_story_months">Month by month</string>
+    <!-- The last card of the year in review; %1$d is the year, e.g. 2026 -->
+    <string name="year_story_closing">That was %1$d.</string>
 </resources>
