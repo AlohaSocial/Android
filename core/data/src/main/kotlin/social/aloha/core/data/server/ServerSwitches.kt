@@ -7,6 +7,7 @@ import javax.inject.Inject
 import social.aloha.core.data.Answer
 import social.aloha.core.data.ClientFactory
 import social.aloha.core.data.answer
+import social.aloha.core.model.DirectMessagesFrom
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.network.endpoints.ServerSwitchEndpoints
 
@@ -19,4 +20,14 @@ public class ServerSwitches @Inject constructor(private val clients: ClientFacto
     /** Turns that on or off; answers with what the server holds now. */
     public suspend fun hideAi(reader: SignedInAccount, hide: Boolean): Answer<Boolean> =
         clients.answer(reader, ServerSwitchEndpoints.hideAiContent(hide))
+
+    /** Who may send the reader direct messages. */
+    public suspend fun directMessages(reader: SignedInAccount): Answer<DirectMessagesFrom?> =
+        clients.answer(reader, ServerSwitchEndpoints.directMessages())
+
+    /** Lets [from] send the reader direct messages; answers with what the server holds now. */
+    public suspend fun allowDirectMessages(
+        reader: SignedInAccount,
+        from: DirectMessagesFrom,
+    ): Answer<DirectMessagesFrom?> = clients.answer(reader, ServerSwitchEndpoints.allowDirectMessages(from))
 }

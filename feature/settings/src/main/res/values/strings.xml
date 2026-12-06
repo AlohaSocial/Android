@@ -691,4 +691,12 @@
     <string name="on_server_hide_ai_summary">Posts that say they were made with AI are left out everywhere, by a hashtag or their pictures.</string>
     <!-- Error when the server did not take a change in that section -->
     <string name="on_server_failed">Your server didn’t take the change. Try again later.</string>
+    <!-- Heading over the choices of who may send the account direct messages -->
+    <string name="on_server_direct_messages">Who can send you direct messages</string>
+    <!-- Direct message choice: everybody -->
+    <string name="on_server_direct_messages_anyone">Anyone</string>
+    <!-- Direct message choice: only the people the account follows -->
+    <string name="on_server_direct_messages_following">People you follow</string>
+    <!-- Direct message choice: nobody; held messages wait among the requests -->
+    <string name="on_server_direct_messages_no_one">No one</string>
 </resources>

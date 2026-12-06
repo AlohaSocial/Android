@@ -34,16 +34,20 @@ import social.aloha.core.data.Answer
 import social.aloha.core.data.server.ServerSwitches
 import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.designsystem.AlohaSpacing
+import social.aloha.core.model.DirectMessagesFrom
+import social.aloha.core.ui.ChoiceRows
 import social.aloha.core.ui.SettingsSection
 import social.aloha.core.ui.SwitchRow
 
 /**
  * What the active account's server keeps for it: whether that server is Aloha Social, which keeps
- * these settings, null while that is read; and whether it hides posts made with AI.
+ * these settings, null while that is read; who may send direct messages, null until read; and whether it
+ * hides posts made with AI.
  */
 @Immutable
 internal data class OnServerState(
     val social: Boolean? = null,
+    val directMessages: DirectMessagesFrom? = null,
     val aiHidden: Boolean = false,
     val failed: Boolean = false,
 )
@@ -62,6 +66,9 @@ internal class OnServerViewModel @Inject constructor(
             val social = reader.capabilities.isNextcloudSocial
             loaded.value = OnServerState(social)
             if (social) {
+                (switches.directMessages(reader) as? Answer.Got)?.let { got ->
+                    loaded.update { it.copy(directMessages = got.value) }
+                }
                 (switches.aiHidden(reader) as? Answer.Got)?.let { got ->
                     loaded.update { it.copy(aiHidden = got.value) }
                 }
@@ -79,6 +86,18 @@ internal class OnServerViewModel @Inject constructor(
             }
         }
     }
+
+    fun onDirectMessages(from: DirectMessagesFrom) {
+        val before = loaded.value.directMessages
+        loaded.update { it.copy(directMessages = from, failed = false) }
+        viewModelScope.launch {
+            val reader = accounts.activeAccount.filterNotNull().first()
+            when (val answer = switches.allowDirectMessages(reader, from)) {
+                is Answer.Got -> loaded.update { it.copy(directMessages = answer.value ?: from) }
+                is Answer.Missed -> loaded.update { it.copy(directMessages = before, failed = true) }
+            }
+        }
+    }
 }
 
 internal object OnServerSection : SettingsSection {
@@ -91,12 +110,16 @@ internal object OnServerSection : SettingsSection {
     override fun Content() {
         val viewModel: OnServerViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
-        OnServerRows(state, viewModel::onHideAi)
+        OnServerRows(state, viewModel::onDirectMessages, viewModel::onHideAi)
     }
 }
 
 @Composable
-internal fun OnServerRows(state: OnServerState, onHideAi: (Boolean) -> Unit) {
+internal fun OnServerRows(
+    state: OnServerState,
+    onDirectMessages: (DirectMessagesFrom) -> Unit,
+    onHideAi: (Boolean) -> Unit,
+) {
     val padding = Modifier.padding(horizontal = AlohaSpacing.m, vertical = AlohaSpacing.s)
     when (state.social) {
         null -> Unit
@@ -104,6 +127,7 @@ internal fun OnServerRows(state: OnServerState, onHideAi: (Boolean) -> Unit) {
         false -> Text(stringResource(R.string.on_server_not_available), padding)
 
         true -> Column {
+            state.directMessages?.let { DirectMessageRows(it, onDirectMessages) }
             SwitchRow(
                 stringResource(R.string.on_server_hide_ai),
                 state.aiHidden,
@@ -119,4 +143,22 @@ internal fun OnServerRows(state: OnServerState, onHideAi: (Boolean) -> Unit) {
             }
         }
     }
+}
+
+@Composable
+private fun DirectMessageRows(selected: DirectMessagesFrom, onSelect: (DirectMessagesFrom) -> Unit) {
+    ChoiceRows(
+        stringResource(R.string.on_server_direct_messages),
+        DirectMessagesFrom.entries.map { from ->
+            from to stringResource(
+                when (from) {
+                    DirectMessagesFrom.Anyone -> R.string.on_server_direct_messages_anyone
+                    DirectMessagesFrom.Following -> R.string.on_server_direct_messages_following
+                    DirectMessagesFrom.NoOne -> R.string.on_server_direct_messages_no_one
+                },
+            )
+        },
+        selected,
+        onSelect,
+    )
 }

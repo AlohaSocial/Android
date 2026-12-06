@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import social.aloha.core.model.AttachmentKind
+import social.aloha.core.model.DirectMessagesFrom
 import social.aloha.core.model.ModerationWarning
 import social.aloha.core.model.NotificationKind
 import social.aloha.core.model.SeveranceEvent
@@ -22,6 +23,7 @@ import social.aloha.core.model.TimelineSource
 import social.aloha.core.model.Visibility
 import social.aloha.core.network.AlohaJson
 import social.aloha.core.network.ApiRequest
+import social.aloha.core.network.Body
 import social.aloha.core.network.Decoded
 import social.aloha.core.network.endpoints.AccountEndpoints
 import social.aloha.core.network.endpoints.InstanceEndpoints
@@ -60,6 +62,15 @@ class DtoDecodingTest {
         assertNull(decodeStatus(status()).aiGenerated)
         assertTrue(ServerSwitchEndpoints.aiContentHidden().decode("""{"hide": true}""").value)
         assertFalse(ServerSwitchEndpoints.hideAiContent(false).decode("""{"hide": false}""").value)
+    }
+
+    @Test
+    fun `who may send direct messages reads from, and an unknown answer is none of the choices`() {
+        val asked = ServerSwitchEndpoints.directMessages()
+        assertEquals(DirectMessagesFrom.Following, asked.decode("""{"from": "following"}""").value)
+        assertNull(asked.decode("""{"from": "mutuals"}""").value)
+        val change = ServerSwitchEndpoints.allowDirectMessages(DirectMessagesFrom.NoOne).endpoint.body
+        assertEquals("none", (change as Body.Form).fields.single { it.name == "from" }.value)
     }
 
     @Test
