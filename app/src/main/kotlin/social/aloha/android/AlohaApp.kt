@@ -71,6 +71,7 @@ import social.aloha.core.model.FeedMode
 import social.aloha.core.model.ModeChoices
 import social.aloha.core.model.TimelineSource
 import social.aloha.core.navigation.AccountExportKey
+import social.aloha.core.navigation.AccountImportKey
 import social.aloha.core.navigation.AccountKey
 import social.aloha.core.navigation.AddToCollectionKey
 import social.aloha.core.navigation.AnnouncementsKey
@@ -176,6 +177,7 @@ import social.aloha.feature.safety.InterestsRoute
 import social.aloha.feature.safety.R as SafetyR
 import social.aloha.feature.search.SearchRoute
 import social.aloha.feature.settings.AccountExportRoute
+import social.aloha.feature.settings.AccountImportRoute
 import social.aloha.feature.settings.AuthorizedAppsRoute
 import social.aloha.feature.settings.ChannelsRoute
 import social.aloha.feature.settings.LookingBackBanner
@@ -619,6 +621,13 @@ fun AlohaApp(
                                 }
                                 entry<AccountExportKey> { key ->
                                     AccountExportRoute(
+                                        key,
+                                        onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<AccountImportKey> { key ->
+                                    AccountImportRoute(
                                         key,
                                         onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
                                         onBack = { backStack.remove(key) },

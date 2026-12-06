@@ -17,6 +17,7 @@ import androidx.navigation3.runtime.NavKey
 import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.designsystem.AlohaSpacing
 import social.aloha.core.navigation.AccountExportKey
+import social.aloha.core.navigation.AccountImportKey
 import social.aloha.core.navigation.AuthorizedAppsKey
 import social.aloha.core.navigation.ChannelsKey
 import social.aloha.core.navigation.LookingBackKey
@@ -33,6 +34,7 @@ private const val LOOKING_BACK_ORDER = NEXTCLOUD_SECTION_ORDER + 1
 private const val CHANNELS_ORDER = NEXTCLOUD_SECTION_ORDER + 2
 private const val AUTHORIZED_APPS_ORDER = NEXTCLOUD_SECTION_ORDER + 3
 private const val EXPORT_ORDER = NEXTCLOUD_SECTION_ORDER + 4
+private const val IMPORT_ORDER = NEXTCLOUD_SECTION_ORDER + 5
 
 /**
  * What only the Nextcloud session reaches on Aloha Social, listed for every account there: a page
@@ -50,6 +52,9 @@ internal fun nextcloudDestinations(readerId: String, backStack: MutableList<NavK
     },
     SettingsDestination("export", EXPORT_ORDER, SettingsR.string.export_title, AlohaIcons.Download) {
         backStack.push(AccountExportKey(readerId))
+    },
+    SettingsDestination("import", IMPORT_ORDER, SettingsR.string.import_title, AlohaIcons.Upload) {
+        backStack.push(AccountImportKey(readerId))
     },
 )
 

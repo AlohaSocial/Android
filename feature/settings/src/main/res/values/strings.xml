@@ -794,4 +794,52 @@
     <string name="settings_search">Search settings</string>
     <!-- Shown, and read by a screen reader, when no setting matches what was typed in the settings search -->
     <string name="settings_search_none">No setting matches</string>
+    <!-- The posts the reader bookmarked, as a file -->
+    <string name="export_bookmarks">Your bookmarks</string>
+    <!-- The whole servers the reader blocked, as a file -->
+    <string name="export_domain_blocks">Servers you blocked</string>
+    <!-- Title of the page that brings lists from another server into the account -->
+    <string name="import_title">Import from another server</string>
+    <!-- Explains the import page -->
+    <string name="import_about">Choose a CSV file exported from Mastodon or another server. Your server works through it in the background; you can leave this page.</string>
+    <!-- Button that opens the file picker for one kind of list -->
+    <string name="import_choose">Choose file</string>
+    <!-- Spoken label of the button that picks a file for one list; %1$s is the list, e.g. “Accounts you follow” -->
+    <string name="import_choose_for">Choose a file of %1$s</string>
+    <!-- Spoken label of the progress shown while a file is being sent; %1$s is the list it holds -->
+    <string name="import_sending_for">Sending %1$s</string>
+    <!-- Heading above the imports the server works through or has finished -->
+    <string name="import_queue">Imports</string>
+    <!-- An import waiting for the server to start it -->
+    <string name="import_status_queued">Waiting to start</string>
+    <!-- An import under way; %1$d rows done so far out of %2$d -->
+    <string name="import_status_running">Importing: %1$d of %2$d</string>
+    <!-- A finished import; %1$d were brought in, %2$d skipped (already there or not found), %3$d failed -->
+    <string name="import_status_done">Done. Added: %1$d · Skipped: %2$d · Failed: %3$d</string>
+    <!-- An import the server could not finish -->
+    <string name="import_status_failed">Couldn’t finish this import.</string>
+    <!-- An import in a state this app does not know -->
+    <string name="import_status_unknown">Status unknown</string>
+    <!-- Spoken label of the button that takes a finished import off the list; %1$s is what it imported -->
+    <string name="import_dismiss_for">Remove %1$s from the list</string>
+    <!-- An import of a whole post archive -->
+    <string name="import_kind_posts">Your posts</string>
+    <!-- An import that brings an account over from another server -->
+    <string name="import_kind_move_in">Account moved here</string>
+    <!-- An import of the accounts followed on Bluesky -->
+    <string name="import_kind_bluesky">Accounts you follow on Bluesky</string>
+    <!-- An import of a kind this app does not know -->
+    <string name="import_kind_other">Other import</string>
+    <!-- Shown once a file was sent and its import is queued -->
+    <string name="import_queued">Import queued.</string>
+    <!-- Shown when an import of the same kind still runs -->
+    <string name="import_already_running">An import of this kind is still running. Try again once it’s done.</string>
+    <!-- Shown when the chosen file is larger than the server takes -->
+    <string name="import_too_large">This file is too large to import.</string>
+    <!-- Shown when the chosen file could not be read -->
+    <string name="import_unreadable">Couldn’t read this file.</string>
+    <!-- Shown when sending the file failed -->
+    <string name="import_failed">Couldn’t start the import. Try again.</string>
+    <!-- Shown when a finished import could not be removed from the list -->
+    <string name="import_dismiss_failed">Couldn’t remove this import.</string>
 </resources>

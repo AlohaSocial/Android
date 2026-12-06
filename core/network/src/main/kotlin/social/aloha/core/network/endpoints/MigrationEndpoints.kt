@@ -6,6 +6,7 @@ package social.aloha.core.network.endpoints
 import java.io.File
 import kotlinx.serialization.builtins.serializer
 import social.aloha.core.model.AccountStatistics
+import social.aloha.core.model.ImportJob
 import social.aloha.core.model.MigrationAnnouncement
 import social.aloha.core.model.MigrationListKind
 import social.aloha.core.model.MigrationLookup
@@ -19,9 +20,11 @@ import social.aloha.core.network.HttpMethod
 import social.aloha.core.network.Part
 import social.aloha.core.network.QueryItem
 import social.aloha.core.network.decoding.ListOrMemberSerializer
+import social.aloha.core.network.dto.ImportJobDto
 import social.aloha.core.network.dto.MigrationAnnouncementDto
 import social.aloha.core.network.dto.MigrationLookupSerializer
 import social.aloha.core.network.dto.MigrationReportSerializer
+import social.aloha.core.network.dto.QueuedImportDto
 import social.aloha.core.network.dto.StatisticsDto
 import social.aloha.core.network.dto.VideoChannelDto
 import social.aloha.core.network.dto.toDomain
@@ -33,6 +36,7 @@ private fun Boolean.asFlag(): String = if (this) "1" else "0"
 
 private const val ZIP = "application/zip"
 private const val CSV = "text/csv"
+private val SESSION_OR_TOKEN = Authentication.SessionOrBearer
 
 /**
  * The account to keep or take to another server. Routes taking the session or the token, and downloads
@@ -48,6 +52,47 @@ public object ExportEndpoints {
         Endpoint("api/v1/migration/export/${kind.wire}", authentication = Authentication.SessionOrBearer)
 }
 
+private fun upload(
+    path: String,
+    file: File,
+    fileName: String,
+    mimeType: String,
+    query: List<QueryItem> = emptyList(),
+) = Endpoint(
+    path,
+    HttpMethod.POST,
+    query = query,
+    body = Body.Multipart(listOf(Part.FileContent("file", file, fileName, mimeType))),
+    authentication = SESSION_OR_TOKEN,
+)
+
+/** Files from another server that Aloha Social queues and works through in the background. */
+public object ImportEndpoints {
+    /** Queues a list from another server's CSV; the server answers with the import it queued. */
+    public fun list(kind: MigrationListKind, csv: File, fileName: String): ApiRequest<ImportJob> =
+        queued(upload("api/v1/migration/${kind.importPath}", csv, fileName, CSV))
+
+    public fun posts(archive: File, fileName: String, fetchMedia: Boolean): ApiRequest<ImportJob> = queued(
+        upload("api/v1/migration/posts", archive, fileName, ZIP, listOf(QueryItem("fetch_media", fetchMedia.asFlag()))),
+    )
+
+    /** The imports the account asked for, newest first. */
+    public fun all(): ApiRequest<List<ImportJob>> =
+        imports(Endpoint("api/v1/migration/imports", authentication = SESSION_OR_TOKEN))
+
+    /** Takes finished import [id] off the list, answering with what is left; one still running is not found. */
+    public fun dismiss(id: String): ApiRequest<List<ImportJob>> =
+        imports(Endpoint("api/v1/migration/imports/$id", HttpMethod.DELETE, authentication = SESSION_OR_TOKEN))
+
+    private fun imports(endpoint: Endpoint): ApiRequest<List<ImportJob>> =
+        request(endpoint, ListOrMemberSerializer(ImportJobDto.serializer(), "imports")) { jobs ->
+            jobs.map { it.toDomain() }
+        }
+
+    private fun queued(endpoint: Endpoint): ApiRequest<ImportJob> =
+        request(endpoint, QueuedImportDto.serializer()) { it.job.toDomain() }
+}
+
 /** Taking the account somewhere else, or bringing one here. */
 public object MigrationEndpoints {
     private fun report(endpoint: Endpoint): ApiRequest<MigrationReport> =
@@ -56,29 +101,9 @@ public object MigrationEndpoints {
     private fun aliases(endpoint: Endpoint): ApiRequest<List<String>> =
         request(endpoint, ListOrMemberSerializer(String.serializer(), "aliases")) { it }
 
-    private fun upload(
-        path: String,
-        file: File,
-        fileName: String,
-        mimeType: String,
-        query: List<QueryItem> = emptyList(),
-    ) = Endpoint(
-        path,
-        HttpMethod.POST,
-        query = query,
-        body = Body.Multipart(listOf(Part.FileContent("file", file, fileName, mimeType))),
-    )
-
     /** The whole account from another server's archive: profile, posts, media, relationships. */
     public fun importArchive(archive: File, fileName: String): ApiRequest<MigrationReport> =
         report(upload("api/v1/migration/import", archive, fileName, ZIP))
-
-    public fun importList(kind: MigrationListKind, csv: File, fileName: String): ApiRequest<MigrationReport> =
-        report(upload("api/v1/migration/${kind.importPath}", csv, fileName, CSV))
-
-    public fun importPosts(archive: File, fileName: String, fetchMedia: Boolean): ApiRequest<MigrationReport> = report(
-        upload("api/v1/migration/posts", archive, fileName, ZIP, listOf(QueryItem("fetch_media", fetchMedia.asFlag()))),
-    )
 
     /** One video, by its address on another server. */
     public fun importVideo(url: String, fetchMedia: Boolean): ApiRequest<MigrationReport> = report(

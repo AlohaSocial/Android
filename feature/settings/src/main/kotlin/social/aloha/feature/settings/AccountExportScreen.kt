@@ -146,13 +146,17 @@ private fun ExportRow(item: ExportItem, working: Boolean, enabled: Boolean, onSa
     ) { Text(title) }
 }
 
-private fun ExportItem.title(): Int = when (list) {
-    null -> R.string.export_archive
+private fun ExportItem.title(): Int = list?.title() ?: R.string.export_archive
+
+/** The list's name as the export and import pages show it. */
+internal fun MigrationListKind.title(): Int = when (this) {
     MigrationListKind.Following -> R.string.export_following
     MigrationListKind.Followers -> R.string.export_followers
     MigrationListKind.Blocks -> R.string.export_blocks
     MigrationListKind.Mutes -> R.string.export_mutes
     MigrationListKind.Lists -> R.string.export_lists
+    MigrationListKind.Bookmarks -> R.string.export_bookmarks
+    MigrationListKind.DomainBlocks -> R.string.export_domain_blocks
 }
 
 private const val ARCHIVE = "archive"

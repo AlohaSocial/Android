@@ -248,6 +248,10 @@ public data class ChannelsKey(val readerId: String) : NavKey
 @Serializable
 public data class AccountExportKey(val readerId: String) : NavKey
 
+/** Lists from another server being brought into [readerId]'s account. */
+@Serializable
+public data class AccountImportKey(val readerId: String) : NavKey
+
 /** [readerId]'s filter [filterId] being changed, or a new one without. */
 @Serializable
 public data class FilterEditKey(val readerId: String, val filterId: String? = null) : NavKey
