@@ -19,17 +19,19 @@ import social.aloha.wear.WearActivity
 import social.aloha.wear.social.WatchSocial
 
 /**
- * How many notifications are unread, on the watch face. The watch face asks on its own schedule (the
- * update period in the manifest); between asks the watch asks the server nothing.
+ * A count on the watch face, said in full by [words]. The watch face asks on its own schedule (the update
+ * period in the manifest); between asks the watch asks the server nothing.
  */
-@AndroidEntryPoint
-class UnreadComplicationService : SuspendingComplicationDataSourceService() {
+abstract class CountComplicationService(private val words: Int) : SuspendingComplicationDataSourceService() {
     @Inject lateinit var social: WatchSocial
+
+    /** The count now; null when the server could not be asked. */
+    abstract suspend fun count(): Int?
 
     // signed out there is no count to show; a server that does not answer keeps the last one (null)
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? = when {
         !social.signedIn() -> NoDataComplicationData()
-        else -> social.unreadCount()?.let { data(request.complicationType, it) }
+        else -> count()?.let { data(request.complicationType, it) }
     }
 
     override fun getPreviewData(type: ComplicationType): ComplicationData? = data(type, PREVIEW_COUNT)
@@ -44,11 +46,23 @@ class UnreadComplicationService : SuspendingComplicationDataSourceService() {
         )
         return ShortTextComplicationData.Builder(
             PlainComplicationText.Builder(count.toString()).build(),
-            PlainComplicationText.Builder(resources.getQuantityString(R.plurals.wear_unread, count, count)).build(),
+            PlainComplicationText.Builder(resources.getQuantityString(words, count, count)).build(),
         ).setTapAction(open).build()
     }
 
     private companion object {
         const val PREVIEW_COUNT = 3
     }
+}
+
+/** How many notifications are unread. */
+@AndroidEntryPoint
+class UnreadComplicationService : CountComplicationService(R.plurals.wear_unread) {
+    override suspend fun count(): Int? = social.unreadCount()
+}
+
+/** How many direct conversations have something unread. */
+@AndroidEntryPoint
+class MessagesComplicationService : CountComplicationService(R.plurals.wear_unread_messages) {
+    override suspend fun count(): Int? = social.unreadMessages()
 }

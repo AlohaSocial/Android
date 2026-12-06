@@ -102,6 +102,13 @@
     <string name="wear_tile_signed_out">Open Aloha Social to sign in.</string>
     <!-- Name of the unread-count complication in the watch face's picker -->
     <string name="wear_complication_label">Unread activities</string>
+    <!-- Spoken by a screen reader for the watch face count of direct conversations with something unread -->
+    <plurals name="wear_unread_messages">
+        <item quantity="one">%d unread conversation</item>
+        <item quantity="other">%d unread conversations</item>
+    </plurals>
+    <!-- Name of the watch face complication counting unread direct messages, in the watch face editor -->
+    <string name="wear_messages_complication_label">Unread messages</string>
     <!-- Spoken description of the unread count on the watch face -->
     <plurals name="wear_unread">
         <item quantity="one">%d unread activity</item>
