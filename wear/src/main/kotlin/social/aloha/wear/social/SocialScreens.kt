@@ -3,14 +3,11 @@
 
 package social.aloha.wear.social
 
-import android.app.Activity
-import android.app.RemoteInput
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -33,29 +30,49 @@ import androidx.wear.compose.material3.TitleCard
 import androidx.wear.compose.material3.lazy.TransformationSpec
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
-import androidx.wear.input.RemoteInputIntentHelper
 import social.aloha.core.model.NotificationKind
 import social.aloha.wear.Centred
 import social.aloha.wear.Heading
 import social.aloha.wear.R
 import social.aloha.wear.WideButton
 
-private const val REPLY_KEY = "reply"
 private const val CARD_LINES = 3
 
-/** Where a screen leads: a post, the notifications, the account. */
-class SocialLinks(val onPost: (String) -> Unit, val onNotifications: () -> Unit, val onAccount: () -> Unit)
+/** Where a screen leads: a post, the notifications, the direct messages, the account. */
+class SocialLinks(
+    val onPost: (String) -> Unit,
+    val onNotifications: () -> Unit,
+    val onAccount: () -> Unit,
+    val onMessages: () -> Unit = {},
+)
 
 @Composable
-fun HomeRoute(links: SocialLinks, viewModel: HomeViewModel = hiltViewModel()) {
+fun HomeRoute(
+    links: SocialLinks,
+    viewModel: HomeViewModel = hiltViewModel(),
+    writer: NewPostViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeScreen(state, links, viewModel::reload)
+    val writing by writer.uiState.collectAsStateWithLifecycle()
+    val write = rememberWatchInput(stringResource(R.string.wear_new_post), emptyList(), writer::onWritten)
+    HomeScreen(state, links, viewModel::reload, writing, write)
+    ReviewDialog(writing.review, writer::onSend, writer::onCancel)
 }
 
 @Composable
-internal fun HomeScreen(state: Rows<WatchPost>, links: SocialLinks, onRetry: () -> Unit) = Screen { spec ->
+internal fun HomeScreen(
+    state: Rows<WatchPost>,
+    links: SocialLinks,
+    onRetry: () -> Unit,
+    writing: WritingUiState = WritingUiState(),
+    onWrite: () -> Unit = {},
+) = Screen { spec ->
     item { Heading(spec, stringResource(R.string.wear_home)) }
+    item { WideButton(spec, stringResource(R.string.wear_new_post), onWrite) }
+    if (writing.sent) item { Centred(stringResource(R.string.wear_post_sent)) }
+    if (writing.failed) item { Centred(stringResource(R.string.wear_action_failed)) }
     item { WideButton(spec, stringResource(R.string.wear_notifications), links.onNotifications) }
+    item { WideButton(spec, stringResource(R.string.wear_messages), links.onMessages) }
     rows(state, spec, onRetry) { post -> PostCard(spec, post) { links.onPost(post.id) } }
     item { WideButton(spec, stringResource(R.string.wear_account), links.onAccount) }
 }
@@ -63,50 +80,56 @@ internal fun HomeScreen(state: Rows<WatchPost>, links: SocialLinks, onRetry: () 
 @Composable
 fun NotificationsRoute(onPost: (String) -> Unit, viewModel: NotificationsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    NotificationsScreen(state, onPost, viewModel::reload)
+    val followed by viewModel.followed.collectAsStateWithLifecycle()
+    var asking by remember { mutableStateOf<WatchNotice?>(null) }
+    NotificationsScreen(state, onPost, viewModel::reload, followed) { asking = it }
+    val question = asking?.let { stringResource(R.string.wear_follow_back_question, it.who) }
+    ReviewDialog(
+        question,
+        onSend = {
+            asking?.let(viewModel::onFollowBack)
+            asking = null
+        },
+        onCancel = { asking = null },
+        title = R.string.wear_follow_back,
+        confirm = R.string.wear_follow,
+    )
 }
 
 @Composable
-internal fun NotificationsScreen(state: Rows<WatchNotice>, onPost: (String) -> Unit, onRetry: () -> Unit) =
-    Screen { spec ->
-        item { Heading(spec, stringResource(R.string.wear_notifications)) }
-        rows(state, spec, onRetry) { notice ->
-            TitleCard(
-                onClick = { notice.post?.let { onPost(it.id) } },
-                enabled = notice.post != null,
-                title = { Text(stringResource(notice.kind.verb(), notice.who), maxLines = 2) },
-                modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
-                transformation = SurfaceTransformation(spec),
-            ) {
-                notice.post?.let { Text(it.shownText(), maxLines = 2, overflow = TextOverflow.Ellipsis) }
-            }
+internal fun NotificationsScreen(
+    state: Rows<WatchNotice>,
+    onPost: (String) -> Unit,
+    onRetry: () -> Unit,
+    followed: Boolean? = null,
+    onFollowBack: (WatchNotice) -> Unit = {},
+) = Screen { spec ->
+    item { Heading(spec, stringResource(R.string.wear_notifications)) }
+    followed?.let {
+        item { Centred(stringResource(if (it) R.string.wear_followed else R.string.wear_action_failed)) }
+    }
+    rows(state, spec, onRetry) { notice ->
+        val follow = notice.kind == NotificationKind.Follow && notice.accountId.isNotEmpty()
+        TitleCard(
+            onClick = { if (follow) onFollowBack(notice) else notice.post?.let { onPost(it.id) } },
+            enabled = follow || notice.post != null,
+            title = { Text(stringResource(notice.kind.verb(), notice.who), maxLines = 2) },
+            modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+            transformation = SurfaceTransformation(spec),
+        ) {
+            notice.post?.let { Text(it.shownText(), maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
     }
+}
 
 @Composable
 fun PostRoute(id: String) {
     val viewModel = hiltViewModel<PostViewModel, PostViewModel.Factory>(key = id) { it.create(id) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val answer = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
-        result.data?.let(RemoteInput::getResultsFromIntent)?.getCharSequence(REPLY_KEY)
-            ?.let { viewModel.onReply(it.toString()) }
-    }
-    val label = stringResource(R.string.wear_reply)
-    val quick = stringArrayResource(R.array.wear_quick_replies)
-    PostScreen(
-        state,
-        onToggle = viewModel::onToggle,
-        onReply = {
-            // the system's own answer screen: these ready answers, the voice and the keyboard
-            val input = RemoteInput.Builder(REPLY_KEY).setLabel(label).setChoices(quick).build()
-            answer.launch(
-                RemoteInputIntentHelper.createActionRemoteInputIntent().also {
-                    RemoteInputIntentHelper.putRemoteInputsExtra(it, listOf(input))
-                },
-            )
-        },
-    )
+    val quick = stringArrayResource(R.array.wear_quick_replies).toList()
+    val answer = rememberWatchInput(stringResource(R.string.wear_reply), quick, viewModel::onReply)
+    PostScreen(state, onToggle = viewModel::onToggle, onReply = answer)
+    ReviewDialog(state.review, viewModel::onSend, viewModel::onCancel)
 }
 
 @Composable
@@ -169,12 +192,12 @@ private fun TransformingLazyColumnItemScope.PostCard(spec: TransformationSpec, p
 }
 
 @Composable
-private fun WatchPost.shownText(): String =
+internal fun WatchPost.shownText(): String =
     if (warning.isBlank()) text else stringResource(R.string.wear_content_warning, warning)
 
 /** One scrolling list on the round screen, the way every screen of the watch app is laid out. */
 @Composable
-private fun Screen(content: TransformingLazyColumnScope.(TransformationSpec) -> Unit) {
+internal fun Screen(content: TransformingLazyColumnScope.(TransformationSpec) -> Unit) {
     val list = rememberTransformingLazyColumnState()
     val spec = rememberTransformationSpec()
     ScreenScaffold(scrollState = list) { padding ->
@@ -182,7 +205,7 @@ private fun Screen(content: TransformingLazyColumnScope.(TransformationSpec) -> 
     }
 }
 
-private fun <T> TransformingLazyColumnScope.rows(
+internal fun <T> TransformingLazyColumnScope.rows(
     state: Rows<T>,
     spec: TransformationSpec,
     onRetry: () -> Unit,

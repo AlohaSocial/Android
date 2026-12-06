@@ -107,4 +107,26 @@
         <item quantity="one">%d unread activity</item>
         <item quantity="other">%d unread activities</item>
     </plurals>
+    <!-- Watch button that opens the person’s direct messages, and the title of that list -->
+    <string name="wear_messages">Messages</string>
+    <!-- Said by a screen reader of a direct conversation with a message the person has not read -->
+    <string name="wear_conversation_unread">Unread</string>
+    <!-- Watch button that writes a new post by voice or keyboard -->
+    <string name="wear_new_post">New post</string>
+    <!-- Shown on the watch once a new post went out -->
+    <string name="wear_post_sent">Posted</string>
+    <!-- Title of the watch dialog that reads back what was written before it is sent -->
+    <string name="wear_review">Send this?</string>
+    <!-- Watch button that sends what was read back -->
+    <string name="wear_send">Send</string>
+    <!-- Watch button that drops what was written without sending it -->
+    <string name="wear_cancel">Cancel</string>
+    <!-- Title of the watch dialog that asks before following back someone who followed the person -->
+    <string name="wear_follow_back">Follow back</string>
+    <!-- %s is who followed the person; the watch asks before following them back -->
+    <string name="wear_follow_back_question">Follow %s back?</string>
+    <!-- Watch button that follows back someone who followed the person -->
+    <string name="wear_follow">Follow</string>
+    <!-- Shown on the watch once the person followed someone back -->
+    <string name="wear_followed">Followed back</string>
 </resources>

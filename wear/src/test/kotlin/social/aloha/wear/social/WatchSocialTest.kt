@@ -104,6 +104,19 @@ class WatchSocialTest {
             ?.firstOrNull { it.startsWith("status=") }?.removePrefix("status=")
 
     @Test
+    fun `a new post is not sent when the reader's default visibility cannot be read`() = runBlocking {
+        val failing = MockWebServer().apply {
+            enqueue(MockResponse.Builder().code(500).build())
+            start()
+        }
+        signIn(failing.url("/").toString())
+
+        assertFalse(social.publish("Shaka"))
+        assertEquals(1, failing.requestCount)
+        failing.close()
+    }
+
+    @Test
     fun `a token the server refuses signs the watch out`() = runBlocking {
         val refusing = MockWebServer().apply {
             enqueue(MockResponse.Builder().code(401).body("""{"error":"The access token was revoked"}""").build())
