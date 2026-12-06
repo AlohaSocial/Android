@@ -365,6 +365,13 @@ class EndpointsTest {
     }
 
     @Test
+    fun `who may quote goes out as quote_approval_policy, new or edited`() {
+        val post = StatusPost(text = "x", quotePolicy = "followers")
+        assertEquals("followers", post.formItems().first { it.name == "quote_approval_policy" }.value)
+        assertEquals("\"followers\"", edited(post)["quote_approval_policy"].toString())
+    }
+
+    @Test
     fun `instance routes send no credential and preferences do`() {
         assertEquals(Authentication.None, InstanceEndpoints.v2().endpoint.authentication)
         assertEquals(Authentication.None, InstanceEndpoints.peers().endpoint.authentication)
