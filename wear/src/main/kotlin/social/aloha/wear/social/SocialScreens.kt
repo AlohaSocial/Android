@@ -126,7 +126,7 @@ internal fun NotificationsScreen(
 fun PostRoute(id: String) {
     val viewModel = hiltViewModel<PostViewModel, PostViewModel.Factory>(key = id) { it.create(id) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val quick = stringArrayResource(R.array.wear_quick_replies).toList()
+    val quick = state.quickReplies ?: stringArrayResource(R.array.wear_quick_replies).toList()
     val answer = rememberWatchInput(stringResource(R.string.wear_reply), quick, viewModel::onReply)
     PostScreen(state, onToggle = viewModel::onToggle, onReply = answer)
     ReviewDialog(state.review, viewModel::onSend, viewModel::onCancel)

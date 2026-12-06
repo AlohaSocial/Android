@@ -37,6 +37,14 @@ public object WatchHandover {
      */
     public const val RENEWED: String = "/aloha/handover/renewed"
 
+    /**
+     * The ready answers set on the phone, a Data Layer item the watch reads when it answers: a string list
+     * under [REPLIES], in order. The phone deletes the item to go back to the watch's own.
+     */
+    public const val QUICK_REPLIES: String = "/aloha/quick-replies"
+
+    public const val REPLIES: String = "replies"
+
     /** A token's SHA-256, in hex: names a session in a message without giving the token away. */
     public fun digest(token: String): String =
         MessageDigest.getInstance("SHA-256").digest(token.encodeToByteArray()).joinToString("") { "%02x".format(it) }

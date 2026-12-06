@@ -118,6 +118,7 @@ import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.outlined.Watch
 import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material.icons.outlined.ZoomOut
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -220,6 +221,7 @@ public object AlohaIcons {
     public val Check: ImageVector = Icons.Filled.Check
     public val Back: ImageVector = Icons.AutoMirrored.Outlined.ArrowBack
     public val Close: ImageVector = Icons.Outlined.Close
+    public val Watch: ImageVector = Icons.Outlined.Watch
     public val Search: ImageVector = Icons.Outlined.Search
     public val Recent: ImageVector = Icons.Outlined.History
     public val Hashtag: ImageVector = Icons.Outlined.Tag

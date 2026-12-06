@@ -71,11 +71,21 @@ data class PostUiState(
     val failed: Boolean = false,
     val sent: Boolean = false,
     val review: String? = null,
+    /** The ready answers the phone set; null for the watch's own. */
+    val quickReplies: List<String>? = null,
 )
 
+/** The ready answers the phone app set for replying; null where it set none, or cannot be reached. */
+fun interface QuickReplies {
+    suspend fun replies(): List<String>?
+}
+
 @HiltViewModel(assistedFactory = PostViewModel.Factory::class)
-class PostViewModel @AssistedInject constructor(@Assisted private val id: String, private val social: WatchSocial) :
-    ViewModel() {
+class PostViewModel @AssistedInject constructor(
+    @Assisted private val id: String,
+    private val social: WatchSocial,
+    private val quick: QuickReplies,
+) : ViewModel() {
     @AssistedFactory
     interface Factory {
         fun create(id: String): PostViewModel
@@ -87,7 +97,11 @@ class PostViewModel @AssistedInject constructor(@Assisted private val id: String
     init {
         viewModelScope.launch {
             val post = social.post(id)
-            state.value = PostUiState(post = post, loading = false, failed = post == null)
+            state.update { it.copy(post = post, loading = false, failed = post == null) }
+        }
+        viewModelScope.launch {
+            val replies = quick.replies()
+            state.update { it.copy(quickReplies = replies) }
         }
     }
 

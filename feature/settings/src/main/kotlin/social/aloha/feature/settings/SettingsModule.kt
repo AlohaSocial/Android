@@ -3,6 +3,7 @@
 
 package social.aloha.feature.settings
 
+import dagger.BindsOptionalOf
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -10,6 +11,7 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.ElementsIntoSet
 import dagger.multibindings.IntoSet
 import dagger.multibindings.Multibinds
+import java.util.Optional
 import social.aloha.core.intelligence.Intelligence
 import social.aloha.core.ui.SettingsSection
 
@@ -73,5 +75,13 @@ internal abstract class SettingsModule {
         @ElementsIntoSet
         fun intelligence(intelligence: Intelligence): Set<SettingsSection> =
             if (intelligence.offered) setOf(IntelligenceSection) else emptySet()
+
+        @Provides
+        @ElementsIntoSet
+        fun watch(sync: Optional<WatchReplySync>): Set<SettingsSection> =
+            if (sync.isPresent) setOf(WatchSection) else emptySet()
     }
+
+    @BindsOptionalOf
+    abstract fun watchReplySync(): WatchReplySync
 }

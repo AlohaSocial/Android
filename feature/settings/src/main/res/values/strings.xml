@@ -768,4 +768,26 @@
     <string name="app_icon_rose">Rose</string>
     <!-- Name of the grey launcher icon, read by a screen reader -->
     <string name="app_icon_slate">Slate</string>
+    <!-- Title of the settings section about the watch app -->
+    <string name="settings_watch_title">Watch</string>
+    <!-- Heading above the ready answers the watch offers when replying -->
+    <string name="watch_replies">Quick replies</string>
+    <!-- Explains the quick replies list in the watch settings -->
+    <string name="watch_replies_summary">Offered on the watch beside voice and keyboard when you reply, in this order.</string>
+    <!-- Read by a screen reader for the button that removes one quick reply; %s is the reply -->
+    <string name="watch_reply_remove">Remove “%s”</string>
+    <!-- Label of the field where a new quick reply for the watch is typed -->
+    <string name="watch_reply_new">New reply</string>
+    <!-- Button that adds the typed quick reply to the watch’s list -->
+    <string name="watch_reply_add">Add</string>
+    <!-- Button that goes back to the watch’s own quick replies -->
+    <string name="watch_replies_reset">Use the watch’s own replies</string>
+    <!-- The watch’s own ready answers, shown until the person changes them; the same as on the watch -->
+    <string-array name="watch_default_replies">
+        <item>Thanks!</item>
+        <item>Sounds good</item>
+        <item>On my way</item>
+        <item>Talk later</item>
+        <item>👍</item>
+    </string-array>
 </resources>
