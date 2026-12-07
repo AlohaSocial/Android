@@ -90,7 +90,7 @@ internal fun FiltersScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { onEdit(null) },
-                icon = { Icon(AlohaIcons.Add, contentDescription = null) },
+                icon = { Icon(AlohaIcons.Add, contentDescription = stringResource(R.string.filters_new)) },
                 text = { Text(stringResource(R.string.filters_new)) },
             )
         },

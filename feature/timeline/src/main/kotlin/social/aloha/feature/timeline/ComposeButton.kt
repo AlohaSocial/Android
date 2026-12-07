@@ -39,11 +39,12 @@ internal fun ComposeButton(chrome: HomeChrome, expanded: Boolean, draft: Boolean
     var picking by remember { mutableStateOf(false) }
     val title = stringResource(R.string.timeline_compose_as)
     val waiting = stringResource(R.string.timeline_compose_draft)
+    val label = stringResource(R.string.timeline_compose)
     ExtendedFloatingActionButton(
         onClick = chrome.onCompose,
         expanded = expanded,
-        icon = { BadgedBox(badge = { if (draft) Badge() }) { Icon(AlohaIcons.Compose, contentDescription = null) } },
-        text = { Text(stringResource(R.string.timeline_compose)) },
+        icon = { BadgedBox(badge = { if (draft) Badge() }) { Icon(AlohaIcons.Compose, contentDescription = label) } },
+        text = { Text(label) },
         modifier = Modifier.semantics { if (draft) stateDescription = waiting }.then(
             if (composeAs == null) {
                 Modifier

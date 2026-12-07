@@ -241,7 +241,7 @@ internal fun CollectionsScreen(
             if (state.own) {
                 ExtendedFloatingActionButton(
                     onClick = actions.onCreate,
-                    icon = { Icon(AlohaIcons.Add, contentDescription = null) },
+                    icon = { Icon(AlohaIcons.Add, contentDescription = stringResource(R.string.collections_new)) },
                     text = { Text(stringResource(R.string.collections_new)) },
                 )
             }
