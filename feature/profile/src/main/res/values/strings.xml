@@ -353,6 +353,8 @@
     <string name="profile_featured_people_title">Featured people</string>
     <!-- Button on a profile that opens the page where the account asks to be supported, such as a donation page -->
     <string name="profile_support">Support</string>
+    <!-- Button on a profile that opens the account on Bluesky: %1$s is its Bluesky handle -->
+    <string name="profile_on_bluesky">On Bluesky as %1$s</string>
     <!-- Follow button on a group's profile: a group is subscribed to, not followed -->
     <string name="profile_subscribe">Subscribe</string>
     <!-- The follow button on a group's profile once the reader is subscribed; tapping it unsubscribes -->

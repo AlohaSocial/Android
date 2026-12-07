@@ -14,6 +14,7 @@ import social.aloha.core.data.saved.PostPager
 import social.aloha.core.data.timeline.StatusRepository
 import social.aloha.core.model.Account
 import social.aloha.core.model.AccountList
+import social.aloha.core.model.BlueskyHandle
 import social.aloha.core.model.MediaCollection
 import social.aloha.core.model.ProfileHighlights
 import social.aloha.core.model.Relationship
@@ -26,6 +27,7 @@ import social.aloha.core.network.Paginated
 import social.aloha.core.network.endpoints.AccountAction
 import social.aloha.core.network.endpoints.AccountEndpoints
 import social.aloha.core.network.endpoints.BlockEndpoints
+import social.aloha.core.network.endpoints.BlueskyDiscoveryEndpoints
 import social.aloha.core.network.endpoints.CollectionEndpoints
 import social.aloha.core.network.endpoints.ListEndpoints
 import social.aloha.core.network.endpoints.Paging
@@ -176,6 +178,15 @@ public class ProfileRepository @Inject constructor(
                 ListEndpoints.removeAccounts(listId, listOf(id))
             },
         )
+
+    /**
+     * Where [account] is on Bluesky: as it came, or for an account of the reader's own server that came
+     * without, from its public page, which Aloha Social fills for its own accounts.
+     */
+    public suspend fun bluesky(reader: SignedInAccount, account: Account): BlueskyHandle? = account.bluesky ?: run {
+        if (!reader.capabilities.isNextcloudSocial || '@' in account.acct) return null
+        (clients.answer(reader, BlueskyDiscoveryEndpoints.handleOf(account.username)) as? Answer.Got)?.value
+    }
 
     /** Aloha Social's twelve weeks of posting, for its own accounts; null elsewhere or when it has none. */
     public suspend fun highlights(reader: SignedInAccount, id: String): ProfileHighlights? {

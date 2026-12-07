@@ -126,7 +126,7 @@ internal fun Header(
                 )
             }
             header.fields.forEach { Field(it) }
-            header.supportLink?.let { SupportButton(it) }
+            Links(header)
             FeaturedTags(state.featured?.tags.orEmpty(), actions::onFeaturedTag)
             header.joined?.let { Joined(it) }
             Counts(header, actions)
@@ -155,13 +155,25 @@ private fun Name(header: ProfileHeader) {
     }
 }
 
-/** Opens where the account asks to be supported. */
+/** Opens where the account asks to be supported, and the account on Bluesky. */
 @Composable
-private fun SupportButton(link: String) {
+private fun Links(header: ProfileHeader) {
     val uris = LocalUriHandler.current
-    OutlinedButton(onClick = { uris.openUri(link) }) {
-        Icon(AlohaIcons.Favourite, contentDescription = null, modifier = Modifier.size(VERIFIED))
-        Text(stringResource(R.string.profile_support), Modifier.padding(start = AlohaSpacing.xs))
+    header.supportLink?.let { link ->
+        OutlinedButton(onClick = { uris.openUri(link) }) {
+            Icon(AlohaIcons.Favourite, contentDescription = null, modifier = Modifier.size(VERIFIED))
+            Text(stringResource(R.string.profile_support), Modifier.padding(start = AlohaSpacing.xs))
+        }
+    }
+    header.bluesky?.let { bluesky ->
+        val url = bluesky.url ?: "https://bsky.app/profile/" + bluesky.handle
+        TextButton(onClick = { uris.openUri(url) }) {
+            Icon(AlohaIcons.OpenInBrowser, contentDescription = null, modifier = Modifier.size(VERIFIED))
+            Text(
+                stringResource(R.string.profile_on_bluesky, "@" + bluesky.handle),
+                Modifier.padding(start = AlohaSpacing.xs),
+            )
+        }
     }
 }
 
