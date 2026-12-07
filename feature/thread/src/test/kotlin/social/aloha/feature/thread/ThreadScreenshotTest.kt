@@ -192,6 +192,22 @@ class ThreadScreenshotTest {
         captureScreenRoboImage("src/test/screenshots/thread-summary.png")
     }
 
+    @OptIn(ExperimentalRoborazziApi::class)
+    @Test
+    fun article() {
+        val paragraph = "The swell came in overnight and the north shore woke to clean sets. " +
+            "Most of the morning went to watching the lineup and counting the waves between sets."
+        val post = StatusSamples.post("<p>${List(4) { paragraph }.joinToString("</p><p>")}</p>")
+        compose.setContent {
+            AlohaTheme(ThemeSettings(mode = ThemeMode.Light)) {
+                val row = StatusRowMapper(cache, RichTextColors.fromTheme()).map(post, null)
+                ThreadArticle(listOf(row), onLink = {}, onDismiss = {})
+            }
+        }
+        compose.waitForIdle()
+        captureScreenRoboImage("src/test/screenshots/thread-article.png")
+    }
+
     @Test
     fun favouritedBy() = capture("thread-list-accounts") {
         val mapper = StatusRowMapper(cache, RichTextColors.fromTheme())

@@ -26,6 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
@@ -65,21 +66,45 @@ internal fun selfThread(items: List<ThreadItem>): List<StatusRowUi> {
     return (above + posts[at] + below).map { it.row }
 }
 
-/** The menu item that reads the author's thread as one article, where there is one, and the article once asked. */
-@Composable
-internal fun rememberArticle(items: List<ThreadItem>, onLink: (RichLinkTarget) -> Unit): Pair<Int, () -> Unit>? {
-    val article = remember(items) { selfThread(items) }
-    var reading by rememberSaveable { mutableStateOf(false) }
-    if (reading) ThreadArticle(article, onLink) { reading = false }
-    return (R.string.thread_read_article to { reading = true }).takeIf { article.size > 1 }
+/** How many words [rows] hold, their warnings and their text. */
+internal fun wordsIn(rows: List<StatusRowUi>): Int =
+    rows.sumOf { row -> "${row.spoiler ?: ""} ${row.body}".split(WHITESPACE).count { it.isNotEmpty() } }
+
+/** Minutes [words] take to read at an even pace, never less than one. */
+internal fun readingMinutes(words: Int): Int = maxOf(1, (words + WORDS_A_MINUTE - 1) / WORDS_A_MINUTE)
+
+/**
+ * What reads as one article: the author's own thread through the focused post, or the focused post alone
+ * when it is long; null when there is neither.
+ */
+internal fun articleOf(items: List<ThreadItem>): List<StatusRowUi>? {
+    val thread = selfThread(items)
+    return thread.takeIf { it.size > 1 || (it.isNotEmpty() && wordsIn(it) >= LONG_POST_WORDS) }
 }
 
-/** [rows] read as one article, one post running into the next, its links routed through [onLink]. */
+/** The menu item that reads the post or the author's thread as one article, where there is one. */
+@Composable
+internal fun rememberArticle(items: List<ThreadItem>, onLink: (RichLinkTarget) -> Unit): Pair<Int, () -> Unit>? {
+    val article = remember(items) { articleOf(items) } ?: return null
+    var reading by rememberSaveable { mutableStateOf(false) }
+    if (reading) ThreadArticle(article, onLink) { reading = false }
+    return R.string.thread_read_article to { reading = true }
+}
+
+/**
+ * [rows] read as one article, one post running into the next, under who wrote it, when, and how long it
+ * takes to read; its links are routed through [onLink].
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ThreadArticle(rows: List<StatusRowUi>, onLink: (RichLinkTarget) -> Unit, onDismiss: () -> Unit) {
     val first = rows.firstOrNull() ?: return
-    val title = stringResource(R.string.thread_article_title, first.author.plainName)
+    val title = stringResource(
+        if (rows.size > 1) R.string.thread_article_title else R.string.thread_article_post_title,
+        first.author.plainName,
+    )
+    val minutes = remember(rows) { readingMinutes(wordsIn(rows)) }
+    val time = pluralStringResource(R.plurals.thread_article_minutes, minutes, minutes)
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Scaffold(
             modifier = Modifier.semantics { paneTitle = title },
@@ -102,7 +127,7 @@ internal fun ThreadArticle(rows: List<StatusRowUi>, onLink: (RichLinkTarget) -> 
                 ) {
                     item {
                         Text(
-                            "${first.author.handle} · ${fullDate(first.createdAt)}",
+                            "${first.author.handle} · ${fullDate(first.createdAt)} · $time",
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.semantics { heading() },
@@ -138,3 +163,11 @@ private fun ArticlePart(row: StatusRowUi) {
         }
     }
 }
+
+private val WHITESPACE = Regex("\\s+")
+
+/** A steady adult pace for reading on a screen. */
+private const val WORDS_A_MINUTE = 230
+
+/** From here a single post reads better as an article than in the thread: a few minutes' reading. */
+private const val LONG_POST_WORDS = 300
