@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
@@ -107,7 +108,10 @@ internal fun AppIconChoices() {
         Text(
             stringResource(R.string.app_icon_title),
             style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.padding(horizontal = AlohaSpacing.m, vertical = AlohaSpacing.s),
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.semantics {
+                heading()
+            }.padding(horizontal = AlohaSpacing.m, vertical = AlohaSpacing.xs),
         )
         FlowRow(
             modifier = Modifier.padding(horizontal = AlohaSpacing.m, vertical = AlohaSpacing.s).selectableGroup(),
