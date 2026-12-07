@@ -9,6 +9,7 @@ import javax.net.ssl.KeyManager
 import javax.net.ssl.SSLContext
 import javax.net.ssl.X509TrustManager
 import okhttp3.Cache
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 
 /** Builds the one OkHttp client the app shares for the API, images and media. */
@@ -28,6 +29,7 @@ public object AlohaHttp {
         userAgent: String,
         trustManager: X509TrustManager,
         keyManager: KeyManager?,
+        counter: Interceptor? = null,
     ): OkHttpClient {
         val tls = SSLContext.getInstance("TLS").apply {
             init(keyManager?.let { arrayOf(it) }, arrayOf(trustManager), null)
@@ -41,6 +43,7 @@ public object AlohaHttp {
             .addInterceptor { chain ->
                 chain.proceed(chain.request().newBuilder().header("User-Agent", userAgent).build())
             }
+            .apply { counter?.let(::addNetworkInterceptor) }
             .build()
     }
 }
