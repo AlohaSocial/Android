@@ -31,7 +31,7 @@ Phase 23, what Aloha Social serves that the app did not use yet, and what the Ap
 | 23k: Blocked and allowed servers, IP and email blocks | ✅ | On the branch |
 | 23k: Deleting accounts, admin tags, report edits, measures | ⬜ |  |
 | Bluesky moderation lists | ⚠️ | Session-only with CSRF on the server, and Bluesky, which is left out |
-| Reader view | ⬜ | Waits on a product decision |
+| Reader view | ✅ | On the branch: a long post or a self-thread reads as an article with its reading time; web pages stay in a Custom Tab |
 
 ## Built
 

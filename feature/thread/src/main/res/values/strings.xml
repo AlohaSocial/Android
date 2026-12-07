@@ -218,7 +218,7 @@
     <string name="event_import_failed">Your server couldn’t add the event to Nextcloud Calendar.</string>
     <!-- Button that tries adding the event to Nextcloud Calendar again -->
     <string name="event_import_retry">Try again</string>
-    <!-- Thread menu item: reads the author’s own chain of posts through this one as a single article -->
+    <!-- Thread menu item: reads a long post, or the author’s own chain of posts through this one, as a single article -->
     <string name="thread_read_article">Read as article</string>
     <!-- Title of a thread read as one article; %1$s is the author’s name -->
     <string name="thread_article_title">Thread by %1$s</string>
@@ -226,4 +226,11 @@
     <string name="thread_article_close">Close</string>
     <!-- In a thread read as one article, in place of a picture marked sensitive, which the thread itself shows -->
     <string name="thread_article_sensitive">Sensitive picture: open the thread to see it.</string>
+    <!-- Title of a single long post read as an article; %1$s is the author’s name -->
+    <string name="thread_article_post_title">Post by %1$s</string>
+    <!-- Above a post or thread read as an article: how long it takes to read; %d is the minutes -->
+    <plurals name="thread_article_minutes">
+        <item quantity="one">%d minute’s read</item>
+        <item quantity="other">%d minutes’ read</item>
+    </plurals>
 </resources>
