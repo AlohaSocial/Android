@@ -25,6 +25,7 @@ import social.aloha.core.data.compose.ComposeRepository
 import social.aloha.core.data.compose.Outbox
 import social.aloha.core.data.compose.PostSender
 import social.aloha.core.data.compose.ScheduledPosts
+import social.aloha.core.data.compose.SyncedDrafts
 import social.aloha.core.data.nextcloud.NextcloudConnection
 import social.aloha.core.data.notifications.NotificationsRepository
 import social.aloha.core.data.notifications.RaisedNotifications
@@ -56,10 +57,9 @@ import social.aloha.core.network.oauth.OAuthIdentity
 
 /**
  * An account repository on an in-memory database and the clients it hands out, for a test that needs
- * a signed-in reader and a server to talk to. [close] releases both.
+ * a signed-in reader and a server to talk to, reading the time from [clock]. [close] releases both.
  */
-public class SignedInFixture(private val context: Context) : Closeable {
-    public val clock: Clock = Clock.systemUTC()
+public class SignedInFixture(private val context: Context, public val clock: Clock = Clock.systemUTC()) : Closeable {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val database = Room.inMemoryDatabaseBuilder(context, AccountsDatabase::class.java).build()
 
@@ -124,6 +124,9 @@ public class SignedInFixture(private val context: Context) : Closeable {
     private val outboxDatabase = Room.inMemoryDatabaseBuilder(context, OutboxDatabase::class.java).build()
 
     public val outbox: Outbox = Outbox(outboxDatabase.outboxDao(), clock)
+
+    /** The outbox as draft sync sees it. */
+    public val syncedDrafts: SyncedDrafts = SyncedDrafts(outboxDatabase.outboxDao(), outboxDatabase.syncedDraftDao())
 
     private val cache = lazy { Room.inMemoryDatabaseBuilder(context, CacheDatabase::class.java).build() }
 

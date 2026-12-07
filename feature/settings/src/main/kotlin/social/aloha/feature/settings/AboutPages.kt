@@ -97,6 +97,7 @@ internal fun PrivacyStatement(intelligence: String?) {
             .forEach { Text(stringResource(it), style = MaterialTheme.typography.bodyLarge) }
         intelligence?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
         Text(stringResource(R.string.privacy_posts), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.privacy_drafts), style = MaterialTheme.typography.bodyLarge)
     }
 }
 

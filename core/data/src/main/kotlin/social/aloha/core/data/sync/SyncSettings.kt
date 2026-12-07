@@ -47,6 +47,14 @@ public class SyncSettings @Inject constructor(
         accounts.update(accountId) { it.copy(pollFrequency = frequency) }
     }
 
+    /** Whether [accountId]'s drafts are kept in its Nextcloud, once one is connected. */
+    public fun syncsDrafts(accountId: String): Flow<Boolean> =
+        accounts.settings(accountId).map { it.syncsDrafts }.distinctUntilChanged()
+
+    public suspend fun setSyncsDrafts(accountId: String, syncs: Boolean) {
+        accounts.update(accountId) { it.copy(syncsDrafts = syncs) }
+    }
+
     public val wifiOnly: Flow<Boolean> = app.wifiOnlySync
 
     public suspend fun setWifiOnly(wifiOnly: Boolean) {

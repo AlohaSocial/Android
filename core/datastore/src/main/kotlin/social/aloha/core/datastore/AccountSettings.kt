@@ -65,6 +65,8 @@ public data class AccountSettings(
     val countsHidden: Boolean? = null,
     /** Whether this phone handed the account to a watch with its token, so the watch hears of each renewed one. */
     val handedToWatch: Boolean = false,
+    /** Whether this account's drafts are kept in step with its Nextcloud, once one is connected. */
+    val syncsDrafts: Boolean = true,
 )
 
 /**

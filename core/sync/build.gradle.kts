@@ -4,6 +4,7 @@
 plugins {
     alias(libs.plugins.aloha.android.library)
     alias(libs.plugins.aloha.android.hilt)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 dependencies {
@@ -12,6 +13,7 @@ dependencies {
     implementation(project(":core:nextcloud"))
     api(libs.androidx.work.runtime)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.hilt.work)
     implementation(libs.unifiedpush.connector)
     ksp(libs.androidx.hilt.compiler)

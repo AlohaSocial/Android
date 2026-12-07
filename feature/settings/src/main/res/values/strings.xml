@@ -906,4 +906,20 @@
     <string name="move_failed">Couldn’t start moving here. Try again.</string>
     <!-- On the move page, under the reader's other accounts, when the server could not be asked for them -->
     <string name="move_aliases_unread">Your other accounts couldn’t be loaded. Open this page again to see them.</string>
+    <!-- Settings › Nextcloud, once connected: the switch that keeps drafts in the Nextcloud -->
+    <string name="settings_drafts_sync">Sync drafts</string>
+    <!-- Under the Sync drafts switch: what it does. “Aloha Social/Drafts” is a folder name, not translated -->
+    <string name="settings_drafts_sync_about">Keeps your drafts in the Aloha Social/Drafts folder of your Nextcloud, so a post started on one device can be finished on another. Photos already uploaded go with them.</string>
+    <!-- Draft sync status while a sync runs -->
+    <string name="settings_drafts_syncing">Syncing drafts…</string>
+    <!-- Draft sync status. %1$s is a time of day, such as 14:05 -->
+    <string name="settings_drafts_synced">Last synced at %1$s</string>
+    <!-- Draft sync status when some drafts were not synced -->
+    <string name="settings_drafts_partly">Some drafts couldn’t be synced. They’ll be tried again.</string>
+    <!-- Draft sync status when the Nextcloud no longer accepts the app password -->
+    <string name="settings_drafts_expired">Your Nextcloud connection has expired. Disconnect and connect it again.</string>
+    <!-- Draft sync status when the Nextcloud could not be reached -->
+    <string name="settings_drafts_failed">Drafts couldn’t be synced with your Nextcloud. They’ll be tried again.</string>
+    <!-- Privacy statement: where drafts go when draft sync is on. “Aloha Social/Drafts” is a folder name, not translated -->
+    <string name="privacy_drafts">Your drafts stay on this device, out of every backup, unless you connect your Nextcloud and leave Sync drafts on: then they are also kept in the Aloha Social/Drafts folder of your own Nextcloud.</string>
 </resources>

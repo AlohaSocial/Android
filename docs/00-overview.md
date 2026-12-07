@@ -133,8 +133,9 @@ Full treatment in [06-media-modes.md](06-media-modes.md).
 - **No PeerTube upload.** Nextcloud Social's PeerTube routes are read-only.
   Video is posted through the Mastodon media + status routes instead.
 - **No custom server-side feed algorithm.** Ordering is the server's.
-- **No cloud sync of app state.** Settings and drafts are device-local in 1.0;
-  iCloud sync is a post-1.0 consideration.
+- **No cloud sync of app state.** Settings are device-local in 1.0. Drafts are
+  the one exception: with a Nextcloud connected they are kept in the person’s own
+  Files, `Aloha Social/Drafts`, where every Aloha Social app reads them.
 
 ## 7. Vocabulary
 

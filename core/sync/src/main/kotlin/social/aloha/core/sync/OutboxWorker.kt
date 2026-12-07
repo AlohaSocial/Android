@@ -153,9 +153,12 @@ internal class OutboxWorker @AssistedInject constructor(
 
     /**
      * [item] as the server has it: its description and focus sent again when it is there, uploaded
-     * from the app's copy when it never was or the server let go of it.
+     * from the app's copy when it never was or the server let go of it. One with no copy here and nothing
+     * to describe is left as the server has it, with what another device described it with.
      */
     private suspend fun uploaded(account: SignedInAccount, item: DraftMedia): Answer<DraftMedia> {
+        val nothingToSend = item.description.isEmpty() && item.focus == null
+        if (item.path == null && item.mediaId != null && nothingToSend) return Answer.Got(item)
         val there = item.mediaId?.let { media.describe(account, it, item.description, item.focus) }
         return if (there == null || (there as? Answer.Missed)?.error == ApiError.NotFound) {
             upload(account, item)

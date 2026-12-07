@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -15,6 +16,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -24,6 +27,9 @@ import social.aloha.core.data.nextcloud.ConnectResult
 import social.aloha.core.data.nextcloud.ConnectStart
 import social.aloha.core.data.nextcloud.NextcloudConnection
 import social.aloha.core.data.sync.PushSubscriptions
+import social.aloha.core.data.sync.SyncSettings
+import social.aloha.core.sync.DraftSync
+import social.aloha.core.sync.DraftSyncState
 import social.aloha.core.sync.PushRegistrar
 
 /** Where connecting stands; a phase after a failed attempt says why. */
@@ -48,6 +54,8 @@ internal data class NextcloudUiState(
     val connected: Boolean = false,
     val phase: NextcloudPhase = NextcloudPhase.Idle,
     val push: NextcloudPush = NextcloudPush.Polled,
+    val syncsDrafts: Boolean = true,
+    val drafts: DraftSyncState = DraftSyncState(),
 )
 
 @HiltViewModel
@@ -56,6 +64,8 @@ internal class NextcloudViewModel @Inject constructor(
     private val connection: NextcloudConnection,
     private val push: PushRegistrar,
     subscriptions: PushSubscriptions,
+    private val settings: SyncSettings,
+    private val draftSync: DraftSync,
 ) : ViewModel() {
     private val phase = MutableStateFlow(NextcloudPhase.Idle)
 
@@ -67,9 +77,28 @@ internal class NextcloudViewModel @Inject constructor(
     /** Login pages to open in the browser, each once. */
     val loginPages: Flow<String> = pages.receiveAsFlow()
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val drafts = accounts.activeAccount.flatMapLatest { account ->
+        if (account == null) {
+            flowOf(true to DraftSyncState())
+        } else {
+            combine(settings.syncsDrafts(account.id), draftSync.states) { syncs, states ->
+                syncs to (states[account.id] ?: DraftSyncState())
+            }
+        }
+    }
+
     val uiState: StateFlow<NextcloudUiState> =
-        combine(accounts.activeAccount, phase, refused, subscriptions.active) { account, phase, refused, pushed ->
+        combine(
+            accounts.activeAccount,
+            phase,
+            refused,
+            subscriptions.active,
+            drafts,
+        ) { account, phase, refused, pushed, drafts ->
             NextcloudUiState(
+                syncsDrafts = drafts.first,
+                drafts = drafts.second,
                 available = account != null && account.capabilities.isNextcloudSocial && account.id !in refused,
                 connected = account?.nextcloudConnected == true,
                 phase = phase,
@@ -112,6 +141,14 @@ internal class NextcloudViewModel @Inject constructor(
 
                 ConnectStart.Unavailable -> NextcloudPhase.Unavailable
             }
+        }
+    }
+
+    fun onSyncDrafts(syncs: Boolean) {
+        val account = accounts.activeAccount.value ?: return
+        viewModelScope.launch {
+            settings.setSyncsDrafts(account.id, syncs)
+            if (syncs) draftSync.sync(account)
         }
     }
 

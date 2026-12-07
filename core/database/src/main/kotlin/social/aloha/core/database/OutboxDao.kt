@@ -87,12 +87,44 @@ public interface OutboxDao {
 }
 
 /**
+ * The outbox as draft sync writes it: a draft as another device left it, only while the one here is
+ * still as sync found it.
+ */
+@Dao
+public interface SyncedDraftDao {
+    @Query("SELECT * FROM outbox WHERE id = :id")
+    public suspend fun get(id: String): OutboxEntity?
+
+    @Upsert
+    public suspend fun upsert(entry: OutboxEntity)
+
+    @Query("DELETE FROM outbox WHERE id = :id")
+    public suspend fun delete(id: String)
+
+    /**
+     * Writes [entry] as draft [id], or deletes the draft for a null one, if the row is still a draft last
+     * changed at [expected], or absent for a null [expected]; whether it did.
+     */
+    @Transaction
+    public suspend fun replaceIfUnchanged(id: String, entry: OutboxEntity?, expected: Long?): Boolean {
+        val existing = get(id)
+        if (existing?.updatedAt != expected || (existing != null && existing.state != OutboxState.Draft.name)) {
+            return false
+        }
+        if (entry == null) delete(id) else upsert(entry.copy(createdAt = existing?.createdAt ?: entry.createdAt))
+        return true
+    }
+}
+
+/**
  * `outbox.db`: the posts not yet out, durable like the accounts but a file of its own, so that it
  * stays on the device: drafts and direct messages never go into a backup or a device transfer.
  */
 @Database(entities = [OutboxEntity::class], version = 1, exportSchema = true)
 public abstract class OutboxDatabase : RoomDatabase() {
     public abstract fun outboxDao(): OutboxDao
+
+    public abstract fun syncedDraftDao(): SyncedDraftDao
 
     public companion object {
         public const val FILE_NAME: String = "outbox.db"

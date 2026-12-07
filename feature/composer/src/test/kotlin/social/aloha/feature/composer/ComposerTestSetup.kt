@@ -48,6 +48,7 @@ import social.aloha.core.data.compose.MediaRepository
 import social.aloha.core.data.compose.Outbox
 import social.aloha.core.data.compose.PostSender
 import social.aloha.core.data.compose.ScheduledPosts
+import social.aloha.core.data.compose.SyncedDrafts
 import social.aloha.core.data.stories.Stories
 import social.aloha.core.data.timeline.StatusInteractions
 import social.aloha.core.data.timeline.StatusRepository
@@ -341,6 +342,7 @@ internal abstract class ComposerTestSetup {
             compose,
             PostSender(compose, ScheduledPosts(clients), StatusInteractions(statuses, clients)),
             outbox,
+            SyncedDrafts(outboxDb.outboxDao(), outboxDb.syncedDraftDao()),
             PostQueue(context, outbox),
             StatusInteractions(statuses, clients),
             scope,

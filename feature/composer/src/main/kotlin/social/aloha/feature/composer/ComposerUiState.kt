@@ -251,6 +251,8 @@ internal data class ComposerUiState(
     val mediaAsPosted: List<String>? = null,
     /** Some media of the post written again could not be taken over, and are attached again by hand. */
     val mediaLeftOut: Boolean = false,
+    /** What another device's copy of the draft holds that this app does not show, kept as it came. */
+    val elsewhere: String? = null,
 ) {
     val canPost: Boolean
         get() = ready && author != null && !posting && !empty && remaining.all { it >= 0 } && (uploaded || canWait) &&
