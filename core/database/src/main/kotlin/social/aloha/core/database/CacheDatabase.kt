@@ -320,7 +320,7 @@ public interface CacheAccountDao {
 
 /**
  * `cache.db`: disposable. Everything in it can be fetched again, so a schema change drops it rather
- * than migrating, and "clear cached content" deletes the file.
+ * than migrating, and removing an account deletes everything it cached.
  */
 @Database(
     entities = [
