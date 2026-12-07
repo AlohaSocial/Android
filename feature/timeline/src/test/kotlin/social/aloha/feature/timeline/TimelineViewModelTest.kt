@@ -271,6 +271,41 @@ class TimelineViewModelTest {
     }
 
     @Test
+    fun `a titled timeline reads as the account it was opened for, not the active one`() = runBlocking {
+        val other = MockWebServer().apply {
+            dispatcher = NumberedTimeline().apply { newest = 50 }
+            start()
+        }
+        try {
+            val alice = accounts.activeAccount.filterNotNull().first()
+            val otherBase = other.url("/")
+            val bob = accounts.signedIn(
+                NewAccount(
+                    otherBase.host,
+                    "7",
+                    "bob",
+                    "Bob",
+                    null,
+                    null,
+                    ServerCapabilities.minimal(otherBase.toString()),
+                    profilePending = false,
+                ),
+                AccessToken(MockCredentials.ACCESS_TOKEN, ""),
+            )
+            accounts.activate(alice.id)
+            withTimeout(10.seconds) { accounts.activeAccount.first { it?.id == alice.id } }
+            val link = create(TimelineFeed.Titled(TimelineSource.Link("https://news.example/a"), "A", bob.id))
+            withTimeout(10.seconds) { link.uiState.first { it.loadedOnce && it.items.isNotEmpty() } }
+            fun MockWebServer.linkReads() =
+                List(requestCount) { takeRequest() }.count { it.url.encodedPath.endsWith("/timelines/link") }
+            assertEquals(1, other.linkReads())
+            assertEquals(0, server.linkReads())
+        } finally {
+            other.close()
+        }
+    }
+
+    @Test
     fun `a hashtag reads its own public timeline, with no sources to choose and nothing hidden`() = runBlocking {
         val tag = create(TimelineFeed.Tag("surf"))
         val state = withTimeout(10.seconds) { tag.uiState.first { it.loadedOnce && it.items.isNotEmpty() } }

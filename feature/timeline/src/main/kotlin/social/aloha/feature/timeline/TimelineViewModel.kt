@@ -108,8 +108,10 @@ internal class TimelineViewModel @AssistedInject constructor(
     private var restoreJob: Job? = null
     private var prefetchedFrom = -1
 
-    private val account: StateFlow<SignedInAccount?> =
-        accounts.activeAccount.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    private val account: StateFlow<SignedInAccount?> = when (feed) {
+        is TimelineFeed.Titled -> accounts.accounts.map { all -> all.firstOrNull { it.id == feed.readerId } }
+        else -> accounts.activeAccount
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val storedSettings: Flow<AccountSettings> =
         account.filterNotNull().map { it.id }.distinctUntilChanged().flatMapLatest(settings::settings)

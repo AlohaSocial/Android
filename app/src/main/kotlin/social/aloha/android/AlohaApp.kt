@@ -674,7 +674,9 @@ fun AlohaApp(
                                 entry<BlueskyFeedsKey> { key ->
                                     BlueskyFeedsRoute(
                                         key,
-                                        onOpen = { uri, title -> backStack.push(BlueskyFeedKey(uri, title)) },
+                                        onOpen = { uri, title ->
+                                            backStack.push(BlueskyFeedKey(key.readerId, uri, title))
+                                        },
                                         onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
                                         onBack = { backStack.remove(key) },
                                     )
@@ -683,6 +685,7 @@ fun AlohaApp(
                                     TitledTimelineRoute(
                                         TimelineSource.Bluesky(key.uri),
                                         key.title,
+                                        key.readerId,
                                         statusNavigation,
                                         onBack = statusNavigation::back,
                                     )
@@ -757,8 +760,11 @@ fun AlohaApp(
                                                         is ExploreDestination.LinkPosts ->
                                                             LinkKey(key.readerId, destination.url, destination.title)
 
-                                                        is ExploreDestination.BlueskyFeed ->
-                                                            BlueskyFeedKey(destination.uri, destination.title)
+                                                        is ExploreDestination.BlueskyFeed -> BlueskyFeedKey(
+                                                            key.readerId,
+                                                            destination.uri,
+                                                            destination.title,
+                                                        )
 
                                                         is ExploreDestination.Search ->
                                                             SearchKey(key.readerId, destination.query)
@@ -880,6 +886,7 @@ fun AlohaApp(
                                     TitledTimelineRoute(
                                         TimelineSource.Link(key.url),
                                         key.title,
+                                        key.readerId,
                                         statusNavigation,
                                         onBack = statusNavigation::back,
                                         toolbar = {
@@ -896,6 +903,7 @@ fun AlohaApp(
                                     TitledTimelineRoute(
                                         TimelineSource.Place(it.placeId),
                                         it.name,
+                                        it.readerId,
                                         statusNavigation,
                                         onBack = statusNavigation::back,
                                     )

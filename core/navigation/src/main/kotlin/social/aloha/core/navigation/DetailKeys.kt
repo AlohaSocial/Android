@@ -244,9 +244,9 @@ public data class BlueskyFeedsKey(val readerId: String) : NavKey
 @Serializable
 public data class ModerationListsKey(val readerId: String) : NavKey
 
-/** One Bluesky feed or list by its `at://` [uri], read as a timeline under [title]. */
+/** One Bluesky feed or list by its `at://` [uri], read as a timeline under [title] as [readerId]. */
 @Serializable
-public data class BlueskyFeedKey(val uri: String, val title: String) : NavKey
+public data class BlueskyFeedKey(val readerId: String, val uri: String, val title: String) : NavKey
 
 /** The apps signed in to [readerId]'s account, which the Nextcloud session lists and signs out. */
 @Serializable
