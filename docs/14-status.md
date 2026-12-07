@@ -4,7 +4,7 @@ What is built, what is in progress, and what is not built or deliberately differ
 
 ## Progress
 
-Phase 23, what Aloha Social serves that the app did not use yet, and what the Apple app does that Android could (server `aloha/main` at `3252ab2c9`, 0.26.300, 2026-12-06; read from its code and `docs/API.md`, not tried on a live instance), taken up on one branch. Bluesky is left out for now. Legend: ⬜ not started · 🔄 in progress · ✅ done · ⚠️ blocked · 🚫 dropped.
+Phase 23, what Aloha Social serves that the app did not use yet, and what the Apple app does that Android could (server `aloha/main` at `3252ab2c9`, 0.26.300, 2026-12-06; read from its code and `docs/API.md`, not tried on a live instance), taken up on one branch. Legend: ⬜ not started · 🔄 in progress · ✅ done · ⚠️ blocked · 🚫 dropped.
 
 | Item | Status | Note |
 |---|---|---|
@@ -30,7 +30,6 @@ Phase 23, what Aloha Social serves that the app did not use yet, and what the Ap
 | 23j: Moving an account here, importing lists, the import queue | ✅ | On the branch; moving away opens the web |
 | 23k: Blocked and allowed servers, IP and email blocks | ✅ | On the branch |
 | 23k: Deleting an account's posts, hidden hashtags, report categories, the Activity tab | ✅ | On the branch |
-| Bluesky moderation lists | ⚠️ | Session-only with CSRF on the server, and Bluesky, which is left out |
 | Reader view | ✅ | On the branch: a long post or a self-thread reads as an article with its reading time; web pages stay in a Custom Tab |
 
 ## Built

@@ -202,6 +202,40 @@ not the same thing as sensitive media.
 
 All optional, all capability-gated, all after the media modes.
 
+### The Bluesky bridge
+
+Read from the server's code and the Apple app's shapes, not tried on a live
+bridge (the dev instance has Bluesky off). Every route below takes the
+Nextcloud session (the app password with `OCS-APIRequest: true`), and the app
+offers them only on Nextcloud Social with the Nextcloud connection.
+
+- **Whether it is there** — `GET /api/v1/social/bluesky/feeds` is the probe
+  (`Bluesky.probe`): 404 means the server has Bluesky off, 403 with
+  `code: account-not-set-up` that the reader's account is not set up (its
+  `setup_url` is opened), 401 that the Nextcloud connection is needed; any
+  other answer means Bluesky is there.
+- **The reader's presence** — `GET /bluesky/identity` (404: not published),
+  `POST /bluesky/state` (`active`), `POST /bluesky/publish-blocks`,
+  `POST/DELETE /bluesky/handle` (a handle on the reader's own domain; a 403,
+  password confirmation, opens the Social settings on the web),
+  `POST /bluesky/follow-from` (`account`; 422 `import-in-progress` while one
+  runs).
+- **Feeds** — `GET/POST/DELETE /bluesky/feeds`, `GET /bluesky/feeds/suggested`;
+  a feed reads as a timeline at `GET /api/v1/timelines/bluesky?feed=<at://…>`,
+  in the server's order. It names no next page: the app goes further down with
+  `max_id` the id of the page's last post, and a page with no posts is the end.
+- **Discovery** — `GET /bluesky/trends`, `GET /bluesky/suggestions`,
+  `GET /bluesky/starter-pack?pack=<bsky.app address or at://…>`, and
+  `POST /bluesky/starter-pack/follow` with the pack and its members' DIDs,
+  sent 25 at a time; the answers' `followed` and `failed` are added up.
+- **Shared mute and block lists** — `GET/POST/DELETE
+  /api/v1/social/moderation_lists` (`url` and `kind`, `mute` or `block`, to
+  take one on, `uri` to let it go). Tried on the dev instance: the session
+  passes the route's CSRF check with the OCS header.
+- **An account's handle** — `account.bluesky` on an account where the server
+  sends it, otherwise `GET /api/v1/account/{username}/info` for a local
+  account, unauthenticated.
+
 ### PeerTube route translation
 
 Nextcloud Social also translates a read-only slice of PeerTube's own API
@@ -421,7 +455,10 @@ page asked for with a token unless `types[]` names them, on v1, v2 and the v2
 `unread_count` alike (v1 `unread_count` counts every type; the stream sends
 every type). Of these the app shows `bluesky:starterpack_joined` (since
 0.26.171): someone joined Bluesky with the reader's starter pack; `account` is
-who, `status` is null, nothing else is carried, and it never groups. So on
+who, `status` is null, nothing else is carried, and it never groups. It also
+shows `bluesky:repost_liked` and `bluesky:repost_reposted` (someone liked or
+reposted the reader's repost, `status` the repost) and `bluesky:verified` and
+`bluesky:unverified` (a verifier verified the reader or took it back). So on
 Nextcloud Social a request for every kind names each kind the app shows in
 `types[]`, the v2 unread count too; an older server ignores a type it does not
 know. Elsewhere no `types[]` is sent. Nextcloud Social's Web Push has no title
