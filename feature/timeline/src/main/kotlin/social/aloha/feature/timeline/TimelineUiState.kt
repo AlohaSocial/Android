@@ -32,8 +32,8 @@ public sealed interface TimelineFeed {
     /** One of the reader's lists, by its [id], called [title]. */
     public data class List(val id: String, val title: String) : TimelineFeed
 
-    /** The posts of [source], such as a place's, under its [title]. */
-    public data class Titled(val source: TimelineSource, val title: String) : TimelineFeed
+    /** The posts of [source], such as a place's, under its [title], read as [readerId]. */
+    public data class Titled(val source: TimelineSource, val title: String, val readerId: String) : TimelineFeed
 
     /** One of the feeds the reader pinned to Home, a page of Home's pager. */
     public data class Pinned(val source: TimelineSource) : TimelineFeed

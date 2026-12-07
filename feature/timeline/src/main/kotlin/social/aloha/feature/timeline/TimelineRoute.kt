@@ -227,11 +227,12 @@ internal fun modeTitle(mode: FeedMode): Int = when (mode) {
     FeedMode.Audio -> R.string.timeline_title_audio
 }
 
-/** The posts of [source] under [title], read like home, with a way back and the [toolbar] given. */
+/** The posts of [source] under [title], read like home as [readerId], with a way back and the [toolbar] given. */
 @Composable
 public fun TitledTimelineRoute(
     source: TimelineSource,
     title: String,
+    readerId: String,
     navigation: StatusNavigation,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -240,7 +241,7 @@ public fun TitledTimelineRoute(
     TimelineRoute(
         navigation,
         modifier,
-        feed = TimelineFeed.Titled(source, title),
+        feed = TimelineFeed.Titled(source, title, readerId),
         navigationIcon = {
             IconButton(onClick = onBack) { Icon(AlohaIcons.Back, stringResource(R.string.timeline_back)) }
         },
