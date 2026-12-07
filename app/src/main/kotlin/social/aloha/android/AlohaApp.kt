@@ -78,6 +78,9 @@ import social.aloha.core.navigation.AnnouncementsKey
 import social.aloha.core.navigation.AudioKey
 import social.aloha.core.navigation.AuthorizedAppsKey
 import social.aloha.core.navigation.BlockedKey
+import social.aloha.core.navigation.BlueskyAccountKey
+import social.aloha.core.navigation.BlueskyFeedKey
+import social.aloha.core.navigation.BlueskyFeedsKey
 import social.aloha.core.navigation.CatchUpKey
 import social.aloha.core.navigation.ChannelsKey
 import social.aloha.core.navigation.CollectionKey
@@ -103,6 +106,7 @@ import social.aloha.core.navigation.ListsKey
 import social.aloha.core.navigation.LookingBackKey
 import social.aloha.core.navigation.MediaViewerKey
 import social.aloha.core.navigation.ModerationKey
+import social.aloha.core.navigation.ModerationListsKey
 import social.aloha.core.navigation.MoveAccountKey
 import social.aloha.core.navigation.NewMessageKey
 import social.aloha.core.navigation.NewsKey
@@ -180,9 +184,12 @@ import social.aloha.feature.search.SearchRoute
 import social.aloha.feature.settings.AccountExportRoute
 import social.aloha.feature.settings.AccountImportRoute
 import social.aloha.feature.settings.AuthorizedAppsRoute
+import social.aloha.feature.settings.BlueskyAccountRoute
+import social.aloha.feature.settings.BlueskyFeedsRoute
 import social.aloha.feature.settings.ChannelsRoute
 import social.aloha.feature.settings.LookingBackBanner
 import social.aloha.feature.settings.LookingBackRoute
+import social.aloha.feature.settings.ModerationListsRoute
 import social.aloha.feature.settings.MoveAccountRoute
 import social.aloha.feature.settings.R as SettingsR
 import social.aloha.feature.settings.SettingsDestination
@@ -649,6 +656,37 @@ fun AlohaApp(
                                         onBack = { backStack.remove(key) },
                                     )
                                 }
+                                entry<BlueskyAccountKey> { key ->
+                                    BlueskyAccountRoute(
+                                        key,
+                                        onFeeds = { backStack.push(BlueskyFeedsKey(key.readerId)) },
+                                        onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<ModerationListsKey> { key ->
+                                    ModerationListsRoute(
+                                        key,
+                                        onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<BlueskyFeedsKey> { key ->
+                                    BlueskyFeedsRoute(
+                                        key,
+                                        onOpen = { uri, title -> backStack.push(BlueskyFeedKey(uri, title)) },
+                                        onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<BlueskyFeedKey>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
+                                    TitledTimelineRoute(
+                                        TimelineSource.Bluesky(key.uri),
+                                        key.title,
+                                        statusNavigation,
+                                        onBack = statusNavigation::back,
+                                    )
+                                }
                                 entry<AuthorizedAppsKey> { key ->
                                     AuthorizedAppsRoute(
                                         key,
@@ -718,6 +756,12 @@ fun AlohaApp(
 
                                                         is ExploreDestination.LinkPosts ->
                                                             LinkKey(key.readerId, destination.url, destination.title)
+
+                                                        is ExploreDestination.BlueskyFeed ->
+                                                            BlueskyFeedKey(destination.uri, destination.title)
+
+                                                        is ExploreDestination.Search ->
+                                                            SearchKey(key.readerId, destination.query)
                                                     },
                                                 )
                                             },

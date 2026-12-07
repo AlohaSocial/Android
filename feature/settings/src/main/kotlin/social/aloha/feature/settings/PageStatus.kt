@@ -34,6 +34,7 @@ import social.aloha.core.data.AccountRepository
 import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.designsystem.AlohaSpacing
 import social.aloha.core.model.SignedInAccount
+import social.aloha.core.network.ApiError
 
 /** Where a page of the account's own, which older servers show only to the Nextcloud session, stands. */
 internal enum class PageStatus { Loading, NeedsConnection, Failed, Ready }
@@ -118,3 +119,7 @@ private fun Notice(padding: PaddingValues, text: String, action: @Composable () 
         action()
     }
 }
+
+/** A Nextcloud page that could not be read: a session the server refused asks for the connection again. */
+internal fun statusOf(error: ApiError): PageStatus =
+    if (error is ApiError.Unauthorised) PageStatus.NeedsConnection else PageStatus.Failed

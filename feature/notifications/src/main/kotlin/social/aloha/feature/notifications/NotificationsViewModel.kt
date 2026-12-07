@@ -557,5 +557,6 @@ private fun Set<NotificationKind>.expanded(): Set<NotificationKind> =
 private val KINDS_ALIKE = mapOf(
     NotificationKind.Follow to setOf(NotificationKind.FollowRequest, NotificationKind.StarterPackJoined),
     NotificationKind.Mention to setOf(NotificationKind.StoryComment, NotificationKind.Tagged),
-    NotificationKind.Favourite to setOf(NotificationKind.StoryReaction),
+    NotificationKind.Favourite to setOf(NotificationKind.StoryReaction, NotificationKind.BlueskyRepostLiked),
+    NotificationKind.Reblog to setOf(NotificationKind.BlueskyRepostReposted),
 )

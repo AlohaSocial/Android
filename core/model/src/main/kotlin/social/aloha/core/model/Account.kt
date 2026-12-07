@@ -67,6 +67,8 @@ public data class Account(
     val group: Boolean = false,
     /** The account's highlighted roles on its server; Aloha Social names only the reader's own. */
     val roles: List<AccountRole> = emptyList(),
+    /** Where the account is on Bluesky through its server's bridge; Aloha Social sends it for its own accounts. */
+    val bluesky: BlueskyHandle? = null,
 ) {
     /** What a person reads; never empty, it falls back through the handle. */
     val bestDisplayName: String

@@ -11,6 +11,7 @@ import social.aloha.core.model.TimelineFilters
 import social.aloha.core.model.TimelineSource
 import social.aloha.core.model.UnreadCount
 import social.aloha.core.network.ApiRequest
+import social.aloha.core.network.Authentication
 import social.aloha.core.network.Endpoint
 import social.aloha.core.network.HttpMethod
 import social.aloha.core.network.QueryItem
@@ -53,10 +54,14 @@ public object TimelineEndpoints {
 
             is TimelineSource.Link -> page + QueryItem("url", source.url)
 
+            is TimelineSource.Bluesky -> page + QueryItem("feed", source.uri)
+
             else -> page + flagQuery("local", source == TimelineSource.Local || source is TimelineSource.Remote) +
                 filterItems(filters)
         }
-        return listRequest(Endpoint(path(source), query = items), StatusDto.serializer()) { it.toDomain() }
+        val auth = if (source is TimelineSource.Bluesky) Authentication.NextcloudSession else Authentication.Bearer
+        val endpoint = Endpoint(path(source), query = items, authentication = auth)
+        return listRequest(endpoint, StatusDto.serializer()) { it.toDomain() }
     }
 
     /** The posts that notified the reader because they asked to hear of their author's every post. */
@@ -80,6 +85,7 @@ public object TimelineEndpoints {
         is TimelineSource.List -> "api/v1/timelines/list/${source.id}"
         is TimelineSource.Place -> "api/v1/places/${source.id}/statuses"
         is TimelineSource.Link -> "api/v1/timelines/link"
+        is TimelineSource.Bluesky -> "api/v1/timelines/bluesky"
         is TimelineSource.Hashtag -> "api/v1/timelines/tag/${Tag.normalise(source.name) ?: source.name}"
         is TimelineSource.Account -> "api/v1/accounts/${source.id}/statuses"
         is TimelineSource.Remote -> "api/v1/timelines/public/"

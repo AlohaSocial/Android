@@ -56,6 +56,7 @@ import social.aloha.core.data.timeline.followProfileSync
 import social.aloha.core.data.trouble
 import social.aloha.core.html.RichTextCache
 import social.aloha.core.model.Account
+import social.aloha.core.model.BlueskyHandle
 import social.aloha.core.model.FeaturedTag
 import social.aloha.core.model.Filter
 import social.aloha.core.model.MediaCollection
@@ -374,9 +375,8 @@ internal class ProfileViewModel @AssistedInject constructor(
                 control.update { it.copy(loading = false, trouble = null) }
                 if (account.id != reader.serverAccountId) {
                     viewModelScope.launch {
-                        profiles.relationship(reader, account.id)?.let { r ->
-                            control.update { it.copy(relationship = r) }
-                        }
+                        val relationship = profiles.relationship(reader, account.id) ?: return@launch
+                        control.update { it.copy(relationship = relationship) }
                     }
                     viewModelScope.launch {
                         val familiar = featured.familiarFollowers(reader, account.id)
@@ -385,6 +385,7 @@ internal class ProfileViewModel @AssistedInject constructor(
                 }
                 viewModelScope.launch {
                     profiles.highlights(reader, account.id)?.let { h -> control.update { it.copy(highlights = h) } }
+                    profiles.bluesky(reader, account)?.let { h -> target.update { it.withBluesky(account.id, h) } }
                 }
                 viewModelScope.launch {
                     val pinned = (featured.pinned(reader, account.id) as? Answer.Got)?.value.orEmpty()
@@ -501,3 +502,7 @@ internal class ProfileViewModel @AssistedInject constructor(
 /** The shorts still up of those answered, which the avatar plays, as the Apple app's does; null on a failure. */
 private fun Answer<List<Story>>.live(clock: Clock): List<Story>? =
     (this as? Answer.Got)?.value?.filter { it.isLive(clock.instant()) }
+
+/** The account [id] shown with its Bluesky [handle]; any other account as it is. */
+private fun Account?.withBluesky(id: String, handle: BlueskyHandle): Account? =
+    this?.takeIf { it.id == id }?.copy(bluesky = handle) ?: this

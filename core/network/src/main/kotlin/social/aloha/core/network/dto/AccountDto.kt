@@ -65,6 +65,7 @@ internal data class AccountDto(
     @Serializable(with = VerificationOrNull::class) val verification: VerificationDto? = null,
     @Serializable(with = LenientBoolSerializer::class) val group: Boolean = false,
     @Serializable(with = LossyListSerializer::class) val roles: List<AccountRoleDto> = emptyList(),
+    @Serializable(with = BlueskyHandleOrNull::class) val bluesky: BlueskyHandleDto? = null,
 )
 
 @Serializable
@@ -100,6 +101,8 @@ internal data class AccountSourceDto(
     @SerialName("hide_collections") @Serializable(with = OptionalBoolSerializer::class)
     val hideCollections: Boolean? = null,
 )
+
+internal object BlueskyHandleOrNull : KSerializer<BlueskyHandleDto?> by OrNullSerializer(BlueskyHandleDto.serializer())
 
 internal object AccountOrNull : KSerializer<AccountDto?> by OrNullSerializer(AccountDto.serializer())
 
@@ -141,6 +144,7 @@ internal fun AccountDto.toDomain(): Account = Account(
     verification = verification?.takeIf { it.by.isNotBlank() }?.let { AccountVerification(it.by, it.createdAt) },
     group = group,
     roles = roles.filter { it.name.isNotBlank() }.map { AccountRole(it.id, it.name) },
+    bluesky = bluesky?.toDomain(),
 )
 
 /**

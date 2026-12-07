@@ -43,6 +43,7 @@ import social.aloha.core.database.AccountsDatabase
 import social.aloha.core.database.CacheDatabase
 import social.aloha.core.datastore.AppPreferences
 import social.aloha.core.datastore.TokenVault
+import social.aloha.core.datastore.VaultKey
 import social.aloha.core.model.AccessToken
 import social.aloha.core.model.FeedMode
 import social.aloha.core.model.MediaDimensions
@@ -58,9 +59,10 @@ class TimelineRepositoryTest {
     private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
     private val accountsDb = Room.inMemoryDatabaseBuilder(context, AccountsDatabase::class.java).build()
     private val cache = Room.inMemoryDatabaseBuilder(context, CacheDatabase::class.java).build()
+    private val vault = TokenVault(InMemoryDataStore(ByteArray(0)), FakeSecretCipher(), Dispatchers.IO)
     private val accounts = AccountRepository(
         accountsDb.accountDao(),
-        TokenVault(InMemoryDataStore(ByteArray(0)), FakeSecretCipher(), Dispatchers.IO),
+        vault,
         AppPreferences(InMemoryDataStore(emptyPreferences())),
         Clock.systemUTC(),
         scope,
@@ -349,6 +351,27 @@ class TimelineRepositoryTest {
         assertTrue(requests.size > 1)
         assertTrue(requests.all { it.queryParameter("max_id") == null && it.queryParameter("min_id") != null })
         assertEquals(listOf("99", "119", "139"), requests.take(3).map { it.queryParameter("min_id") })
+    }
+
+    @Test
+    fun `a Bluesky feed names no next page, so it pages from its last post until one is empty`() = runBlocking {
+        val server = numbered {
+            newest = 30
+            links = false
+        }
+        val account = signedInAt(server.url("/"))
+        vault.put(VaultKey.AppPassword(account.id), "Basic YWxpY2U6YXBw")
+        val feed = TimelineKey.home(TimelineSource.Bluesky("at://feed"))
+        val first = timelines.refresh(account, feed, RefreshPlan.of(false, null, keptOrder = true))
+        assertFalse((first as PageOutcome.Loaded).reachedEnd)
+        val second = timelines.older(account, feed, cursor = null, oldestId = "11") as PageOutcome.Loaded
+        assertEquals((30 downTo 1).map(Int::toString), rows(account, feed).ids())
+        assertFalse(second.reachedEnd)
+        val third = timelines.older(account, feed, cursor = null, oldestId = "1") as PageOutcome.Loaded
+        assertTrue(third.reachedEnd)
+        val asked = List(server.requestCount) { server.takeRequest() }.map { it.url }
+            .filter { it.encodedPath.endsWith("/timelines/bluesky") }
+        assertEquals(listOf(null, "11", "1"), asked.map { it.queryParameter("max_id") })
     }
 
     @Test

@@ -11,6 +11,7 @@ import social.aloha.core.data.profile.ListChoice
 import social.aloha.core.data.profile.RelationshipChange
 import social.aloha.core.data.stories.StoryReel
 import social.aloha.core.data.timeline.ProfileSync
+import social.aloha.core.model.BlueskyHandle
 import social.aloha.core.model.CustomEmoji
 import social.aloha.core.model.FeaturedTag
 import social.aloha.core.model.MediaCollection
@@ -72,6 +73,8 @@ internal data class ProfileHeader(
     val memorial: Boolean = false,
     val pronouns: String = "",
     val supportLink: String? = null,
+    /** Where the account is on Bluesky, shown while it is there. */
+    val bluesky: BlueskyHandle? = null,
     /** Whom the reader's server verified the account in the name of, where it did. */
     val verifiedBy: String? = null,
     val group: Boolean = false,

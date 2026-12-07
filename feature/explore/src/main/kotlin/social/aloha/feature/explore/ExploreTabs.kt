@@ -83,7 +83,13 @@ internal fun PostsTab(posts: List<Status>, viewer: String, mapper: StatusRowMapp
  * no number of people is claimed.
  */
 @Composable
-internal fun HashtagsTab(tags: List<Tag>, state: ExploreUiState, actions: ExploreActions, rowActions: StatusActions) {
+internal fun HashtagsTab(
+    tags: List<Tag>,
+    state: ExploreUiState,
+    actions: ExploreActions,
+    rowActions: StatusActions,
+    bluesky: BlueskyDiscoveryUiState = BlueskyDiscoveryUiState(),
+) {
     LazyColumn(Modifier.fillMaxSize()) {
         if (state.periods) {
             stickyHeader(key = "periods") {
@@ -113,6 +119,14 @@ internal fun HashtagsTab(tags: List<Tag>, state: ExploreUiState, actions: Explor
                 },
                 modifier = Modifier.clickable { rowActions.onLink(RichLinkTarget.Hashtag(tag.name)) },
             ) { Text("#${tag.name}") }
+        }
+        blueskyTrends(bluesky) { trend ->
+            val destination = if (trend.feed.isNotEmpty()) {
+                ExploreDestination.BlueskyFeed(trend.feed, trend.title)
+            } else {
+                ExploreDestination.Search(trend.search.ifEmpty { trend.topic })
+            }
+            actions.onOpen(destination)
         }
     }
 }
@@ -157,6 +171,7 @@ internal fun PeopleTab(
     mapper: StatusRowMapper,
     actions: ExploreActions,
     rowActions: StatusActions,
+    bluesky: BlueskyParts = BlueskyParts.None,
 ) {
     if (people.isEmpty && !state.periods) return Empty(R.string.explore_people_none)
     var asking by remember { mutableStateOf<StarterPack?>(null) }
@@ -183,6 +198,8 @@ internal fun PeopleTab(
                 }
             }
         }
+        blueskyPeople(bluesky.state) { rowActions.onLink(RichLinkTarget.Mention(null, it)) }
+        if (bluesky.state.available) item(key = "bluesky-pack") { BlueskyPackField(bluesky.actions) }
         section(R.string.explore_packs, people.packs.isNotEmpty()) {
             items(people.packs, key = { "k:${it.slug}" }) { pack ->
                 Pack(pack, followed = pack.slug in state.followed, { actions.onOpenPack(pack) }) { asking = pack }
@@ -317,7 +334,7 @@ private fun Chips(content: @Composable () -> Unit) {
 }
 
 /** A heading and what is under it, where there is anything. */
-private fun LazyListScope.section(heading: Int, shown: Boolean, content: LazyListScope.() -> Unit) {
+internal fun LazyListScope.section(heading: Int, shown: Boolean, content: LazyListScope.() -> Unit) {
     if (!shown) return
     item(key = "h:$heading") {
         Text(

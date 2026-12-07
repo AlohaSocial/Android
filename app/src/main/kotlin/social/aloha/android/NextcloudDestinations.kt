@@ -19,8 +19,10 @@ import social.aloha.core.designsystem.AlohaSpacing
 import social.aloha.core.navigation.AccountExportKey
 import social.aloha.core.navigation.AccountImportKey
 import social.aloha.core.navigation.AuthorizedAppsKey
+import social.aloha.core.navigation.BlueskyAccountKey
 import social.aloha.core.navigation.ChannelsKey
 import social.aloha.core.navigation.LookingBackKey
+import social.aloha.core.navigation.ModerationListsKey
 import social.aloha.core.navigation.MoveAccountKey
 import social.aloha.feature.settings.NEXTCLOUD_SECTION_KEY
 import social.aloha.feature.settings.NEXTCLOUD_SECTION_ORDER
@@ -37,6 +39,8 @@ private const val AUTHORIZED_APPS_ORDER = NEXTCLOUD_SECTION_ORDER + 3
 private const val EXPORT_ORDER = NEXTCLOUD_SECTION_ORDER + 4
 private const val IMPORT_ORDER = NEXTCLOUD_SECTION_ORDER + 5
 private const val MOVE_ORDER = NEXTCLOUD_SECTION_ORDER + 6
+private const val BLUESKY_ORDER = NEXTCLOUD_SECTION_ORDER + 7
+private const val MODERATION_LISTS_ORDER = NEXTCLOUD_SECTION_ORDER + 8
 
 /**
  * What only the Nextcloud session reaches on Aloha Social, listed for every account there: a page
@@ -60,6 +64,17 @@ internal fun nextcloudDestinations(readerId: String, backStack: MutableList<NavK
     },
     SettingsDestination("move", MOVE_ORDER, SettingsR.string.move_title, AlohaIcons.Move) {
         backStack.push(MoveAccountKey(readerId))
+    },
+    SettingsDestination("bluesky", BLUESKY_ORDER, SettingsR.string.bluesky_title, AlohaIcons.Feed) {
+        backStack.push(BlueskyAccountKey(readerId))
+    },
+    SettingsDestination(
+        "moderation-lists",
+        MODERATION_LISTS_ORDER,
+        SettingsR.string.moderation_lists_title,
+        AlohaIcons.Muted,
+    ) {
+        backStack.push(ModerationListsKey(readerId))
     },
 )
 

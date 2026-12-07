@@ -13,6 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import social.aloha.core.html.RichTextCache
+import social.aloha.core.model.BlueskyHandle
 import social.aloha.core.model.FeaturedTag
 import social.aloha.core.model.ServerCapabilities
 import social.aloha.core.model.SignedInAccount
@@ -59,6 +60,14 @@ class ProfilePresentationTest {
         val header = ProfilePresentation.header(bob, RichTextCache(), colors, isSelf = false)
         assertEquals("https://cloud.example/a.jpeg", header.author.avatarUrl)
         assertEquals("https://cloud.example/a.webp", StatusRowMapper(RichTextCache(), colors).author(bob).avatarUrl)
+    }
+
+    @Test
+    fun `a Bluesky handle shows while the account is there, not once it is switched off`() {
+        fun shown(handle: BlueskyHandle) =
+            ProfilePresentation.header(StatusSamples.bob.copy(bluesky = handle), RichTextCache(), colors, false).bluesky
+        assertEquals("bob.cloud.example", shown(BlueskyHandle("bob.cloud.example"))?.handle)
+        assertNull(shown(BlueskyHandle("bob.cloud.example", active = false)))
     }
 
     @Test

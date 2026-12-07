@@ -92,6 +92,7 @@ internal object ProfilePresentation {
             memorial = account.memorial,
             pronouns = account.pronouns,
             supportLink = account.supportLink,
+            bluesky = account.bluesky?.takeIf { it.showable },
             verifiedBy = account.verification?.by,
             group = account.group,
             roles = account.roles.map { it.name },
