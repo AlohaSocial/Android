@@ -73,8 +73,10 @@ issue link, and CI fails any pull request that grows a baseline.
   never how the code came to be. `ponytail:` marks a deliberate ceiling and names
   its upgrade path.
 - Every string lives in `strings.xml` with a comment for translators.
-- Every screen ships the `@AlohaPreviews` set (light, dark, 200 % font, right to
-  left, tablet), and every interactive element has a 48 dp target and a label.
+- A new screen gets a screenshot test, which runs the accessibility checks
+  ([docs/12](docs/12-conventions-quality.md)); `@AlohaPreviews` (light, dark,
+  200 % font, right to left, tablet) is the preview set for Android Studio.
+  Every interactive element has a 48 dp target and a label.
 - Never two consecutive blank lines in any file.
 - Every source file starts with an SPDX header:
 
