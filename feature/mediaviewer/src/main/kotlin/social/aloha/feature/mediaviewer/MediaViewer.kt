@@ -58,6 +58,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.AndroidView
@@ -80,8 +82,10 @@ import social.aloha.core.model.VideoSource
 import social.aloha.core.ui.LocalOnMobileData
 import social.aloha.core.ui.LocalReadingStyle
 import social.aloha.core.ui.PressableIcon
+import social.aloha.core.ui.pictureDragSource
 import social.aloha.core.ui.rememberBlurHashPainter
 import social.aloha.core.ui.rememberReducedMotion
+import social.aloha.core.ui.sendPicture
 
 /**
  * The shared media viewer, edge to edge over a dimmed backdrop, from any mode: [attachments] from
@@ -190,8 +194,12 @@ private fun Picture(
     val blur = rememberBlurHashPainter(attachment.blurhash)
     // on mobile data, where the reader chose so, the picture comes at the size a list shows it
     val full = LocalReadingStyle.current.fullPicturesOnMobileData || !LocalOnMobileData.current
+    val url = if (full) attachment.url ?: attachment.previewUrl else attachment.previewUrl ?: attachment.url
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val send = stringResource(R.string.viewer_send_picture)
     AsyncImage(
-        model = if (full) attachment.url ?: attachment.previewUrl else attachment.previewUrl ?: attachment.url,
+        model = url,
         contentDescription = attachment.description,
         placeholder = blur,
         error = blur,
@@ -199,6 +207,17 @@ private fun Picture(
         modifier = Modifier.fillMaxSize()
             .pointerInput(Unit) { detectTapGestures(onDoubleTap = { zoom.floatValue = toggledZoom(zoom.floatValue) }) }
             .zoomAndDismiss(gestures)
+            .pictureDragSource(context, url)
+            .semantics {
+                if (url != null) {
+                    customActions = listOf(
+                        CustomAccessibilityAction(send) {
+                            scope.launch { sendPicture(context, url) }
+                            true
+                        },
+                    )
+                }
+            }
             .graphicsLayer {
                 scaleX = zoom.floatValue
                 scaleY = zoom.floatValue
