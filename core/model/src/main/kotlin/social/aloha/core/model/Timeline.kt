@@ -26,6 +26,12 @@ public sealed interface TimelineSource {
      */
     public val keptOrder: Boolean get() = false
 
+    /**
+     * Whether the server names no next page and goes further down from the last post of a page
+     * (`max_id`), a page with no posts being the end, even where its order is [keptOrder].
+     */
+    public val pagesByLastPost: Boolean get() = false
+
     @Serializable
     public data object Home : TimelineSource {
         override val storageKey: String get() = "home"
@@ -105,6 +111,17 @@ public sealed interface TimelineSource {
     @Serializable
     public data class Link(val url: String) : TimelineSource {
         override val storageKey: String get() = "link:$url"
+    }
+
+    /**
+     * A Bluesky feed or list by its `at://` [uri], read through the server's bridge in the feed's own
+     * order; it takes the Nextcloud session.
+     */
+    @Serializable
+    public data class Bluesky(val uri: String) : TimelineSource {
+        override val storageKey: String get() = "bluesky:$uri"
+        override val keptOrder: Boolean get() = true
+        override val pagesByLastPost: Boolean get() = true
     }
 
     /** The public posts tagged with the place [id]. */

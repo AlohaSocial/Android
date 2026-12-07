@@ -155,14 +155,15 @@ public class TimelineRepository @Inject constructor(
 
     /**
      * Further down: the server's `next` cursor where it gave one, else older than [oldestId]; a
-     * [TimelineSource.keptOrder] timeline goes down only by its cursor, which its next refresh brings.
+     * [TimelineSource.keptOrder] timeline goes down only by its cursor, which its next refresh brings,
+     * unless it [TimelineSource.pagesByLastPost].
      */
     public suspend fun older(
         account: SignedInAccount,
         key: TimelineKey,
         cursor: HttpUrl?,
         oldestId: String,
-    ): PageOutcome = if (cursor == null && key.source.keptOrder) {
+    ): PageOutcome = if (cursor == null && key.source.keptOrder && !key.source.pagesByLastPost) {
         PageOutcome.Busy
     } else {
         fetchAndMerge(Fetch(account, key, PageAnchor.OlderThan(oldestId), cursor, TimelineMerge.Direction.Older))
@@ -332,12 +333,15 @@ public class TimelineRepository @Inject constructor(
         val filling: Boolean = false,
         val profileFilling: Boolean = false,
         val profileSyncFailed: Boolean = false,
-    ) {
         /**
          * A page without a way further down. A short page is not the end while the server names a next one:
          * it may have left posts out after choosing the page (Aloha Social's reply hiding, `hide` filters).
          */
-        val isLastUpstream: Boolean get() = nextCursor == null
+        val isLastUpstream: Boolean = nextCursor == null,
+    ) {
+
+        /** The page of a timeline that goes down from its last post where [on]: only a page with no posts ends it. */
+        fun byLastPost(on: Boolean): Harvest = if (on && statuses.isNotEmpty()) copy(isLastUpstream = false) else this
 
         /** The page as read from [domain]: its ids kept apart from the reader's server's, its handles in full. */
         fun from(domain: String): Harvest = copy(statuses = statuses.map { it.elsewhere(domain) })
@@ -365,13 +369,13 @@ public class TimelineRepository @Inject constructor(
         for (page in 1..OverFetch.MAXIMUM_UPSTREAM_PAGES) {
             val fetched = when (val result = page(client, request, last.nextCursor, upwards)) {
                 is ApiResult.Failure -> return result
-                is ApiResult.Success -> result.value
+                is ApiResult.Success -> result.value.byLastPost(fetch.key.source.pagesByLastPost)
             }
             val kinds = if (onDevice) statuses.kinds(fetch.account.id, fetched.statuses) else emptyMap()
             kept += fetched.statuses.filter { !onDevice || kinds.getValue(it.id).belongs(mode) }.filter(fetch::keeps)
             filling = filling || fetched.filling
             last = fetched
-            if (fetched.isLastUpstream || fetch.hasEnough(page, kept.size)) break
+            if (fetched.nextCursor == null || fetch.hasEnough(page, kept.size)) break
         }
         return ApiResult.Success(last.copy(statuses = kept, filling = filling))
     }

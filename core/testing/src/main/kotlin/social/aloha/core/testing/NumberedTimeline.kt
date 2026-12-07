@@ -41,6 +41,9 @@ public class NumberedTimeline(template: JsonObject = homeTemplate()) : Dispatche
     /** Fields a status has beyond the template's, such as its own `uri` and `created_at`. */
     @Volatile public var fields: (Int) -> Map<String, JsonPrimitive> = { emptyMap() }
 
+    /** Whether a page names the next and previous ones in its `Link` header. */
+    @Volatile public var links: Boolean = true
+
     /** The home read marker the server keeps, by post number; null for a server that keeps none. */
     @Volatile public var homeMarker: Int? = null
     private val template = JsonObject(template + ("reblog" to JsonNull))
@@ -64,7 +67,7 @@ public class NumberedTimeline(template: JsonObject = homeTemplate()) : Dispatche
         val builder = MockResponse.Builder().code(
             OK,
         ).body(body.toString()).addHeader("content-type", "application/json")
-        ids.lastOrNull()?.let {
+        ids.lastOrNull()?.takeIf { links }?.let {
             val next = url.newBuilder()
                 .removeAllQueryParameters("min_id")
                 .removeAllQueryParameters("since_id")
