@@ -4,6 +4,7 @@
 package social.aloha.core.network.di
 
 import android.content.Context
+import dagger.BindsOptionalOf
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -11,13 +12,16 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import java.io.File
 import java.time.Clock
+import java.util.Optional
 import javax.inject.Qualifier
 import javax.inject.Singleton
+import kotlin.jvm.optionals.getOrNull
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import okhttp3.OkHttpClient
 import social.aloha.core.network.AlohaHttp
 import social.aloha.core.network.RateLimiter
+import social.aloha.core.network.RequestCounter
 import social.aloha.core.network.capabilities.CapabilityDetector
 import social.aloha.core.network.oauth.OAuthClient
 import social.aloha.core.network.probe.ReprobeGate
@@ -63,11 +67,13 @@ internal object NetworkModule {
         @UserAgent userAgent: String,
         trustStore: UserTrustStore,
         aliases: ClientCertificateAliases,
+        counter: Optional<RequestCounter>,
     ): OkHttpClient = AlohaHttp.client(
         cacheDirectory = File(context.cacheDir, "http"),
         userAgent = userAgent,
         trustManager = AlohaTrustManager(systemTrustManager(), trustStore),
         keyManager = ClientCertificateKeyManager(context, aliases),
+        counter = counter.getOrNull(),
     )
 
     @Provides
@@ -99,4 +105,12 @@ internal object NetworkModule {
     @Provides
     @Singleton
     fun reprobeGate(clock: Clock): ReprobeGate = ReprobeGate(nowMillis = clock::millis)
+}
+
+/** The request counter, which only debug builds bind. */
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class RequestCountingModule {
+    @BindsOptionalOf
+    abstract fun requestCounter(): RequestCounter
 }
