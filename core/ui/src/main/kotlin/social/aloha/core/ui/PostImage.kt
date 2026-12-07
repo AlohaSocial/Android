@@ -101,25 +101,35 @@ internal fun sharePostImage(context: Context, row: StatusRowUi) {
 public suspend fun shareImage(context: Context, image: Bitmap): Boolean {
     val file = try {
         withContext(Dispatchers.IO) {
-            val folder = File(context.cacheDir, PostImageProvider.FOLDER).apply { mkdirs() }
-            folder.listFiles()?.sortedByDescending { it.lastModified() }?.drop(KEPT - 1)?.forEach { it.delete() }
             val hardware = image.config == Bitmap.Config.HARDWARE
             val software = if (hardware) image.copy(Bitmap.Config.ARGB_8888, false) else image
-            File(folder, "post-${UUID.randomUUID()}.png").also { file ->
+            sharedFile(context, "post", "png").also { file ->
                 file.outputStream().use { software.compress(Bitmap.CompressFormat.PNG, 0, it) }
             }
         }
     } catch (_: IOException) {
         return false
     }
+    offerFile(context, file, "image/png")
+    return true
+}
+
+/** Offers [file], a picture of [type] in the shared folder, to the apps that take one, readable by the one chosen. */
+internal fun offerFile(context: Context, file: File, type: String) {
     val uri = FileProvider.getUriForFile(context, context.packageName + PostImageProvider.AUTHORITY, file)
     val send = Intent(Intent.ACTION_SEND)
-        .setType("image/png")
+        .setType(type)
         .putExtra(Intent.EXTRA_STREAM, uri)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     send.clipData = ClipData.newRawUri(null, uri)
     context.startActivity(Intent.createChooser(send, null))
-    return true
+}
+
+/** A new file for another app to read, named [prefix] and [extension]; the oldest past the last few go. */
+internal fun sharedFile(context: Context, prefix: String, extension: String): File {
+    val folder = File(context.cacheDir, PostImageProvider.FOLDER).apply { mkdirs() }
+    folder.listFiles()?.sortedByDescending { it.lastModified() }?.drop(KEPT - 1)?.forEach { it.delete() }
+    return File(folder, "$prefix-${UUID.randomUUID()}.$extension")
 }
 
 private suspend fun postImage(context: Context, row: StatusRowUi): Bitmap {

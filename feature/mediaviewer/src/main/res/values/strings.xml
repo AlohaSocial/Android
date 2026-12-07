@@ -10,6 +10,8 @@
     <string name="viewer_close">Close</string>
     <!-- Which of a post's pictures is shown: %1$d is its place, %2$d how many there are -->
     <string name="viewer_position">%1$d of %2$d</string>
+    <!-- Accessibility action on the picture: hands the picture itself to another app, as dragging it does -->
+    <string name="viewer_send_picture">Send the picture to another app</string>
     <!-- Shares the picture's address -->
     <string name="viewer_share">Share</string>
     <!-- Opens the viewer's menu -->

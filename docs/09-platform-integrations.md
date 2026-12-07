@@ -40,6 +40,7 @@ Everything that arrives from outside, from a share, a shortcut, a notification o
 
 - Once the window is medium width or wider, or beside another app, a post's and a profile's menu offer "Open in new window". `WindowActivity` opens it as a task of its own, next to the current one in split screen or as a desktop window, and each such window is removed from Recents when closed.
 - Pictures and videos dragged in from another app attach to the post being written.
+- A picture in the media viewer, long-pressed and dragged, goes to another app as a file it can read (`PictureDrag.kt`): the picture as the image cache holds it, copied into the folder `PostImageProvider` lends out, with read access for the drag only. Nothing starts before the picture has loaded. The picture's accessibility action "Send the picture to another app" offers the same file through the share sheet, or the picture's link while it is not loaded yet.
 - Half open like a laptop, a foldable keeps the video on the upper half of the watch page (`WatchRoute.kt`, from the window's tabletop posture).
 - The navigation becomes a rail or a drawer, and threads and profiles open beside the list, as the window grows ([01-architecture.md](01-architecture.md)).
 
