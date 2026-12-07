@@ -4,6 +4,7 @@
 package social.aloha.feature.mediaviewer
 
 import android.app.Application
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
@@ -12,6 +13,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -90,6 +93,22 @@ class MediaViewerTest {
         compose.onNodeWithContentDescription("Close").performClick()
         compose.waitForIdle()
         assertEquals(listOf("close"), asked)
+    }
+
+    @Test
+    fun `a pinch zooms the picture by as much as the fingers spread, however many moves come between frames`() {
+        show(start = 0)
+        compose.onRoot().performTouchInput {
+            pinch(
+                center - Offset(0f, 50f),
+                center - Offset(0f, 400f),
+                center + Offset(0f, 50f),
+                center + Offset(0f, 400f),
+                durationMillis = 400,
+            )
+        }
+        compose.onNodeWithContentDescription("Zoom out").assertIsEnabled()
+        compose.onNodeWithContentDescription("Zoom in").assertIsNotEnabled()
     }
 
     @Test

@@ -35,7 +35,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -100,7 +102,8 @@ internal fun MediaViewer(
 ) {
     val pager = rememberPagerState(start.coerceIn(0, (attachments.size - 1).coerceAtLeast(0))) { attachments.size }
     var drag by remember { mutableFloatStateOf(0f) }
-    val zooms = remember { mutableStateOf(mapOf<Int, Float>()) }
+    val zooms = remember { mutableMapOf<Int, MutableFloatState>() }
+    val paging by remember { derivedStateOf { zooms.of(pager.currentPage).floatValue <= 1f } }
     val title = stringResource(R.string.viewer_title)
     val motion = rememberViewerMotion(actions::onClose) { drag = it }
     BackHandler(onBack = motion::close)
@@ -118,7 +121,7 @@ internal fun MediaViewer(
         HorizontalPager(
             pager,
             Modifier.fillMaxSize(),
-            userScrollEnabled = (zooms.value[pager.currentPage] ?: 1f) <= 1f,
+            userScrollEnabled = paging,
         ) { page ->
             val attachment = attachments[page]
             Box(
@@ -134,8 +137,7 @@ internal fun MediaViewer(
 
                     else -> Picture(
                         attachment,
-                        zoom = zooms.value[page] ?: 1f,
-                        onZoom = { zooms.value = zooms.value + (page to it) },
+                        zoom = zooms.of(page),
                         onDrag = { drag = it },
                         onDismiss = motion::fling,
                     )
@@ -151,15 +153,16 @@ internal fun MediaViewer(
         ) {
             BottomBar(current?.description?.takeIf { it.isNotBlank() }, status, actions) {
                 if (current != null && current.type == AttachmentKind.Image) {
-                    ZoomButtons(
-                        zoom = zooms.value[pager.currentPage] ?: 1f,
-                        onZoom = { zooms.value = zooms.value + (pager.currentPage to it) },
-                    )
+                    ZoomButtons(zooms.of(pager.currentPage))
                 }
             }
         }
     }
 }
+
+/** The zoom of [page], fit until it is zoomed. */
+private fun MutableMap<Int, MutableFloatState>.of(page: Int): MutableFloatState =
+    getOrPut(page) { mutableFloatStateOf(1f) }
 
 /** [this], closing through [close], so the close button springs the viewer away as back and a drag do. */
 private fun MediaViewerActions.closingWith(close: () -> Unit): MediaViewerActions =
@@ -174,16 +177,15 @@ private fun MediaViewerActions.closingWith(close: () -> Unit): MediaViewerAction
 @Composable
 private fun Picture(
     attachment: MediaAttachment,
-    zoom: Float,
-    onZoom: (Float) -> Unit,
+    zoom: MutableFloatState,
     onDrag: (Float) -> Unit,
     onDismiss: (distance: Float, velocity: Float) -> Unit,
 ) {
     var pan by remember { mutableStateOf(Offset.Zero) }
-    if (zoom <= 1f && pan != Offset.Zero) pan = Offset.Zero
-    val zoomNow by rememberUpdatedState(zoom)
-    val gestures = remember(onZoom, onDrag, onDismiss) {
-        PictureGestures({ zoomNow }, onZoom, onPan = { pan += it }, onDrag, onDismiss)
+    val fit by remember(zoom) { derivedStateOf { zoom.floatValue <= 1f } }
+    if (fit && pan != Offset.Zero) pan = Offset.Zero
+    val gestures = remember(zoom, onDrag, onDismiss) {
+        PictureGestures(zoom, onPan = { pan += it }, onDrag, onDismiss)
     }
     val blur = rememberBlurHashPainter(attachment.blurhash)
     // on mobile data, where the reader chose so, the picture comes at the size a list shows it
@@ -195,11 +197,11 @@ private fun Picture(
         error = blur,
         contentScale = ContentScale.Fit,
         modifier = Modifier.fillMaxSize()
-            .pointerInput(Unit) { detectTapGestures(onDoubleTap = { onZoom(toggledZoom(zoomNow)) }) }
+            .pointerInput(Unit) { detectTapGestures(onDoubleTap = { zoom.floatValue = toggledZoom(zoom.floatValue) }) }
             .zoomAndDismiss(gestures)
             .graphicsLayer {
-                scaleX = zoom
-                scaleY = zoom
+                scaleX = zoom.floatValue
+                scaleY = zoom.floatValue
                 translationX = pan.x
                 translationY = pan.y
             },
@@ -215,8 +217,7 @@ private fun toggledZoom(zoom: Float): Float = if (zoom > 1f) 1f else DOUBLE_TAP_
  * for the pager.
  */
 private class PictureGestures(
-    val zoom: () -> Float,
-    val onZoom: (Float) -> Unit,
+    val zoom: MutableFloatState,
     val onPan: (Offset) -> Unit,
     val onDrag: (Float) -> Unit,
     val onDismiss: (distance: Float, velocity: Float) -> Unit,
@@ -232,7 +233,7 @@ private class PictureGestures(
     }
 
     fun pinch(event: PointerEvent) {
-        onZoom((zoom() * event.calculateZoom()).coerceIn(1f, MAXIMUM_ZOOM))
+        zoom.floatValue = (zoom.floatValue * event.calculateZoom()).coerceIn(1f, MAXIMUM_ZOOM)
         onPan(event.calculatePan())
         event.changes.forEach { it.consume() }
     }
@@ -260,9 +261,7 @@ private fun Modifier.zoomAndDismiss(gestures: PictureGestures): Modifier = point
         do {
             val event = awaitPointerEvent()
             event.changes.firstOrNull()?.let { gestures.tracker.addPosition(it.uptimeMillis, it.position) }
-            if (event.changes.size > 1 ||
-                gestures.zoom() > 1f
-            ) {
+            if (event.changes.size > 1 || gestures.zoom.floatValue > 1f) {
                 gestures.pinch(event)
             } else {
                 gestures.slide(event, viewConfiguration.touchSlop)
@@ -377,13 +376,18 @@ private fun More(attachment: MediaAttachment, actions: MediaViewerActions) {
 
 /** Zooming in and out as buttons, for Switch Access and anyone who cannot pinch. */
 @Composable
-private fun ZoomButtons(zoom: Float, onZoom: (Float) -> Unit) {
+private fun ZoomButtons(zoom: MutableFloatState) {
+    val closer by remember(zoom) { derivedStateOf { zoom.floatValue > 1f } }
+    val further by remember(zoom) { derivedStateOf { zoom.floatValue < MAXIMUM_ZOOM } }
     Row(horizontalArrangement = Arrangement.spacedBy(AlohaSpacing.xs)) {
-        IconButton(onClick = { onZoom((zoom / ZOOM_STEP).coerceAtLeast(1f)) }, enabled = zoom > 1f) {
-            Icon(AlohaIcons.ZoomOut, stringResource(R.string.viewer_zoom_out), tint = onDark(zoom > 1f))
+        IconButton(onClick = { zoom.floatValue = (zoom.floatValue / ZOOM_STEP).coerceAtLeast(1f) }, enabled = closer) {
+            Icon(AlohaIcons.ZoomOut, stringResource(R.string.viewer_zoom_out), tint = onDark(closer))
         }
-        IconButton(onClick = { onZoom((zoom * ZOOM_STEP).coerceAtMost(MAXIMUM_ZOOM)) }, enabled = zoom < MAXIMUM_ZOOM) {
-            Icon(AlohaIcons.ZoomIn, stringResource(R.string.viewer_zoom_in), tint = onDark(zoom < MAXIMUM_ZOOM))
+        IconButton(
+            onClick = { zoom.floatValue = (zoom.floatValue * ZOOM_STEP).coerceAtMost(MAXIMUM_ZOOM) },
+            enabled = further,
+        ) {
+            Icon(AlohaIcons.ZoomIn, stringResource(R.string.viewer_zoom_in), tint = onDark(further))
         }
     }
 }
