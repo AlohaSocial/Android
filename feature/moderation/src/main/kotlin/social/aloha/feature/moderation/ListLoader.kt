@@ -39,6 +39,11 @@ internal class ListLoader(private val moderation: Moderation, private val state:
         land(moderation.trendingTags(reader)) { now, list -> now.copy(tags = list) }
         land(moderation.trendingPosts(reader)) { now, list -> now.copy(posts = list) }
         land(moderation.trendingLinks(reader)) { now, list -> now.copy(links = list) }
+        hiddenTags(reader)
+    }
+
+    suspend fun hiddenTags(reader: SignedInAccount) {
+        land(moderation.hiddenTags(reader)) { now, list -> now.copy(hiddenTags = list) }
     }
 
     /** The report as the server answered after a change; a refusal leaves the row and says so. */

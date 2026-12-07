@@ -505,6 +505,14 @@ and two code paths over one set of posts is how the two drift.
 `POST /api/v1/admin/reports/{id}/{resolve|reopen|assign_to_self|unassign}` ·
 `GET /api/v1/admin/accounts[/{id}]` ·
 `POST /api/v1/admin/accounts/{id}/{action|unsilence|unsuspend|unsensitive}` ·
+`DELETE /api/v1/admin/accounts/{id}` (the account's posts, offered on a
+suspended account) · `PUT /api/v1/admin/reports/{id}` (`category` only) ·
+`GET /api/v1/admin/tags` (the decisions; the rejected ones list as kept off the
+trends, and letting one trend again is the trend `approve`) ·
+`POST /api/v1/admin/{measures|dimensions|retention}` (the Activity tab, shown
+for `VIEW_DASHBOARD`: five instance-wide measures over 30 days, `servers` and
+`software_versions`, six monthly cohorts; `active_users` sums each day's
+posters, so the tab shows it as a day's average) ·
 `GET /api/v1/admin/trends/{tags|statuses|links}` ·
 `POST /api/v1/admin/trends/{kind}/{id}/{approve|reject}` ·
 `GET/POST /api/v1/admin/{domain_blocks|domain_allows|ip_blocks|email_domain_blocks}` ·
@@ -512,9 +520,8 @@ and two code paths over one set of posts is how the two drift.
 (Mastodon's `noop` is a 422); an IP block goes out as `no_access`, the only
 severity the server honours, and a range wider than the server allows or one
 holding the caller's own address is refused. Every Social moderator may use the
-admin API (`AdminApiControllerBase::initAdmin`). Deleting an account, admin
-tags, updating a report, measures, dimensions and retention are served and not
-called yet.
+admin API (`AdminApiControllerBase::initAdmin`). `PUT /api/v1/admin/tags/{id}`
+is served and not called: it records the same decision as the trend routes.
 
 **Moving and importing** —
 `GET /api/v1/migration/imports` · `DELETE /api/v1/migration/imports/{id}` (a
