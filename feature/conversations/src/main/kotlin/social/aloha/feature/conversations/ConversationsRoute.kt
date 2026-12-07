@@ -140,7 +140,7 @@ internal fun ConversationsScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = actions.onNew,
-                icon = { Icon(AlohaIcons.Compose, contentDescription = null) },
+                icon = { Icon(AlohaIcons.Compose, contentDescription = stringResource(R.string.conversations_new)) },
                 text = { Text(stringResource(R.string.conversations_new)) },
             )
         },

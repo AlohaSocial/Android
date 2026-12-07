@@ -200,6 +200,7 @@ private fun FocusRow(on: Boolean, onFocus: (Boolean) -> Unit) {
         leadingContent = { Icon(AlohaIcons.Focus, contentDescription = null) },
         supportingContent = { Text(stringResource(R.string.focus_summary)) },
         trailingContent = { Switch(checked = on, onCheckedChange = null) },
+        colors = SheetRow,
     ) { Text(stringResource(R.string.focus_title)) }
 }
 

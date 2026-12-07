@@ -203,7 +203,7 @@ private fun ComposeButton(onCompose: (() -> Unit)?, listState: LazyListState) {
     ExtendedFloatingActionButton(
         onClick = onCompose,
         expanded = !listState.canScrollBackward,
-        icon = { Icon(AlohaIcons.Compose, contentDescription = null) },
+        icon = { Icon(AlohaIcons.Compose, contentDescription = stringResource(R.string.timeline_compose)) },
         text = { Text(stringResource(R.string.timeline_compose)) },
     )
 }
