@@ -34,8 +34,8 @@ complexity:
   LongParameterList:
     functionThreshold: 5
     constructorThreshold: 7
-    # an injected constructor is never called by hand: its length is the dependency graph, not a call site
-    ignoreAnnotated: ['Composable', 'Inject', 'AssistedInject']
+    # an injected constructor or a provider is never called by hand: its length is the dependency graph
+    ignoreAnnotated: ['Composable', 'Inject', 'AssistedInject', 'Provides']
     ignoreDefaultParameters: true
   NestedBlockDepth:
     threshold: 3
