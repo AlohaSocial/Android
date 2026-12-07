@@ -29,7 +29,7 @@ Phase 23, what Aloha Social serves that the app did not use yet, and what the Ap
 | 23i: Settings search, command palette, context column, gesture tips, celebrations, photo tint | ✅ | On the branch |
 | 23j: Moving an account here, importing lists, the import queue | ✅ | On the branch; moving away opens the web |
 | 23k: Blocked and allowed servers, IP and email blocks | ✅ | On the branch |
-| 23k: Deleting accounts, admin tags, report edits, measures | ⬜ |  |
+| 23k: Deleting an account's posts, hidden hashtags, report categories, the Activity tab | ✅ | On the branch |
 | Bluesky moderation lists | ⚠️ | Session-only with CSRF on the server, and Bluesky, which is left out |
 | Reader view | ⬜ | Waits on a product decision |
 

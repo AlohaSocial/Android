@@ -34,6 +34,7 @@ import org.robolectric.annotation.Config
 import social.aloha.core.data.OAuthCallbackInbox
 import social.aloha.core.data.moderation.Moderation
 import social.aloha.core.model.AdminAccountAction
+import social.aloha.core.model.ReportCategory
 import social.aloha.core.network.endpoints.AdminAccountEndpoints.Origin
 import social.aloha.core.network.endpoints.ModerationEndpoints.TrendKind
 import social.aloha.core.testing.MainDispatcherRule
@@ -51,6 +52,7 @@ private class Admin(
 ) : Dispatcher() {
     val sent = CopyOnWriteArrayList<String>()
     val asked = CopyOnWriteArrayList<String>()
+    private var hidden = true
 
     override fun dispatch(request: RecordedRequest): MockResponse {
         val path = request.url.encodedPath
@@ -58,6 +60,7 @@ private class Admin(
         if (request.method != "GET") sent += "${request.method} $path $body".trim() else asked += request.url.toString()
         val token = request.headers["Authorization"].orEmpty()
         val admin = path.startsWith("/api/v1/admin/")
+        if (scoped) changed("${request.method} $path")?.let { return it }
         return when {
             admin && !scoped && token != "Bearer admin-token" ->
                 json(403, """{"error":"This action is outside the authorized scopes"}""")
@@ -88,6 +91,21 @@ private class Admin(
         }
     }
 
+    /** The hidden hashtags, a report filed anew, a hashtag let trend and an account's posts deleted. */
+    private fun changed(request: String): MockResponse? = when (request) {
+        "GET /api/v1/admin/tags" -> json(200, if (hidden) HIDDEN else "[]")
+
+        "POST /api/v1/admin/trends/tags/spam/approve" -> json(200, "{}").also { hidden = false }
+
+        "PUT /api/v1/admin/reports/1" ->
+            json(200, REPORTS.removeSurrounding("[", "]").replace("spam\",\"comment", "legal\",\"comment"))
+
+        "DELETE /api/v1/admin/accounts/9" ->
+            json(200, """{"id":"9","username":"spam","domain":"bad.example","suspended":true}""")
+
+        else -> null
+    }
+
     private fun credentials(): String {
         val role = permissions?.let { """{"id":"3","name":"Admin","permissions":"$it"}""" } ?: "null"
         return """{"id":"6","username":"alice","acct":"alice","role":$role}"""
@@ -97,6 +115,8 @@ private class Admin(
         MockResponse.Builder().code(code).body(body).addHeader("content-type", "application/json").build()
 
     companion object {
+        const val HIDDEN =
+            """[{"ref":"spam","approved":false},{"ref":"aloha","approved":true},{"ref":"Spam","approved":false}]"""
         const val REPORTS =
             """[{"id":"1","category":"spam","comment":"ads everywhere","account":{"id":"2","username":"bob",""" +
                 """"acct":"bob"},"target_account":{"id":"9","username":"spam","acct":"spam@bad.example"},""" +
@@ -238,6 +258,30 @@ class ModerationViewModelTest {
         assertEquals("1", granted.reports?.single()?.id)
         assertNull(inbox.callback.value)
     }
+
+    @Test
+    fun `a report is filed anew, a hidden hashtag trends again and a suspended account's posts are deleted`() =
+        runBlocking {
+            val answers = Admin("1")
+            val viewModel = open(answers)
+            val loaded = viewModel.await { it.reports != null && it.accounts != null && it.hiddenTags != null }
+            assertEquals(listOf("spam"), loaded.hiddenTags)
+
+            viewModel.recategorise("1", ReportCategory.Legal)
+            viewModel.await { it.reports?.single()?.category == "legal" }
+            assertEquals("PUT /api/v1/admin/reports/1 category=legal", answers.sent.last())
+
+            viewModel.review(TrendKind.Tags, "spam", approve = true)
+            viewModel.await { it.hiddenTags?.isEmpty() == true }
+            answers.awaitSent("POST /api/v1/admin/trends/tags/spam/approve")
+
+            viewModel.deleteContent("9")
+            viewModel.await { it.accounts?.isEmpty() == true }
+            answers.awaitSent("DELETE /api/v1/admin/accounts/9")
+        }
+
+    private suspend fun Admin.awaitSent(request: String) =
+        withTimeout(WAIT_MILLIS) { while (request !in sent) kotlinx.coroutines.delay(POLL_MILLIS) }
 
     private companion object {
         const val WAIT_MILLIS = 5_000L

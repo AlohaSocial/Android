@@ -3,10 +3,12 @@
 
 package social.aloha.core.network.endpoints
 
+import java.time.Instant
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import social.aloha.core.model.AdminAccountAction
+import social.aloha.core.model.ReportCategory
 import social.aloha.core.model.ServerRuleList
 import social.aloha.core.network.Authentication
 import social.aloha.core.network.Body
@@ -95,6 +97,34 @@ class ModerationEndpointsTest {
         assertEquals("api/v1/admin/reports/7/assign_to_self", ModerationEndpoints.assignReportToSelf("7").endpoint.path)
         assertEquals(HttpMethod.POST, ModerationEndpoints.resolveReport("7").endpoint.method)
         assertEquals("api/v1/admin/accounts/3/unsensitive", AdminAccountEndpoints.unsensitive("3").endpoint.path)
+    }
+
+    @Test
+    fun `a report is filed anew by PUT, and an account's posts are deleted by DELETE`() {
+        val filed = ModerationEndpoints.recategoriseReport("7", ReportCategory.Violation).endpoint
+        assertEquals(HttpMethod.PUT, filed.method)
+        assertEquals("api/v1/admin/reports/7", filed.path)
+        assertEquals("violation", filed.formValue("category"))
+        val deleted = AdminAccountEndpoints.deleteContent("12").endpoint
+        assertEquals(HttpMethod.DELETE, deleted.method)
+        assertEquals("api/v1/admin/accounts/12", deleted.path)
+    }
+
+    @Test
+    fun `the server's numbers are asked for by key over a window`() {
+        val from = Instant.parse("2026-11-07T10:00:00Z")
+        val to = Instant.parse("2026-12-07T10:00:00Z")
+        val measures = AdminMetricsEndpoints.measures(from, to).endpoint
+        assertEquals(HttpMethod.POST, measures.method)
+        assertEquals("api/v1/admin/measures", measures.path)
+        val fields = (measures.body as Body.Form).fields
+        assertEquals(AdminMetricsEndpoints.MEASURES, fields.filter { it.name == "keys[]" }.map { it.value })
+        assertEquals("2026-11-07T10:00:00Z", measures.formValue("start_at"))
+        assertEquals("2026-12-07T10:00:00Z", measures.formValue("end_at"))
+        assertEquals("10", AdminMetricsEndpoints.dimensions(from, to).endpoint.formValue("limit"))
+        val retention = AdminMetricsEndpoints.retention(from, to).endpoint
+        assertEquals("api/v1/admin/retention", retention.path)
+        assertNull(retention.formValue("keys[]"))
     }
 
     @Test

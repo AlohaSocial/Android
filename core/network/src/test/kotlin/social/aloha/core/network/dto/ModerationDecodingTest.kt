@@ -3,6 +3,7 @@
 
 package social.aloha.core.network.dto
 
+import java.time.Instant
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -15,6 +16,7 @@ import social.aloha.core.model.AnnualReportState
 import social.aloha.core.network.AlohaJson
 import social.aloha.core.network.ApiRequest
 import social.aloha.core.network.endpoints.AdminAccountEndpoints
+import social.aloha.core.network.endpoints.AdminMetricsEndpoints
 import social.aloha.core.network.endpoints.AnnualReportEndpoints
 import social.aloha.core.network.endpoints.InstanceEndpoints
 import social.aloha.core.network.endpoints.ModerationEndpoints
@@ -192,5 +194,39 @@ class ModerationDecodingTest {
         assertTrue(tags[0].requiresReview)
         assertFalse(tags[0].trendable)
         assertEquals("nextcloud", tags[1].id)
+    }
+
+    @Test
+    fun `measures, dimensions and cohorts read their numbers from strings, as the server sends them`() {
+        val window = Instant.EPOCH to Instant.EPOCH
+        val measure = AdminMetricsEndpoints.measures(window.first, window.second).decodeValue(
+            """[{"key":"new_users","unit":null,"total":"5","previous_total":"2",""" +
+                """"data":[{"date":"2026-12-06T00:00:00.000Z","value":"3"},""" +
+                """{"date":"2026-12-07T00:00:00.000Z","value":"2"}]}]""",
+        ).single()
+        assertEquals("new_users", measure.key)
+        assertEquals(5, measure.total)
+        assertEquals(2, measure.previousTotal)
+        assertEquals(listOf(3L, 2L), measure.daily)
+        val software = AdminMetricsEndpoints.dimensions(window.first, window.second).decodeValue(
+            """[{"key":"software_versions","data":[{"key":"php","human_key":"PHP","value":"8.4.1"},""" +
+                """{"key":"pg","value":"16"}]}]""",
+        ).single()
+        assertEquals(listOf("PHP" to "8.4.1", "pg" to "16"), software.entries.map { it.label to it.value })
+        val cohort = AdminMetricsEndpoints.retention(window.first, window.second).decodeValue(
+            """[{"period":"2026-07-01T00:00:00.000Z","frequency":"month",""" +
+                """"data":[{"date":"2026-07-01T00:00:00.000Z","rate":1.0,"value":"4"},{"rate":"0.25","value":"1"}]}]""",
+        ).single()
+        assertEquals(Instant.parse("2026-07-01T00:00:00Z"), cohort.period)
+        assertEquals(listOf(1.0, 0.25), cohort.rates)
+    }
+
+    @Test
+    fun `only the hashtags kept off the trends are hidden ones`() {
+        val hidden = ModerationEndpoints.hiddenTags().decodeValue(
+            """[{"ref":"spam","approved":false,"moderator":"admin","creation":"2026-12-01 10:00:00"},""" +
+                """{"ref":"aloha","approved":true},{"approved":false}]""",
+        )
+        assertEquals(listOf("spam"), hidden)
     }
 }

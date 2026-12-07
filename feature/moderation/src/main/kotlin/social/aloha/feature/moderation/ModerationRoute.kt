@@ -53,6 +53,7 @@ import social.aloha.core.model.AdminAccount
 import social.aloha.core.model.AdminAccountAction
 import social.aloha.core.model.AdminReport
 import social.aloha.core.model.AdminTag
+import social.aloha.core.model.ReportCategory
 import social.aloha.core.model.ServerRuleList
 import social.aloha.core.model.Status
 import social.aloha.core.navigation.ModerationKey
@@ -90,8 +91,11 @@ public fun ModerationRoute(key: ModerationKey, onBack: () -> Unit, modifier: Mod
             onFindAccounts = { standing, origin, username -> viewModel.findAccounts(standing, origin, username) },
             onAct = viewModel::act,
             onLift = viewModel::lift,
+            onDeleteContent = viewModel::deleteContent,
+            onRecategorise = viewModel::recategorise,
             onReview = viewModel::review,
             serverRules = { lists, snackbars -> ServerRulesTab(key.readerId, lists, snackbars) },
+            activity = { ActivityTab(key.readerId) },
         ),
         viewModel::onRefusalShown,
         onBack,
@@ -110,12 +114,18 @@ internal class ModerationActions(
     val onFindAccounts: (Standing, Origin, username: String) -> Unit = { _, _, _ -> },
     val onAct: (id: String, AdminAccountAction) -> Unit = { _, _ -> },
     val onLift: (AdminAccount) -> Unit = {},
+    val onDeleteContent: (id: String) -> Unit = {},
+    val onRecategorise: (id: String, ReportCategory) -> Unit = { _, _ -> },
     val onReview: (TrendKind, id: String, approve: Boolean) -> Unit = { _, _, _ -> },
     val serverRules: @Composable (List<ServerRuleList>, SnackbarHostState) -> Unit = { _, _ -> },
+    val activity: @Composable () -> Unit = {},
 )
 
+/** What the moderator is asked to confirm about an account. */
+internal enum class Ask { Limit, Suspend, DeleteContent }
+
 /** An account action waiting for the moderator's yes. */
-private class Pending(val handle: String, val action: AdminAccountAction, val go: () -> Unit)
+private class Pending(val handle: String, val ask: Ask, val go: () -> Unit)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -139,9 +149,7 @@ internal fun ModerationScreen(
             onRefusalShown()
         }
     }
-    val confirm: (String, AdminAccountAction, () -> Unit) -> Unit = { handle, action, go ->
-        pending = Pending(handle, action, go)
-    }
+    val confirm: (String, Ask, () -> Unit) -> Unit = { handle, ask, go -> pending = Pending(handle, ask, go) }
     Scaffold(
         modifier = modifier.semantics { paneTitle = title },
         topBar = {
@@ -161,6 +169,7 @@ internal fun ModerationScreen(
                     ModerationTab.Accounts -> Accounts(state, actions, confirm)
                     ModerationTab.Trends -> Trends(state, actions)
                     ModerationTab.Server -> actions.serverRules(ruleListsOf(state.role), snackbars)
+                    ModerationTab.Activity -> actions.activity()
                 }
             }
             when {
@@ -193,6 +202,7 @@ private fun tabTitle(tab: ModerationTab): Int = when (tab) {
     ModerationTab.Accounts -> R.string.moderation_tab_accounts
     ModerationTab.Trends -> R.string.moderation_tab_trends
     ModerationTab.Server -> R.string.moderation_tab_server
+    ModerationTab.Activity -> R.string.moderation_tab_activity
 }
 
 @Composable
@@ -218,25 +228,30 @@ private fun Consent(onAllow: () -> Unit) {
 
 @Composable
 private fun Confirm(asked: Pending, onDone: () -> Unit) {
-    val suspend = asked.action == AdminAccountAction.Suspend
+    val (title, text, button) = when (asked.ask) {
+        Ask.Limit -> Triple(R.string.moderation_limit_title, R.string.moderation_limit_text, R.string.moderation_limit)
+
+        Ask.Suspend -> Triple(
+            R.string.moderation_suspend_title,
+            R.string.moderation_suspend_text,
+            R.string.moderation_suspend,
+        )
+
+        Ask.DeleteContent -> Triple(
+            R.string.moderation_delete_content_title,
+            R.string.moderation_delete_content_text,
+            R.string.moderation_delete_content,
+        )
+    }
     AlertDialog(
         onDismissRequest = onDone,
-        title = {
-            Text(
-                stringResource(
-                    if (suspend) R.string.moderation_suspend_title else R.string.moderation_limit_title,
-                    asked.handle,
-                ),
-            )
-        },
-        text = {
-            Text(stringResource(if (suspend) R.string.moderation_suspend_text else R.string.moderation_limit_text))
-        },
+        title = { Text(stringResource(title, asked.handle)) },
+        text = { Text(stringResource(text)) },
         confirmButton = {
             TextButton(onClick = {
                 asked.go()
                 onDone()
-            }) { Text(stringResource(if (suspend) R.string.moderation_suspend else R.string.moderation_limit)) }
+            }) { Text(stringResource(button)) }
         },
         dismissButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.moderation_cancel)) } },
     )

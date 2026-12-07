@@ -7,12 +7,14 @@ import javax.inject.Inject
 import social.aloha.core.data.Answer
 import social.aloha.core.data.ClientFactory
 import social.aloha.core.data.answer
+import social.aloha.core.data.map
 import social.aloha.core.model.AdminAccount
 import social.aloha.core.model.AdminAccountAction
 import social.aloha.core.model.AdminLink
 import social.aloha.core.model.AdminReport
 import social.aloha.core.model.AdminTag
 import social.aloha.core.model.ModeratorRole
+import social.aloha.core.model.ReportCategory
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.model.Status
 import social.aloha.core.network.endpoints.AdminAccountEndpoints
@@ -63,14 +65,29 @@ public class Moderation @Inject constructor(private val clients: ClientFactory) 
         AdminAccountEndpoints.accounts(origin, standing, username = username.trim().removePrefix("@"), limit = PAGE),
     )
 
-    public suspend fun unsilence(account: SignedInAccount, id: String): Answer<AdminAccount> =
-        clients.answer(account, AdminAccountEndpoints.unsilence(id))
+    /** Lifts what [target]'s standing says: the suspension, the silence or the forced warning. */
+    public suspend fun lift(account: SignedInAccount, target: AdminAccount): Answer<AdminAccount> = clients.answer(
+        account,
+        when {
+            target.suspended -> AdminAccountEndpoints.unsuspend(target.id)
+            target.silenced -> AdminAccountEndpoints.unsilence(target.id)
+            else -> AdminAccountEndpoints.unsensitive(target.id)
+        },
+    )
 
-    public suspend fun unsuspend(account: SignedInAccount, id: String): Answer<AdminAccount> =
-        clients.answer(account, AdminAccountEndpoints.unsuspend(id))
+    /** Deletes everything [target] posted here, for good. True once done. */
+    public suspend fun deleteContent(account: SignedInAccount, target: String): Boolean =
+        clients.answer(account, AdminAccountEndpoints.deleteContent(target)) is Answer.Got
 
-    public suspend fun unsensitive(account: SignedInAccount, id: String): Answer<AdminAccount> =
-        clients.answer(account, AdminAccountEndpoints.unsensitive(id))
+    public suspend fun recategorise(
+        account: SignedInAccount,
+        id: String,
+        category: ReportCategory,
+    ): Answer<AdminReport> = clients.answer(account, ModerationEndpoints.recategoriseReport(id, category))
+
+    /** The hashtags a moderator kept off the trending lists, each once. */
+    public suspend fun hiddenTags(account: SignedInAccount): Answer<List<String>> =
+        clients.answer(account, ModerationEndpoints.hiddenTags()).map { tags -> tags.distinctBy { it.lowercase() } }
 
     public suspend fun trendingTags(account: SignedInAccount): Answer<List<AdminTag>> =
         clients.answer(account, ModerationEndpoints.trendingTags(PAGE))

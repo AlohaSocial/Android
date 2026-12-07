@@ -3,6 +3,7 @@
 
 package social.aloha.feature.moderation
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -14,8 +15,11 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -24,21 +28,25 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.designsystem.AlohaSpacing
 import social.aloha.core.html.StatusHtmlParser
 import social.aloha.core.model.AdminAccountAction
 import social.aloha.core.model.AdminReport
+import social.aloha.core.model.ReportCategory
 import social.aloha.core.network.endpoints.AdminAccountEndpoints.Origin
 import social.aloha.core.network.endpoints.AdminAccountEndpoints.Standing
 import social.aloha.core.ui.Avatar
@@ -46,11 +54,7 @@ import social.aloha.core.ui.Skeleton
 import social.aloha.core.ui.readingColumn
 
 @Composable
-internal fun Reports(
-    state: ModerationState,
-    actions: ModerationActions,
-    confirm: (String, AdminAccountAction, () -> Unit) -> Unit,
-) {
+internal fun Reports(state: ModerationState, actions: ModerationActions, confirm: (String, Ask, () -> Unit) -> Unit) {
     LazyColumn(Modifier.readingColumn().fillMaxSize()) {
         item {
             Chips(
@@ -72,7 +76,7 @@ private fun Report(
     report: AdminReport,
     resolved: Boolean,
     actions: ModerationActions,
-    confirm: (String, AdminAccountAction, () -> Unit) -> Unit,
+    confirm: (String, Ask, () -> Unit) -> Unit,
 ) {
     val target = report.targetAccount
     val handle = target?.qualifiedHandle.orEmpty()
@@ -81,6 +85,7 @@ private fun Report(
         supportingContent = { ReportDetails(report, handle) },
     ) { Text(target?.bestDisplayName?.ifBlank { handle } ?: handle) }
     FlowRow(Modifier.padding(horizontal = AlohaSpacing.m)) {
+        Category(report.category) { actions.onRecategorise(report.id, it) }
         if (!resolved) {
             TextButton(onClick = { actions.onAssign(report.id, !report.isAssigned) }) {
                 val take =
@@ -94,7 +99,7 @@ private fun Report(
             )
         }
         if (!resolved && target != null) {
-            AccountActions { action -> confirm(handle, action) { actions.onActOnReport(report, action) } }
+            AccountActions { action -> confirm(handle, action.ask()) { actions.onActOnReport(report, action) } }
         }
     }
     HorizontalDivider()
@@ -106,11 +111,7 @@ private fun ReportDetails(report: AdminReport, handle: String) {
     Column {
         Text(handle)
         val posts = report.statuses.size
-        val details = listOfNotNull(
-            report.category.takeIf { it.isNotBlank() },
-            pluralStringResource(R.plurals.moderation_report_posts, posts, posts).takeIf { posts > 0 },
-        )
-        if (details.isNotEmpty()) Text(details.joinToString(" · "))
+        if (posts > 0) Text(pluralStringResource(R.plurals.moderation_report_posts, posts, posts))
         report.statuses.take(REPORTED_POSTS).forEach { post ->
             Text(
                 stringResource(R.string.moderation_report_post, StatusHtmlParser.plainText(post.content)),
@@ -135,12 +136,51 @@ private fun AccountActions(onAction: (AdminAccountAction) -> Unit) {
     }
 }
 
+/** The category the report is filed under, which opens the others to file it under instead. */
 @Composable
-internal fun Accounts(
-    state: ModerationState,
-    actions: ModerationActions,
-    confirm: (String, AdminAccountAction, () -> Unit) -> Unit,
-) {
+private fun Category(current: String, onChoose: (ReportCategory) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val chosen = ReportCategory.of(current)
+    Box {
+        TextButton(onClick = { open = true }) {
+            Text(
+                stringResource(
+                    R.string.moderation_report_category,
+                    chosen?.let { stringResource(it.label()) } ?: current,
+                ),
+            )
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            ReportCategory.entries.forEach { category ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(category.label())) },
+                    onClick = {
+                        open = false
+                        if (category != chosen) onChoose(category)
+                    },
+                    trailingIcon = if (category == chosen) {
+                        { Icon(AlohaIcons.Check, null) }
+                    } else {
+                        null
+                    },
+                    modifier = Modifier.semantics { selected = category == chosen },
+                )
+            }
+        }
+    }
+}
+
+private fun ReportCategory.label(): Int = when (this) {
+    ReportCategory.Spam -> R.string.moderation_report_category_spam
+    ReportCategory.Legal -> R.string.moderation_report_category_legal
+    ReportCategory.Violation -> R.string.moderation_report_category_violation
+    ReportCategory.Other -> R.string.moderation_report_category_other
+}
+
+private fun AdminAccountAction.ask(): Ask = if (this == AdminAccountAction.Suspend) Ask.Suspend else Ask.Limit
+
+@Composable
+internal fun Accounts(state: ModerationState, actions: ModerationActions, confirm: (String, Ask, () -> Unit) -> Unit) {
     LazyColumn(Modifier.readingColumn().fillMaxSize()) {
         item { FindAccounts(state, actions.onFindAccounts) }
         rows(state.accounts, state.failed, R.string.moderation_accounts_none) { account ->
@@ -151,8 +191,18 @@ internal fun Accounts(
             ) { Text(account.account?.bestDisplayName?.ifBlank { handle } ?: handle) }
             Row(Modifier.padding(horizontal = AlohaSpacing.m)) {
                 when {
-                    account.suspended -> TextButton(onClick = { actions.onLift(account) }) {
-                        Text(stringResource(R.string.moderation_lift_suspension))
+                    account.suspended -> {
+                        TextButton(onClick = { actions.onLift(account) }) {
+                            Text(stringResource(R.string.moderation_lift_suspension))
+                        }
+                        TextButton(onClick = {
+                            confirm(handle, Ask.DeleteContent) { actions.onDeleteContent(account.id) }
+                        }) {
+                            Text(
+                                stringResource(R.string.moderation_delete_content),
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
                     }
 
                     account.silenced -> TextButton(onClick = { actions.onLift(account) }) {
@@ -160,7 +210,7 @@ internal fun Accounts(
                     }
 
                     else -> AccountActions { action ->
-                        confirm(handle, action) { actions.onAct(account.id, action) }
+                        confirm(handle, action.ask()) { actions.onAct(account.id, action) }
                     }
                 }
             }
