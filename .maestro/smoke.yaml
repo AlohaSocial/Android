@@ -21,6 +21,9 @@ appId: social.aloha.android
       - extendedWaitUntil:
           visible: "Before you start"
           timeout: 20000
+# below the terms on a small screen
+- scrollUntilVisible:
+    element: "Agree and continue"
 - tapOn: "Agree and continue"
 - tapOn: "Add your account"
 - assertVisible: "Add account"

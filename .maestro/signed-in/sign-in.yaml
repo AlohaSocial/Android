@@ -30,10 +30,19 @@ appId: social.aloha.android
 - extendedWaitUntil:
     visible: "Authorize"
     timeout: 30000
-- tapOn: "Authorize"
-- extendedWaitUntil:
-    visible: "Make it yours"
-    timeout: 30000
+# a slow emulator may take the tap for a long press, which opens the link's menu instead
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          when:
+            visible: "Copy link address"
+          commands:
+            - back
+      - tapOn: "Authorize"
+      - extendedWaitUntil:
+          visible: "Make it yours"
+          timeout: 30000
 - tapOn: "Done"
 # Home, with the mock's timeline under it
 - extendedWaitUntil:
