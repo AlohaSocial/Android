@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import social.aloha.core.model.BlueskyHandle
+import social.aloha.core.model.NotificationKind
 import social.aloha.core.model.TimelineSource
 import social.aloha.core.network.AlohaJson
 import social.aloha.core.network.ApiRequest
@@ -124,6 +125,23 @@ class BlueskyEndpointsTest {
         assertTrue(lists[0].block)
         assertFalse(lists[1].block)
         assertEquals("at://m", lists[1].name)
+    }
+
+    @Test
+    fun `the bridge's other Bluesky kinds are known, and none groups`() {
+        val kinds = listOf("repost_liked", "repost_reposted", "verified", "unverified").map {
+            NotificationKind.fromWire("bluesky:$it")
+        }
+        assertEquals(
+            listOf(
+                NotificationKind.BlueskyRepostLiked,
+                NotificationKind.BlueskyRepostReposted,
+                NotificationKind.BlueskyVerified,
+                NotificationKind.BlueskyUnverified,
+            ),
+            kinds,
+        )
+        assertFalse(kinds.any { it.groups })
     }
 
     @Test

@@ -80,6 +80,14 @@
     <string name="notifications_follow">%s followed you</string>
     <!-- %s is who joined Bluesky through a Bluesky starter pack the person made (a shared list of accounts to follow) -->
     <string name="notifications_starter_pack_joined">%s joined Bluesky through your starter pack</string>
+    <!-- %s is who liked, on Bluesky, a post the person reposted there -->
+    <string name="notifications_bluesky_repost_liked">%s liked your repost on Bluesky</string>
+    <!-- %s is who reposted, on Bluesky, a post the person reposted there -->
+    <string name="notifications_bluesky_repost_reposted">%s reposted your repost on Bluesky</string>
+    <!-- The person's account was verified on Bluesky -->
+    <string name="notifications_bluesky_verified">Your account is verified on Bluesky</string>
+    <!-- The person's account is no longer verified on Bluesky -->
+    <string name="notifications_bluesky_unverified">Your account is no longer verified on Bluesky</string>
     <!-- %s is who asked -->
     <string name="notifications_follow_request">%s asked to follow you</string>
     <!-- A poll the person voted in or wrote has ended -->

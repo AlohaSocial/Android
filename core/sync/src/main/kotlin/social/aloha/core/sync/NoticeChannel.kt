@@ -29,12 +29,22 @@ internal enum class NoticeChannel(val suffix: String, val title: Int, val import
     companion object {
         fun of(kind: NotificationKind): NoticeChannel = when (kind) {
             NotificationKind.Mention, NotificationKind.StoryComment, NotificationKind.Tagged -> Mentions
-            NotificationKind.Follow, NotificationKind.FollowRequest, NotificationKind.StarterPackJoined -> Follows
-            NotificationKind.Favourite, NotificationKind.StoryReaction -> Favourites
-            NotificationKind.Reblog -> Boosts
+
+            NotificationKind.Follow, NotificationKind.FollowRequest, NotificationKind.StarterPackJoined,
+            NotificationKind.BlueskyVerified, NotificationKind.BlueskyUnverified,
+            -> Follows
+
+            NotificationKind.Favourite, NotificationKind.StoryReaction, NotificationKind.BlueskyRepostLiked,
+            -> Favourites
+
+            NotificationKind.Reblog, NotificationKind.BlueskyRepostReposted -> Boosts
+
             NotificationKind.Poll -> Polls
+
             NotificationKind.Status -> Posts
+
             NotificationKind.Update -> Edits
+
             else -> Moderation
         }
     }
