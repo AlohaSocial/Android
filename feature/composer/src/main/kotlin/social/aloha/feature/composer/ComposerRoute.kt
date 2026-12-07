@@ -155,7 +155,7 @@ private fun rememberActions(
     val camera = rememberCamera(viewModel, state, dialogs)
     val context = LocalContext.current
     return remember(viewModel, dialogs) {
-        object : ComposerActions, QuoteActions by viewModel.quoting {
+        object : ComposerActions, QuoteActions by viewModel.quoting, StickerActions by viewModel.story {
             override fun onClose() {
                 if (viewModel.hasWriting && current.posted == 0) dialogs.discarding.value = true else done()
             }
@@ -648,6 +648,8 @@ private fun postMessage(failure: PostFailure?): String? = when (failure) {
     PostFailure.ReplyNotFound -> stringResource(R.string.composer_reply_not_found)
 
     PostFailure.CardFailed -> stringResource(R.string.composer_card_failed)
+
+    PostFailure.StickersFailed -> stringResource(R.string.composer_stickers_failed)
 
     is PostFailure.Held, null -> null
 }

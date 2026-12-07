@@ -184,6 +184,18 @@ internal class MediaPreparation(
      * decoration, and losing an upload over one is not worth it.
      */
     fun filtered(original: Picked, filter: PhotoFilter): Picked? {
+        val paint = Paint().apply { colorFilter = ColorMatrixColorFilter(ColorMatrix(filter.androidMatrix)) }
+        return redrawn(original, "Filter not applied") { canvas, source -> canvas.drawBitmap(source, 0f, 0f, paint) }
+    }
+
+    /** [original] with [stickers] drawn over it into a new file; null when it could not be drawn. */
+    fun stickered(original: Picked, stickers: List<StorySticker>): Picked? =
+        redrawn(original, "Stickers not drawn") { canvas, source ->
+            canvas.drawBitmap(source, 0f, 0f, null)
+            StickerRenderer.draw(canvas, stickers, source.width, source.height)
+        }
+
+    private fun redrawn(original: Picked, failure: String, draw: (Canvas, Bitmap) -> Unit): Picked? {
         if (original.mimeType in UNFILTERABLE) return null
         val source = decode(original.file) ?: return null
         val png = original.mimeType == "image/png"
@@ -192,12 +204,11 @@ internal class MediaPreparation(
         var drawn: Bitmap? = null
         return runCatching {
             val canvas = createBitmap(source.width, source.height).also { drawn = it }
-            val paint = Paint().apply { colorFilter = ColorMatrixColorFilter(ColorMatrix(filter.androidMatrix)) }
-            Canvas(canvas).drawBitmap(source, 0f, 0f, paint)
+            draw(Canvas(canvas), source)
             write(canvas, png, target)
             Picked(target, rename(original.fileName, mime), mime)
         }.getOrElse {
-            Timber.tag(LogArea.Media.name).w("Filter not applied: %s", it.javaClass.simpleName)
+            Timber.tag(LogArea.Media.name).w("%s: %s", failure, it.javaClass.simpleName)
             target.delete()
             null
         }.also {

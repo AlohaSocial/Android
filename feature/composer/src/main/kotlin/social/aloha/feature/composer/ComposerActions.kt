@@ -19,7 +19,8 @@ internal interface ComposerActions :
     QuoteActions,
     TypingActions,
     EventActions,
-    PlaceActions {
+    PlaceActions,
+    StickerActions {
     fun onClose()
 
     fun onPost()

@@ -14,6 +14,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -344,6 +346,14 @@ internal class Attachments(
         private const val MEGABYTE = 1024.0 * 1024.0
     }
 }
+
+/** How [id]'s upload ended, once it has: done, refused or failed; null once it is gone. */
+internal suspend fun Attachments.settled(id: String): UploadState? = byPost
+    .map { lists -> lists.flatten().firstOrNull { it.id == id }?.upload }
+    .first {
+        it == null || it is UploadState.Done || it is UploadState.Refused ||
+            it == UploadState.Failed || it == UploadState.Cancelled
+    }
 
 internal fun Attachments.describe(id: String, description: String, focus: Focus?) = change(id) {
     it.copy(description = description.take(Attachments.DESCRIPTION_LIMIT), focus = focus)

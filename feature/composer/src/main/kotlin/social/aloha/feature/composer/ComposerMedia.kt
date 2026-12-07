@@ -433,7 +433,7 @@ private fun FilterRow(attachment: Attachment, chosen: PhotoFilter, onFilter: (Ph
     }
 }
 
-private fun PhotoFilter.preview(): ColorFilter? =
+internal fun PhotoFilter.preview(): ColorFilter? =
     if (this == PhotoFilter.Original) null else ColorFilter.colorMatrix(ColorMatrix(androidMatrix))
 
 private val PhotoFilter.label: Int

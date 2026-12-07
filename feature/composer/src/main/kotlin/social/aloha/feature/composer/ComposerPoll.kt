@@ -348,9 +348,13 @@ internal fun StoryLength(seconds: Int, onSeconds: (Int) -> Unit) {
     }
 }
 
-/** What only the opening post shows: the card it goes out as, and how long it shows as a story. */
+/**
+ * What only the opening post shows: the card it goes out as, and how long it shows as a story and
+ * what is laid over its picture.
+ */
 @Composable
 internal fun OpeningExtras(state: ComposerUiState, actions: ComposerActions) {
     if (state.card.on && state.cardFits) CardPreview(state.card, actions)
     if (state.storyLengthPicked) StoryLength(state.storySeconds, actions::onStorySeconds)
+    state.stickerPicture?.let { StoryStickers(it, state.stickers, actions, enabled = !state.posting) }
 }

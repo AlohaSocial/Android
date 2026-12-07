@@ -265,6 +265,32 @@
         <item quantity="one">%d second</item>
         <item quantity="other">%d seconds</item>
     </plurals>
+    <!-- Heading above the emoji and words laid over a story's picture -->
+    <string name="composer_stickers">Stickers</string>
+    <!-- Spoken for a button that lays an emoji over the story's picture: %1$s is the emoji -->
+    <string name="composer_sticker_add_emoji">Add %1$s sticker</string>
+    <!-- Field for a few words to lay over the story's picture -->
+    <string name="composer_sticker_text">Text sticker</string>
+    <!-- Button that lays the words typed over the story's picture -->
+    <string name="composer_sticker_add_text">Add text sticker</string>
+    <!-- Button that takes the selected sticker off the story's picture -->
+    <string name="composer_sticker_remove_selected">Remove selected sticker</string>
+    <!-- Spoken for a sticker on the story's picture: %1$s is its emoji or words -->
+    <string name="composer_sticker">Sticker %1$s</string>
+    <!-- Screen reader action that moves a sticker left on the picture -->
+    <string name="composer_sticker_left">Move left</string>
+    <!-- Screen reader action that moves a sticker right on the picture -->
+    <string name="composer_sticker_right">Move right</string>
+    <!-- Screen reader action that moves a sticker up on the picture -->
+    <string name="composer_sticker_up">Move up</string>
+    <!-- Screen reader action that moves a sticker down on the picture -->
+    <string name="composer_sticker_down">Move down</string>
+    <!-- Screen reader action that takes a sticker off the picture -->
+    <string name="composer_sticker_remove">Remove sticker</string>
+    <!-- Below the story's picture with its stickers -->
+    <string name="composer_sticker_hint">Drag a sticker to place it. It’s drawn into the picture when you share.</string>
+    <!-- Error when the stickers could not be drawn into the story's picture, so nothing was shared -->
+    <string name="composer_stickers_failed">The stickers couldn’t be drawn, so nothing was shared.</string>
     <!-- Toolbar toggle that posts a short text drawn big on colour, as a picture -->
     <string name="composer_card">Post as a card</string>
     <!-- One of the card's background colours; the placeholder is its number, 1 to 6 -->

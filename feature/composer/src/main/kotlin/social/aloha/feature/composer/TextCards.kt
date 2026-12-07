@@ -23,8 +23,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -151,7 +149,7 @@ internal class TextCards(
     suspend fun attach(text: String): Boolean {
         val wanted = text to current()
         val id = if (attached == wanted) attachedId else drawAndAttach(text, wanted)
-        return id != null && settled(id) is UploadState.Done
+        return id != null && attachments.settled(id) is UploadState.Done
     }
 
     /** Draws the card for [wanted] in place of any drawn before, and attaches it; its id. */
@@ -167,14 +165,6 @@ internal class TextCards(
         }
         return id
     }
-
-    /** How [id]'s upload ended, once it has: done, refused or failed. */
-    private suspend fun settled(id: String): UploadState? = attachments.byPost
-        .map { lists -> lists.flatten().firstOrNull { it.id == id }?.upload }
-        .first {
-            it == null || it is UploadState.Done || it is UploadState.Refused ||
-                it == UploadState.Failed || it == UploadState.Cancelled
-        }
 
     private fun current(): Int = card.value.let { it.backgrounds.getOrElse(it.background) { FIXED.first() } }
 

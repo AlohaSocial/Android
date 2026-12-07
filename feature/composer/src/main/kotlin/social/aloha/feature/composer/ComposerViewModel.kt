@@ -200,9 +200,9 @@ internal class ComposerViewModel @AssistedInject constructor(
     val cards = TextCards(attachments, File(context.filesDir, Outbox.UPLOADS), viewModelScope)
 
     /** The post shared as a story instead, where it can be one. */
-    val story = StoryShare(stories, attachments, cards, chosen = key.story)
+    val story = StoryShare(stories, attachments, cards, preparation, chosen = key.story)
 
-    private val extras = combine(cards.state, poll, scheduledAt, story.chosen, story.seconds, ::Extras)
+    private val extras = combine(cards.state, poll, scheduledAt, story.chosen, story.look, ::Extras)
 
     /** The post as a draft, when the writer wrote anything. */
     private val written: DraftPost?
@@ -293,7 +293,8 @@ internal class ComposerViewModel @AssistedInject constructor(
                     card = card.on && cardFits,
                 ),
             asStory = extras.asStory,
-            storySeconds = extras.seconds,
+            storySeconds = extras.look.seconds,
+            stickers = extras.look.stickers,
             poll = poll,
             maxPollOptions = limits.maxPollOptions,
             maxPollOptionCharacters = limits.maxPollOptionCharacters,
@@ -612,7 +613,13 @@ private fun ComposerUiState.stopped(failure: PostFailure?) = copy(
 private val OFFLINE = PostFailure.Unreached(Trouble.Offline)
 
 /** What the post carries besides its text and media. */
-private data class Extras(val card: CardUi, val poll: PollUi?, val at: Instant?, val asStory: Boolean, val seconds: Int)
+private data class Extras(
+    val card: CardUi,
+    val poll: PollUi?,
+    val at: Instant?,
+    val asStory: Boolean,
+    val look: StoryLook,
+)
 
 /**
  * The writer's own defaults from their server: the visibility where it is allowed, and the language. A
