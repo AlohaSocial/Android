@@ -924,4 +924,78 @@
     <string name="settings_drafts_failed">Drafts couldn’t be synced with your Nextcloud. They’ll be tried again.</string>
     <!-- Privacy statement: where drafts go when draft sync is on. “Aloha Social/Drafts” is a folder name, not translated -->
     <string name="privacy_drafts">Your drafts stay on this device, out of every backup, unless you connect your Nextcloud and leave Sync drafts on: then they are also kept in the Aloha Social/Drafts folder of your own Nextcloud.</string>
+    <!-- Title of the page about the account's presence on Bluesky, and of its row in Settings -->
+    <string name="bluesky_title">Bluesky</string>
+    <!-- Shown when the server has its Bluesky bridge switched off -->
+    <string name="bluesky_off">This server has Bluesky switched off.</string>
+    <!-- Shown when the account still has to be set up on the server before Bluesky works -->
+    <string name="bluesky_not_set_up">Your account isn’t set up for Bluesky yet.</string>
+    <!-- Button that opens the server's page to finish setting the account up -->
+    <string name="bluesky_finish_setup">Finish setting up</string>
+    <!-- Shown when the account is not published on Bluesky yet -->
+    <string name="bluesky_unpublished">Your account isn’t published on Bluesky. The web settings can set that up.</string>
+    <!-- Row that opens the Social settings on the web -->
+    <string name="bluesky_web">More Bluesky settings on the web</string>
+    <!-- Below the web settings row: what only the web does -->
+    <string name="bluesky_web_summary">Moving an account, recovery, labelers and Bluesky app passwords</string>
+    <!-- Below the account's Bluesky handle: tapping opens the profile on bsky.app -->
+    <string name="bluesky_open_profile">See your profile on Bluesky</string>
+    <!-- Below the account's Bluesky handle when the handle on their own domain no longer points to this server -->
+    <string name="bluesky_handle_broken">Your own domain no longer points here, so this handle doesn’t work right now.</string>
+    <!-- Switch: whether the account is on Bluesky at all -->
+    <string name="bluesky_active">Be on Bluesky</string>
+    <!-- Below the switch that takes the account off Bluesky -->
+    <string name="bluesky_active_summary">Off takes your profile off Bluesky and signs every Bluesky app out.</string>
+    <!-- Switch: whether the people the account blocks are published on Bluesky -->
+    <string name="bluesky_publish_blocks">Publish my blocks</string>
+    <!-- Below the switch that publishes the account's blocks -->
+    <string name="bluesky_publish_blocks_summary">Bluesky blocks are public; others can see whom you block.</string>
+    <!-- Row that opens the Bluesky feeds the account keeps, and title of that page -->
+    <string name="bluesky_feeds">Bluesky feeds</string>
+    <!-- Below the Bluesky feeds row -->
+    <string name="bluesky_feeds_summary">Feeds and lists from Bluesky, read like any timeline</string>
+    <!-- Confirmation title before taking the account off Bluesky -->
+    <string name="bluesky_leave_title">Leave Bluesky?</string>
+    <!-- Confirmation text before taking the account off Bluesky -->
+    <string name="bluesky_leave_body">Your profile goes off Bluesky and every Bluesky app signed in to it is signed out. You can come back later.</string>
+    <!-- Confirmation button that takes the account off Bluesky -->
+    <string name="bluesky_leave_confirm">Leave</string>
+    <!-- Heading: a Bluesky handle on a domain the person owns -->
+    <string name="bluesky_own_domain">Handle on your own domain</string>
+    <!-- Field for a domain handle, such as example.com -->
+    <string name="bluesky_own_domain_field">Your domain</string>
+    <!-- Button that takes the domain typed as the Bluesky handle -->
+    <string name="bluesky_own_domain_use">Use it</string>
+    <!-- Below a handle on the person's own domain: %1$s is the handle the server assigned -->
+    <string name="bluesky_assigned">The server’s handle is %1$s</string>
+    <!-- Button that goes back to the handle the server assigned -->
+    <string name="bluesky_use_assigned">Use the server’s</string>
+    <!-- Heading: following whom a Bluesky account follows -->
+    <string name="bluesky_follow_from">Follow who a Bluesky account follows</string>
+    <!-- Explains following whom a Bluesky account follows -->
+    <string name="bluesky_follow_from_summary">The follows are added in the background; Import shows how far it got.</string>
+    <!-- Field for a Bluesky handle or DID -->
+    <string name="bluesky_follow_from_field">Bluesky account</string>
+    <!-- Button that starts following whom the Bluesky account follows -->
+    <string name="bluesky_follow_from_go">Follow</string>
+    <!-- Snackbar once following from a Bluesky account has started -->
+    <string name="bluesky_follow_started">Following started; Import shows how far it got.</string>
+    <!-- Snackbar when an import is still running -->
+    <string name="bluesky_import_running">Another import is still running. Try again once it’s done.</string>
+    <!-- Snackbar when a Bluesky change failed -->
+    <string name="bluesky_failed">That didn’t work. Try again.</string>
+    <!-- Shown when no Bluesky feeds are kept -->
+    <string name="bluesky_feeds_empty">You keep no Bluesky feeds yet.</string>
+    <!-- Heading above the feeds Bluesky suggests -->
+    <string name="bluesky_feeds_suggested">Suggested by Bluesky</string>
+    <!-- Spoken for the button that stops keeping a feed: %1$s is its name -->
+    <string name="bluesky_feed_remove">Remove %1$s</string>
+    <!-- Spoken for the button that keeps a suggested feed: %1$s is its name -->
+    <string name="bluesky_feed_add">Add %1$s</string>
+    <!-- Below a feed: %1$s is the Bluesky handle of who made it -->
+    <string name="bluesky_feed_by">by %1$s</string>
+    <!-- Field for a feed's bsky.app address or at:// URI -->
+    <string name="bluesky_feed_address">Feed or list address</string>
+    <!-- Button that keeps the feed whose address was typed -->
+    <string name="bluesky_feed_add_button">Add</string>
 </resources>

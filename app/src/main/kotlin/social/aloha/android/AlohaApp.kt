@@ -77,6 +77,9 @@ import social.aloha.core.navigation.AddToCollectionKey
 import social.aloha.core.navigation.AnnouncementsKey
 import social.aloha.core.navigation.AudioKey
 import social.aloha.core.navigation.AuthorizedAppsKey
+import social.aloha.core.navigation.BlueskyAccountKey
+import social.aloha.core.navigation.BlueskyFeedKey
+import social.aloha.core.navigation.BlueskyFeedsKey
 import social.aloha.core.navigation.BlockedKey
 import social.aloha.core.navigation.CatchUpKey
 import social.aloha.core.navigation.ChannelsKey
@@ -180,6 +183,8 @@ import social.aloha.feature.search.SearchRoute
 import social.aloha.feature.settings.AccountExportRoute
 import social.aloha.feature.settings.AccountImportRoute
 import social.aloha.feature.settings.AuthorizedAppsRoute
+import social.aloha.feature.settings.BlueskyAccountRoute
+import social.aloha.feature.settings.BlueskyFeedsRoute
 import social.aloha.feature.settings.ChannelsRoute
 import social.aloha.feature.settings.LookingBackBanner
 import social.aloha.feature.settings.LookingBackRoute
@@ -647,6 +652,30 @@ fun AlohaApp(
                                         key,
                                         onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
                                         onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<BlueskyAccountKey> { key ->
+                                    BlueskyAccountRoute(
+                                        key,
+                                        onFeeds = { backStack.push(BlueskyFeedsKey(key.readerId)) },
+                                        onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<BlueskyFeedsKey> { key ->
+                                    BlueskyFeedsRoute(
+                                        key,
+                                        onOpen = { uri, title -> backStack.push(BlueskyFeedKey(uri, title)) },
+                                        onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<BlueskyFeedKey>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
+                                    TitledTimelineRoute(
+                                        TimelineSource.Bluesky(key.uri),
+                                        key.title,
+                                        statusNavigation,
+                                        onBack = statusNavigation::back,
                                     )
                                 }
                                 entry<AuthorizedAppsKey> { key ->

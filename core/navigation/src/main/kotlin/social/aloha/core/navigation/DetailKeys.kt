@@ -232,6 +232,18 @@ public data class ModerationKey(val readerId: String) : NavKey
 @Serializable
 public data class YearKey(val readerId: String) : NavKey
 
+/** [readerId]'s presence on Bluesky through their server's bridge. */
+@Serializable
+public data class BlueskyAccountKey(val readerId: String) : NavKey
+
+/** The Bluesky feeds [readerId] keeps through their server's bridge. */
+@Serializable
+public data class BlueskyFeedsKey(val readerId: String) : NavKey
+
+/** One Bluesky feed or list by its `at://` [uri], read as a timeline under [title]. */
+@Serializable
+public data class BlueskyFeedKey(val uri: String, val title: String) : NavKey
+
 /** The apps signed in to [readerId]'s account, which the Nextcloud session lists and signs out. */
 @Serializable
 public data class AuthorizedAppsKey(val readerId: String) : NavKey
