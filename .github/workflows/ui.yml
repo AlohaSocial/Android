@@ -68,9 +68,9 @@ jobs:
           target: google_apis
           script: |
             adb install -r app/build/outputs/apk/generic/release/*.apk
-            "$HOME/.maestro/bin/maestro" test .maestro || { mkdir -p build/maestro && adb exec-out screencap -p > build/maestro/generic.png; adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml build/maestro/generic.xml; exit 1; }
+            "$HOME/.maestro/bin/maestro" test --debug-output build/maestro/generic .maestro || { mkdir -p build/maestro && adb exec-out screencap -p > build/maestro/generic.png; adb logcat -d > build/maestro/generic.log; adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml build/maestro/generic.xml; exit 1; }
             adb install -r app/build/outputs/apk/gplay/release/*.apk
-            "$HOME/.maestro/bin/maestro" test .maestro || { mkdir -p build/maestro && adb exec-out screencap -p > build/maestro/gplay.png; adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml build/maestro/gplay.xml; exit 1; }
+            "$HOME/.maestro/bin/maestro" test --debug-output build/maestro/gplay .maestro || { mkdir -p build/maestro && adb exec-out screencap -p > build/maestro/gplay.png; adb logcat -d > build/maestro/gplay.log; adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml build/maestro/gplay.xml; exit 1; }
             ./gradlew :benchmark:connectedGenericBenchmarkReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
       # the screen and its view hierarchy when a flow failed, to see what the assertion saw
       - if: failure()
