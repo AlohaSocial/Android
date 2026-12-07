@@ -86,6 +86,9 @@ internal sealed interface PostFailure {
     /** The card could not be drawn or uploaded; nothing was posted rather than plain text instead. */
     data object CardFailed : PostFailure
 
+    /** The stickers could not be drawn into the story's picture; nothing was shared without them. */
+    data object StickersFailed : PostFailure
+
     /**
      * A review rule holds the post for a moderator, the one [reason] names: it counts as sent, nothing
      * is to be tried again, and [rest], the segments of the thread after it, stays as a draft. A post
@@ -220,6 +223,8 @@ internal data class ComposerUiState(
     val asStory: Boolean = false,
     /** How long the story's picture or card shows for, in seconds. */
     val storySeconds: Int = 5,
+    /** What is laid over the story's picture, drawn into it when it is shared. */
+    val stickers: List<StorySticker> = emptyList(),
     /** Whether to warn before posting pictures without a description. */
     val warnMissingDescription: Boolean = true,
     /** Whether a picture's description can be drafted on the device: Draft alt text is on. */
@@ -275,6 +280,10 @@ internal data class ComposerUiState(
 
     /** A story the writer picks the length of: a picture or a card; a clip plays to its end. */
     val storyLengthPicked: Boolean get() = sharesStory && attachments.flatten().none { it.isVideo }
+
+    /** The picture a story's stickers go on: its one picture, where it can be drawn on. */
+    val stickerPicture: Attachment?
+        get() = attachments.flatten().singleOrNull()?.takeIf { sharesStory && !card.on && it.filterable }
 
     /** Every attachment is on the server, ready to be attached. */
     val uploaded: Boolean get() = attachments.flatten().all { it.mediaId != null }

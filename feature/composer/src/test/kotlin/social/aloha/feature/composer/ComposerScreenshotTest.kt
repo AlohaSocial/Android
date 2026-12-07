@@ -135,6 +135,9 @@ class ComposerScreenshotTest {
         override fun onCard(on: Boolean) = Unit
         override fun onStory(on: Boolean) = Unit
         override fun onStorySeconds(seconds: Int) = Unit
+        override fun onSticker(text: String, emoji: Boolean) = Unit
+        override fun onMoveSticker(id: String, dx: Float, dy: Float) = Unit
+        override fun onRemoveSticker(id: String) = Unit
         override fun onCardBackground(index: Int) = Unit
     }
 
@@ -359,7 +362,12 @@ class ComposerScreenshotTest {
     @Test
     fun story() = capture("composer-story") {
         val picture = Attachment("beach", File("beach.jpg"), "beach.jpg", "image/jpeg", UploadState.Done("1", null))
-        NewPost(fresh.copy(attachments = listOf(listOf(picture)), storyFits = true, asStory = true, storySeconds = 10))
+        val stickers = listOf(
+            StorySticker("1", "🔥", emoji = true, x = 0.3f, y = 0.3f),
+            StorySticker("2", "Aloha", emoji = false, x = 0.6f, y = 0.7f),
+        )
+        val story = fresh.copy(attachments = listOf(listOf(picture)), storyFits = true, asStory = true)
+        NewPost(story.copy(storySeconds = 10, stickers = stickers))
     }
 
     @Test

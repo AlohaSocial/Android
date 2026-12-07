@@ -5,6 +5,7 @@ package social.aloha.feature.composer
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import social.aloha.core.network.ApiError
@@ -47,6 +48,31 @@ class StoryShareTest {
         assertTrue(ComposerUiState().fresh)
         assertFalse(ComposerUiState(editing = true).fresh)
         assertFalse(ComposerUiState(replaces = "9").fresh)
+    }
+
+    @Test
+    fun `a sticker starts in the middle, holds sixty characters and is never blank`() {
+        val words = checkNotNull(StorySticker.of("  " + "x".repeat(70), emoji = false))
+        assertEquals(StorySticker.TEXT_LIMIT, words.text.length)
+        assertEquals(0.5f to 0.5f, words.x to words.y)
+        assertNull(StorySticker.of(" ", emoji = false))
+    }
+
+    @Test
+    fun `a sticker's limit never cuts an emoji in half`() {
+        val words = "a".repeat(StorySticker.TEXT_LIMIT - 1) + "🔥"
+        assertEquals("a".repeat(StorySticker.TEXT_LIMIT - 1), StorySticker.limited(words))
+        assertEquals("a".repeat(StorySticker.TEXT_LIMIT - 1), StorySticker.of(words, emoji = false)?.text)
+        assertEquals("🔥🔥", StorySticker.limited("🔥🔥"))
+    }
+
+    @Test
+    fun `a sticker moves but stays on the picture`() {
+        val sticker = checkNotNull(StorySticker.of("🔥", emoji = true))
+        val moved = sticker.moved(0.25f, -0.25f)
+        assertEquals(0.75f to 0.25f, moved.x to moved.y)
+        val pushed = sticker.moved(2f, -2f)
+        assertEquals((1 - 0.05f) to 0.05f, pushed.x to pushed.y)
     }
 
     @Test
