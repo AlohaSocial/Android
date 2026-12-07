@@ -998,4 +998,25 @@
     <string name="bluesky_feed_address">Feed or list address</string>
     <!-- Button that keeps the feed whose address was typed -->
     <string name="bluesky_feed_add_button">Add</string>
+    <!-- Title of the page of shared Bluesky lists whose accounts are muted or blocked, and its row in Settings -->
+    <string name="moderation_lists_title">Shared mute and block lists</string>
+    <!-- Explains shared moderation lists -->
+    <string name="moderation_lists_explained">Mute or block everyone on a Bluesky list. Your server follows the list as it changes.</string>
+    <!-- Field for a Bluesky list's bsky.app address or at:// URI -->
+    <string name="moderation_lists_address">List address</string>
+    <!-- Choice: mute the list's accounts -->
+    <string name="moderation_lists_mute">Mute</string>
+    <!-- Choice: block the list's accounts -->
+    <string name="moderation_lists_block">Block</string>
+    <!-- Button that takes on the list typed -->
+    <string name="moderation_lists_add">Add</string>
+    <!-- Shown when no shared lists are followed -->
+    <string name="moderation_lists_empty">You mute or block no shared lists.</string>
+    <!-- Spoken for the button that stops following a shared list: %1$s is its name -->
+    <string name="moderation_lists_leave">Stop using %1$s</string>
+    <!-- How many accounts a shared list holds -->
+    <plurals name="moderation_lists_accounts">
+        <item quantity="one">%d account</item>
+        <item quantity="other">%d accounts</item>
+    </plurals>
 </resources>

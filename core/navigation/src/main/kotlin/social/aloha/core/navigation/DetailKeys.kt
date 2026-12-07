@@ -240,6 +240,10 @@ public data class BlueskyAccountKey(val readerId: String) : NavKey
 @Serializable
 public data class BlueskyFeedsKey(val readerId: String) : NavKey
 
+/** The shared Bluesky lists [readerId] mutes or blocks the accounts on. */
+@Serializable
+public data class ModerationListsKey(val readerId: String) : NavKey
+
 /** One Bluesky feed or list by its `at://` [uri], read as a timeline under [title]. */
 @Serializable
 public data class BlueskyFeedKey(val uri: String, val title: String) : NavKey

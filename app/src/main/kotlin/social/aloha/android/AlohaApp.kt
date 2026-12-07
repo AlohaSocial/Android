@@ -77,10 +77,10 @@ import social.aloha.core.navigation.AddToCollectionKey
 import social.aloha.core.navigation.AnnouncementsKey
 import social.aloha.core.navigation.AudioKey
 import social.aloha.core.navigation.AuthorizedAppsKey
+import social.aloha.core.navigation.BlockedKey
 import social.aloha.core.navigation.BlueskyAccountKey
 import social.aloha.core.navigation.BlueskyFeedKey
 import social.aloha.core.navigation.BlueskyFeedsKey
-import social.aloha.core.navigation.BlockedKey
 import social.aloha.core.navigation.CatchUpKey
 import social.aloha.core.navigation.ChannelsKey
 import social.aloha.core.navigation.CollectionKey
@@ -106,6 +106,7 @@ import social.aloha.core.navigation.ListsKey
 import social.aloha.core.navigation.LookingBackKey
 import social.aloha.core.navigation.MediaViewerKey
 import social.aloha.core.navigation.ModerationKey
+import social.aloha.core.navigation.ModerationListsKey
 import social.aloha.core.navigation.MoveAccountKey
 import social.aloha.core.navigation.NewMessageKey
 import social.aloha.core.navigation.NewsKey
@@ -188,6 +189,7 @@ import social.aloha.feature.settings.BlueskyFeedsRoute
 import social.aloha.feature.settings.ChannelsRoute
 import social.aloha.feature.settings.LookingBackBanner
 import social.aloha.feature.settings.LookingBackRoute
+import social.aloha.feature.settings.ModerationListsRoute
 import social.aloha.feature.settings.MoveAccountRoute
 import social.aloha.feature.settings.R as SettingsR
 import social.aloha.feature.settings.SettingsDestination
@@ -658,6 +660,13 @@ fun AlohaApp(
                                     BlueskyAccountRoute(
                                         key,
                                         onFeeds = { backStack.push(BlueskyFeedsKey(key.readerId)) },
+                                        onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
+                                        onBack = { backStack.remove(key) },
+                                    )
+                                }
+                                entry<ModerationListsKey> { key ->
+                                    ModerationListsRoute(
+                                        key,
                                         onConnect = { backStack.push(SettingsSectionKey(NEXTCLOUD_SECTION)) },
                                         onBack = { backStack.remove(key) },
                                     )
