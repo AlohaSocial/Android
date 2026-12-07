@@ -5,22 +5,30 @@
 # flavors (to prove the R8 keep rules) and a startup Macrobenchmark
 # smoke. Budgets are gated on the device-lab run (docs/benchmarking.md), not here.
 # On a foldable: the signed-in flows (scripts/ui-flows.sh) against the mock server.
+# Weekly, by hand, and on every pull request labelled toolchain (Renovate's AGP,
+# Kotlin and KSP group), so a toolchain bump is benchmarked before it merges.
 name: ui
 
 on:
   workflow_dispatch:
   schedule:
     - cron: "17 3 * * 1"
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
 
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name || 'run' }}
   cancel-in-progress: true
 
 jobs:
   emulator:
     name: Emulator smoke
+    if: >-
+      github.event_name != 'pull_request' ||
+      (contains(github.event.pull_request.labels.*.name, 'toolchain') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'toolchain'))
     runs-on: ubuntu-latest
     permissions:
       contents: read # check out the repository
@@ -75,6 +83,10 @@ jobs:
 
   signed-in:
     name: Signed-in flows on a foldable
+    if: >-
+      github.event_name != 'pull_request' ||
+      (contains(github.event.pull_request.labels.*.name, 'toolchain') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'toolchain'))
     runs-on: ubuntu-latest
     permissions:
       contents: read # check out the repository

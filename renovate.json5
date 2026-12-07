@@ -16,8 +16,9 @@
       skipArtifactsUpdate: true,
     },
     {
-      // AGP, Kotlin and KSP move together; one pull request, benchmark re-run
+      // AGP, Kotlin and KSP move together; one pull request, labelled for ui.yml's benchmark run
       groupName: "toolchain",
+      addLabels: ["toolchain"],
       matchPackageNames: [
         "com.android.tools.build:gradle",
         "/^org\\.jetbrains\\.kotlin/",
@@ -27,6 +28,7 @@
     {
       groupName: "compose bom",
       matchPackageNames: ["androidx.compose:compose-bom"],
+      schedule: ["before 6am on the first day of the month"],
     },
     {
       // detekt 2.0 is alpha; move when it is stable
