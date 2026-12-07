@@ -5,6 +5,9 @@ package social.aloha.feature.explore
 
 import android.app.Application
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
@@ -35,6 +38,7 @@ import social.aloha.core.data.explore.People
 import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.html.RichTextCache
 import social.aloha.core.model.Account
+import social.aloha.core.model.Card
 import social.aloha.core.model.StarterPack
 import social.aloha.core.model.Suggestion
 import social.aloha.core.model.Tag
@@ -108,6 +112,10 @@ class ExploreScreenTest {
 
         override fun onFollowMember(member: Account) {
             asked += "member:${member.id}"
+        }
+
+        override fun onOpen(destination: ExploreDestination) {
+            asked += "open:$destination"
         }
     }
 
@@ -298,6 +306,34 @@ class ExploreScreenTest {
         compose.onRoot().captureRoboImage("src/test/screenshots/explore-hashtags-font200.png")
         compose.onNodeWithText("#surf").performClick()
         assertEquals(listOf("link:${RichLinkTarget.Hashtag("surf")}"), asked)
+    }
+
+    @Test
+    fun `a trending link opens its posts on Aloha Social, and the page itself elsewhere`() {
+        val news = Load.Loaded(listOf(Card(url = "https://news.example/a", title = "Surf report")))
+        var aloha by mutableStateOf(true)
+        compose.setContent {
+            AlohaTheme {
+                Surface {
+                    ExploreScreen(
+                        ExploreUiState(tab = ExploreTab.News, news = news, periods = aloha),
+                        mapper,
+                        actions,
+                        rows,
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("Surf report").performClick()
+        aloha = false
+        compose.onNodeWithText("Surf report").performClick()
+        assertEquals(
+            listOf(
+                "open:${ExploreDestination.LinkPosts("https://news.example/a", "Surf report")}",
+                "web:https://news.example/a",
+            ),
+            asked,
+        )
     }
 
     @Test

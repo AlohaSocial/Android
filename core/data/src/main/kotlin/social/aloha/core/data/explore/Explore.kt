@@ -14,6 +14,8 @@ import social.aloha.core.data.map
 import social.aloha.core.data.timeline.StatusRepository
 import social.aloha.core.model.Account
 import social.aloha.core.model.Card
+import social.aloha.core.model.FollowGraph
+import social.aloha.core.model.FollowGraphStatus
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.model.StarterPack
 import social.aloha.core.model.Status
@@ -87,6 +89,14 @@ public class Explore @Inject constructor(private val clients: ClientFactory, pri
             is ApiResult.Failure -> Answer.Missed(result.error)
         }
     }
+
+    /** Whether asking who the reader's follows follow is worth it yet; this server alone answers. */
+    public suspend fun followGraphStatus(reader: SignedInAccount): Answer<FollowGraphStatus> =
+        clients.answer(reader, DiscoveryEndpoints.followGraphStatus())
+
+    /** Who the people the reader follows follow, asked of their servers; the server limits how often. */
+    public suspend fun followGraph(reader: SignedInAccount): Answer<FollowGraph> =
+        clients.answer(reader, DiscoveryEndpoints.followGraph())
 
     /** Stops suggesting [accountId]. */
     public suspend fun dismiss(reader: SignedInAccount, accountId: String): Answer<Unit> =

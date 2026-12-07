@@ -28,7 +28,9 @@ public abstract class PlayerSessionService : MediaSessionService() {
         super.onCreate()
         val builder = MediaSession.Builder(this, player).setCallback(PlayOnlySession)
         sessionId?.let(builder::setId)
-        packageManager.getLaunchIntentForPackage(packageName)?.let { open ->
+        packageManager.getLaunchIntentForPackage(packageName)?.let { launch ->
+            val target = launch.component?.let { packageManager.getActivityInfo(it, 0).targetActivity }
+            val open = target?.let { launch.setClassName(packageName, it) } ?: launch
             val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             builder.setSessionActivity(PendingIntent.getActivity(this, 0, open, flags))
         }

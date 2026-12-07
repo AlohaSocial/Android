@@ -17,9 +17,12 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import social.aloha.core.model.FilterAction
 import social.aloha.core.model.FilterContext
+import social.aloha.core.model.ReplyPolicy
 import social.aloha.core.model.StatusEvent
+import social.aloha.core.model.TalkCapabilities
 import social.aloha.core.model.TimelineFilters
 import social.aloha.core.model.TimelineSource
+import social.aloha.core.network.AlohaJson
 import social.aloha.core.network.Authentication
 import social.aloha.core.network.Body
 import social.aloha.core.network.Endpoint
@@ -84,6 +87,48 @@ class EndpointsTest {
         val endpoint = FilterEndpoints.create(draft(contexts)).endpoint
         val sent = endpoint.form().filter { it.name == "context[]" }.map { it.value }
         assertEquals(listOf("home", "notifications"), sent)
+    }
+
+    @Test
+    fun `a Talk room is a public one made through the session, its name cut to what Talk takes`() {
+        val endpoint = NextcloudEndpoints.createTalkRoom(4, "x".repeat(300)).endpoint
+        assertEquals(HttpMethod.POST, endpoint.method)
+        assertEquals("ocs/v2.php/apps/spreed/api/v4/room", endpoint.path)
+        assertEquals(Authentication.NextcloudSession, endpoint.authentication)
+        assertEquals("3", endpoint.formValue("roomType"))
+        assertEquals(255, endpoint.formValue("roomName")?.length)
+    }
+
+    @Test
+    fun `Talk's capabilities give the room API and whether calls can start, an old Talk none`() {
+        fun talk(spreed: String) = NextcloudEndpoints.talk().decoder.decode(
+            AlohaJson,
+            """{"ocs": {"data": {"capabilities": {"spreed": $spreed}}}}""",
+        ).value
+        assertEquals(TalkCapabilities(4, true), talk("""{"features": ["conversation-v3", "conversation-v4"]}"""))
+        val off = """{"features": ["conversation-v3"], "config": {"call": {"enabled": false}}}"""
+        assertEquals(TalkCapabilities(3, false), talk(off))
+        assertEquals(null, talk("""{"features": ["chat-v2"]}"""))
+        assertEquals(null, talk("[]"))
+    }
+
+    @Test
+    fun `an event goes into Nextcloud Calendar through the session, never the token`() {
+        val endpoint = StatusExtraEndpoints.importEvent("42").endpoint
+        assertEquals(HttpMethod.POST, endpoint.method)
+        assertEquals("api/v1/statuses/42/calendar/import", endpoint.path)
+        assertEquals(Authentication.NextcloudSession, endpoint.authentication)
+    }
+
+    @Test
+    fun `a post goes into a filter by its id and comes out by the filter's own id for it`() {
+        val added = FilterEndpoints.addStatus("3", "42").endpoint
+        assertEquals(HttpMethod.POST, added.method)
+        assertEquals("api/v2/filters/3/statuses", added.path)
+        assertEquals("42", added.formValue("status_id"))
+        val removed = FilterEndpoints.removeStatus("7").endpoint
+        assertEquals(HttpMethod.DELETE, removed.method)
+        assertEquals("api/v2/filters/statuses/7", removed.path)
     }
 
     @Test
@@ -362,6 +407,23 @@ class EndpointsTest {
         val items = StatusPost(text = "x", quotedId = "12").formItems()
         assertEquals("12", items.first { it.name == "quoted_id" }.value)
         assertEquals("12", items.first { it.name == "quote_id" }.value)
+    }
+
+    @Test
+    fun `who may quote goes out as quote_approval_policy, new or edited`() {
+        val post = StatusPost(text = "x", quotePolicy = "followers")
+        assertEquals("followers", post.formItems().first { it.name == "quote_approval_policy" }.value)
+        assertEquals("\"followers\"", edited(post)["quote_approval_policy"].toString())
+    }
+
+    @Test
+    fun `who may reply goes out as reply_policy, new, edited or changed alone`() {
+        val post = StatusPost(text = "x", replyPolicy = "mentioned")
+        assertEquals("mentioned", post.formItems().first { it.name == "reply_policy" }.value)
+        assertEquals("\"mentioned\"", edited(post)["reply_policy"].toString())
+        val change = StatusExtraEndpoints.interactionPolicy("9", reply = ReplyPolicy.Only()).endpoint
+        assertEquals("nobody", change.formValue("reply_policy"))
+        assertNull(change.formValue("quote_approval_policy"))
     }
 
     @Test

@@ -9,7 +9,10 @@ import java.time.Duration
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import social.aloha.core.database.OutboxDao
@@ -36,15 +39,15 @@ public data class OutboxEntry(
  */
 @Singleton
 public class Outbox @Inject constructor(private val dao: OutboxDao, private val clock: Clock) {
-    private val json = Json {
-        ignoreUnknownKeys = true
-        encodeDefaults = true
-    }
+    private val changed = MutableSharedFlow<String>(extraBufferCapacity = CHANGES, onBufferOverflow = DROP_OLDEST)
 
     public fun observe(accountId: String): Flow<List<OutboxEntry>> =
-        dao.observe(accountId).map { rows -> rows.mapNotNull(::entry) }
+        dao.observe(accountId).map { rows -> rows.mapNotNull(::outboxEntry) }
 
-    public suspend fun get(id: String): OutboxEntry? = dao.get(id)?.let(::entry)
+    public suspend fun get(id: String): OutboxEntry? = dao.get(id)?.let(::outboxEntry)
+
+    /** The account whose drafts changed, each time one is saved, deleted or sent. */
+    public val changes: SharedFlow<String> get() = changed
 
     /** Keeps [post] as draft [id] of [accountId]; one being sent is left alone. */
     public suspend fun saveDraft(id: String, accountId: String, post: DraftPost) {
@@ -56,11 +59,12 @@ public class Outbox @Inject constructor(private val dao: OutboxDao, private val 
                 id,
                 accountId,
                 OutboxState.Draft.name,
-                json.encodeToString(DraftPost.serializer(), post),
+                outboxJson.encodeToString(DraftPost.serializer(), post),
                 createdAt = existing?.createdAt ?: now,
                 updatedAt = now,
             ),
         )
+        changed.tryEmit(accountId)
     }
 
     /** Queues [post] as [id] of [accountId], to go out after what the account queued before it. */
@@ -68,7 +72,7 @@ public class Outbox @Inject constructor(private val dao: OutboxDao, private val 
         val now = clock.millis()
         val existing = dao.get(id)
         if (existing?.state == OutboxState.Sending.name) return
-        val content = json.encodeToString(DraftPost.serializer(), post)
+        val content = outboxJson.encodeToString(DraftPost.serializer(), post)
         // queued now, it goes behind what is already waiting, however long ago it was first drafted
         dao.upsert(OutboxEntity(id, accountId, OutboxState.Queued.name, content, createdAt = now, updatedAt = now))
     }
@@ -80,12 +84,12 @@ public class Outbox @Inject constructor(private val dao: OutboxDao, private val 
     public suspend fun claim(accountId: String): OutboxEntry? {
         val now = clock.millis()
         dao.moveAll(accountId, OutboxState.Sending.name, OutboxState.Queued.name, now)
-        return dao.claim(accountId, now)?.let(::entry)
+        return dao.claim(accountId, now)?.let(::outboxEntry)
     }
 
     /** Keeps how far sending [id] got, so sending again starts from there. */
     public suspend fun progress(id: String, post: DraftPost) {
-        dao.setContent(id, json.encodeToString(DraftPost.serializer(), post), clock.millis())
+        dao.setContent(id, outboxJson.encodeToString(DraftPost.serializer(), post), clock.millis())
     }
 
     /** Puts [id] back in the queue, or in [state] with what the server said. */
@@ -115,9 +119,10 @@ public class Outbox @Inject constructor(private val dao: OutboxDao, private val 
      * out, when nothing may change it.
      */
     public suspend fun delete(id: String, files: Boolean): Boolean {
-        val post = dao.get(id)?.let(::entry)?.post
+        val entry = dao.get(id)?.let(::outboxEntry)
         val deleted = dao.deleteUnlessSending(id) > 0
-        if (deleted && files) post?.files?.forEach { it.delete() }
+        if (deleted && files) entry?.post?.files?.forEach { it.delete() }
+        if (deleted && entry != null) changed.tryEmit(entry.accountId)
         return deleted
     }
 
@@ -129,21 +134,24 @@ public class Outbox @Inject constructor(private val dao: OutboxDao, private val 
     public suspend fun sent(id: String, rest: DraftPost? = null) {
         val kept = rest?.files.orEmpty().toSet()
         val row = dao.get(id)
-        val files = row?.let(::entry)?.post?.files.orEmpty().filter { it !in kept }
+        val files = row?.let(::outboxEntry)?.post?.files.orEmpty().filter { it !in kept }
         if (rest == null || row == null) {
             dao.delete(id)
         } else {
-            val content = json.encodeToString(DraftPost.serializer(), rest)
+            val content = outboxJson.encodeToString(DraftPost.serializer(), rest)
             dao.upsert(
                 row.copy(state = OutboxState.Draft.name, content = content, error = null, updatedAt = clock.millis()),
             )
         }
         files.forEach { it.delete() }
+        row?.let { changed.tryEmit(it.accountId) }
     }
 
     /** Forgets everything [accountId] had not sent, with the files it attached: it signed out. */
     public suspend fun forget(accountId: String) {
-        dao.forAccount(accountId).mapNotNull(::entry).forEach { entry -> entry.post.files.forEach { it.delete() } }
+        dao.forAccount(accountId).mapNotNull(::outboxEntry).forEach { entry ->
+            entry.post.files.forEach { it.delete() }
+        }
         dao.deleteAccount(accountId)
     }
 
@@ -154,7 +162,8 @@ public class Outbox @Inject constructor(private val dao: OutboxDao, private val 
      */
     public suspend fun sweep(uploads: File, idle: Duration = SWEEP_IDLE) {
         val kept = dao.contents().mapNotNull { content ->
-            runCatching { json.decodeFromString(DraftPost.serializer(), content) }.onFailure(::unreadable).getOrNull()
+            runCatching { outboxJson.decodeFromString(DraftPost.serializer(), content) }
+                .onFailure(::unreadable).getOrNull()
         }.flatMapTo(HashSet()) { post -> post.files.map { it.absolutePath } }
         val cutoff = clock.millis() - idle.toMillis()
         uploads.listFiles().orEmpty()
@@ -167,19 +176,27 @@ public class Outbox @Inject constructor(private val dao: OutboxDao, private val 
         public const val UPLOADS: String = "uploads"
 
         private val SWEEP_IDLE: Duration = Duration.ofDays(1)
+        private const val CHANGES = 16
     }
-
-    private fun entry(row: OutboxEntity): OutboxEntry? = runCatching {
-        OutboxEntry(
-            row.id,
-            row.accountId,
-            OutboxState.valueOf(row.state),
-            json.decodeFromString(DraftPost.serializer(), row.content),
-            Instant.ofEpochMilli(row.updatedAt),
-            row.error,
-        )
-    }.onFailure(::unreadable).getOrNull()
 }
+
+/** How the outbox writes a post. */
+internal val outboxJson: Json = Json {
+    ignoreUnknownKeys = true
+    encodeDefaults = true
+}
+
+/** [row] as the post it holds; null for one this build cannot read. */
+internal fun outboxEntry(row: OutboxEntity): OutboxEntry? = runCatching {
+    OutboxEntry(
+        row.id,
+        row.accountId,
+        OutboxState.valueOf(row.state),
+        outboxJson.decodeFromString(DraftPost.serializer(), row.content),
+        Instant.ofEpochMilli(row.updatedAt),
+        row.error,
+    )
+}.onFailure(::unreadable).getOrNull()
 
 private fun unreadable(e: Throwable) {
     Timber.tag(LogArea.Compose.name).w("Outbox post unreadable: %s", e.javaClass.simpleName)

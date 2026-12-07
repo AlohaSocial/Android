@@ -105,6 +105,7 @@ public data class SeenBy(val handle: String, val avatarUrl: String?, val colour:
 /** The overflow menu. The author's own items appear only on their own posts. */
 public enum class StatusMenuItem {
     Share,
+    ShareImage,
     CopyLink,
     OpenInBrowser,
     Translate,
@@ -118,6 +119,14 @@ public enum class StatusMenuItem {
     Pin,
     AddToCollection,
     Archive,
+    Delivery,
+    TagPeople,
+    QuotePolicy,
+    ReplyPolicy,
+    HideReply,
+    FilterPost,
+    ImportEvent,
+    DetachQuote,
     OpenInNewWindow,
 }
 
@@ -157,7 +166,7 @@ public fun StatusCard(
     }
     val hiding = rememberHiding(translatedRow, focused)
     val warning = translatedRow.filterWarning
-    if (warning != null && !hiding.filterRevealed) {
+    if (translatedRow.heldBack && !hiding.filterRevealed) {
         FilteredPlaceholder(warning, onReveal = hiding.onFilterReveal, modifier = modifier)
         return
     }
@@ -329,16 +338,17 @@ public fun Avatar(url: String?, size: Dp, modifier: Modifier = Modifier) {
 
 /** A post a filter warns about, in its place: the filters' names, with their dotted edge. */
 @Composable
-private fun FilteredPlaceholder(titles: List<String>, onReveal: () -> Unit, modifier: Modifier) {
+private fun FilteredPlaceholder(titles: List<String>?, onReveal: () -> Unit, modifier: Modifier) {
     HiddenCard(
         HiddenEdge.Filter,
-        AlohaIcons.Filtered,
+        if (titles == null) AlohaIcons.Sensitive else AlohaIcons.Filtered,
         stringResource(R.string.status_filtered_show),
         onReveal,
         modifier.padding(horizontal = AlohaSpacing.m, vertical = AlohaSpacing.xs),
     ) {
         Text(
-            stringResource(R.string.status_filtered, titles.joinToString()),
+            titles?.let { stringResource(R.string.status_filtered, it.joinToString()) }
+                ?: stringResource(R.string.status_hidden_by_author),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
@@ -381,7 +391,7 @@ private fun Actions(row: StatusRowUi, actions: StatusActions) {
     val tick = rememberTick()
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     ActAsAction(row, PostAct.Reply, R.string.status_reply_as) { long ->
-        ActionButton(AlohaIcons.Reply, row.counts.replies, muted, long) { actions.onReply(row) }
+        ActionButton(AlohaIcons.Reply, row.counts.replies, muted, long, row.mayReply) { actions.onReply(row) }
     }
     // where the screen quotes, the tick waits for the menu's choice
     val boosting = remember(row, actions) {
@@ -401,6 +411,8 @@ private fun Actions(row: StatusRowUi, actions: StatusActions) {
                 row.counts.boosts,
                 if (row.state.boosted) semantic.boost else muted,
                 boostWith,
+                row.mayBoost,
+                Celebrated(row.state.boosted, Celebration.Spin),
                 onClick,
             )
         }
@@ -412,6 +424,8 @@ private fun Actions(row: StatusRowUi, actions: StatusActions) {
             row.counts.favourites,
             if (row.state.favourited) semantic.favourite else muted,
             long,
+            row.mayFavourite,
+            Celebrated(row.state.favourited, Celebration.Burst),
         ) {
             tick(!row.state.favourited)
             actions.onFavourite(row)
@@ -460,15 +474,22 @@ private fun ActionButton(
     count: Int?,
     tint: Color,
     onLongClick: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    celebrated: Celebrated? = null,
     onClick: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (onLongClick != null) {
-            PressableIcon(icon, tint, onClick, onLongClick)
+        if (onLongClick != null && enabled) {
+            PressableIcon(icon, tint, onClick, onLongClick, celebrated = celebrated)
         } else {
             val interactions = remember { MutableInteractionSource() }
-            IconButton(onClick = onClick, interactionSource = interactions, modifier = Modifier.squish(interactions)) {
-                Icon(icon, contentDescription = null, tint = tint)
+            IconButton(
+                onClick = onClick,
+                enabled = enabled,
+                interactionSource = interactions,
+                modifier = Modifier.squish(interactions),
+            ) {
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.celebrate(celebrated))
             }
         }
         Text(

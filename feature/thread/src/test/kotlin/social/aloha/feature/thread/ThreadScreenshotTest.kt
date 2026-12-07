@@ -28,6 +28,9 @@ import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.designsystem.ThemeMode
 import social.aloha.core.designsystem.ThemeSettings
 import social.aloha.core.html.RichTextCache
+import social.aloha.core.model.DeliveryInstance
+import social.aloha.core.model.DeliveryReport
+import social.aloha.core.model.DeliveryState
 import social.aloha.core.model.Reaction
 import social.aloha.core.model.ReadingStyle
 import social.aloha.core.navigation.StatusListKind
@@ -189,6 +192,22 @@ class ThreadScreenshotTest {
         captureScreenRoboImage("src/test/screenshots/thread-summary.png")
     }
 
+    @OptIn(ExperimentalRoborazziApi::class)
+    @Test
+    fun article() {
+        val paragraph = "The swell came in overnight and the north shore woke to clean sets. " +
+            "Most of the morning went to watching the lineup and counting the waves between sets."
+        val post = StatusSamples.post("<p>${List(4) { paragraph }.joinToString("</p><p>")}</p>")
+        compose.setContent {
+            AlohaTheme(ThemeSettings(mode = ThemeMode.Light)) {
+                val row = StatusRowMapper(cache, RichTextColors.fromTheme()).map(post, null)
+                ThreadArticle(listOf(row), onLink = {}, onDismiss = {})
+            }
+        }
+        compose.waitForIdle()
+        captureScreenRoboImage("src/test/screenshots/thread-article.png")
+    }
+
     @Test
     fun favouritedBy() = capture("thread-list-accounts") {
         val mapper = StatusRowMapper(cache, RichTextColors.fromTheme())
@@ -214,5 +233,22 @@ class ThreadScreenshotTest {
     fun listFailed() = capture("thread-list-failed") {
         StatusListScreen(StatusListKind.Quotes, StatusListState.Failed(Trouble.Offline), NoActions, onBack = {
         }, onRetry = {})
+    }
+
+    @Test
+    fun delivery() = capture("thread-delivery") {
+        val report = DeliveryReport(
+            total = 4,
+            delivered = 2,
+            failing = 1,
+            abandoned = 1,
+            instances = listOf(
+                DeliveryInstance("gone.example", DeliveryState.Abandoned, tries = 9, last = StatusSamples.NOW),
+                DeliveryInstance("slow.example", DeliveryState.Failing, tries = 3, last = StatusSamples.NOW),
+                DeliveryInstance("mastodon.social", DeliveryState.Delivered, last = StatusSamples.NOW),
+                DeliveryInstance("pixelfed.social", DeliveryState.Delivered, last = StatusSamples.NOW),
+            ),
+        )
+        DeliveryScreen(DeliveryUiState.Shown(report, StatusSamples.NOW), onBack = {}, onRetry = {})
     }
 }

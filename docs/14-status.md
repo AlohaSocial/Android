@@ -4,17 +4,34 @@ What is built, what is in progress, and what is not built or deliberately differ
 
 ## Progress
 
-Phase 22, what Aloha Social changed after 0.26.299 (server `aloha/main` at `6fb80deee`, 2026-11-15, not yet released; read from its code and `docs/API.md`, not from a live instance), taken up in one pull request, with what Phase 21 left out (21k to 21m) stacked on it. Legend: ⬜ not started · 🔄 in progress · ✅ done · ⚠️ blocked · 🚫 dropped.
+Phase 23, what Aloha Social serves that the app did not use yet, and what the Apple app does that Android could (server `aloha/main` at `3252ab2c9`, 0.26.300, 2026-12-06; read from its code and `docs/API.md`, not tried on a live instance), taken up on one branch. Bluesky is left out for now. Legend: ⬜ not started · 🔄 in progress · ✅ done · ⚠️ blocked · 🚫 dropped.
 
 | Item | Status | Note |
 |---|---|---|
-| 22a: Create an account from sign-in, and come back signed in | ✅ | [#141](https://github.com/AlohaSocial/Android/pull/141) |
-| 22b: Sharp pictures on dense screens | ✅ | [#141](https://github.com/AlohaSocial/Android/pull/141) |
-| 22c: A post of one to three emoji drawn large | ✅ | [#141](https://github.com/AlohaSocial/Android/pull/141) |
-| 21k: Long-form titles | ✅ | [#142](https://github.com/AlohaSocial/Android/pull/142) |
-| 21l: One request for the badges | 🚫 | Saves the app no request; see Not built |
-| 21m: For You v4, the activity-learning consent | ✅ | [#146](https://github.com/AlohaSocial/Android/pull/146) |
-| The web app's post frames and action row, Photos and Shorts layouts, recap and search fixes | 🚫 | Web only; see Not built |
+| 23a: Where your own post was delivered | ✅ | On the branch |
+| 23a: Name the people in your own photo | ✅ | On the branch |
+| 23a: Who can quote your post, and detaching a quote of it | ✅ | On the branch |
+| 23a: Featured accounts on your profile | ✅ | On the branch |
+| 23a: A place on a post, and a place's posts | ✅ | On the branch |
+| 23a: Who your follows follow | ✅ | On the branch |
+| 23a: The posts that share a trending link | ✅ | On the branch |
+| 23a: The quotes count | ✅ | On the branch |
+| 23b: Who can reply, hiding replies, AI labels, direct-message senders, location stripping | ✅ | On the branch |
+| 23c: Allowed senders, Files comments, server notification delivery | ✅ | On the branch |
+| 23c: Backup to Nextcloud, shared mute and block lists | ⚠️ | Waiting for the server |
+| 23d: Reply approval, filtering one post, account extras, new notification types, live streams, held delivery and views | ✅ | On the branch |
+| 23e: Event calendar, Talk calls, saving originals into Files | ✅ | On the branch |
+| 23e: Draft sync through Nextcloud | ✅ | Its own pull request: `Aloha Social/Drafts` in the account’s Nextcloud, in the Apple app’s file format, merged three-way against a ledger kept on the device |
+| 23f: Share as an image, your year, home cards, thread as article, alt-text coverage | ✅ | On the branch |
+| 23f: Text in pictures | ⚠️ | Needs a decision on an on-device text model |
+| 23g: Widgets, Quick Settings tiles, App Actions, poll countdown, alternate icons | ✅ | On the branch |
+| 23h: Wear direct messages, new post, follow back, complication, quick replies | ✅ | On the branch |
+| 23i: Settings search, command palette, context column, gesture tips, celebrations, photo tint | ✅ | On the branch |
+| 23j: Moving an account here, importing lists, the import queue | ✅ | On the branch; moving away opens the web |
+| 23k: Blocked and allowed servers, IP and email blocks | ✅ | On the branch |
+| 23k: Deleting an account's posts, hidden hashtags, report categories, the Activity tab | ✅ | On the branch |
+| Bluesky moderation lists | ⚠️ | Session-only with CSRF on the server, and Bluesky, which is left out |
+| Reader view | ✅ | On the branch: a long post or a self-thread reads as an article with its reading time; web pages stay in a Custom Tab |
 
 ## Built
 
@@ -45,6 +62,7 @@ Each phase was one pull request into `main`.
 | 19b (Files) | [#36](https://github.com/AlohaSocial/Android/pull/36) | 2026-10-11 | Nextcloud Files in the composer, through the Nextcloud connection: folders to browse with the server's previews, files picked up to the post's room and attached by path so their bytes stay on the server, each one the post cannot take shown with why, and a device file uploaded into the folder shown (chunked above 10 MiB, carried on after a lost connection, never overwriting) to be picked from there |
 | 20 | [#64](https://github.com/AlohaSocial/Android/pull/64)–[#70](https://github.com/AlohaSocial/Android/pull/70) | 2026-10-24 | What Nextcloud Social 0.26.222 to 0.26.278 changed, read from the server's code at `origin/master` on 2026-10-21, not from a live instance: Continue watching from `watch_progress`, video cards and counted views; a stream on Social only where its daemon answers, with conversations and merged notifications; Social's Web Push with quote alerts and the Nextcloud push where Social refuses the endpoint; refusal codes; featured hashtags as the account's own posts, the server's count setting and paging past short pages; starter-pack curators and quotes and engagement by server in Statistics |
 | 21 | [#125](https://github.com/AlohaSocial/Android/pull/125)–[#134](https://github.com/AlohaSocial/Android/pull/134) | 2026-11-15 | What Nextcloud Social 0.26.279 to 0.26.299 changed, read from the server's code at `aloha/main` `2eb023b11` on 2026-11-14, not from a live instance: refresh tokens with the watch kept in step, push subscribed again after a forced sign-in, edits of media an older server damaged, hidden followers and following, interests learning off until chosen, replies and counts the server is still reading, posting an event, posts held for review, small avatars and hidden instance counts |
+| 22 | [#141](https://github.com/AlohaSocial/Android/pull/141)–[#146](https://github.com/AlohaSocial/Android/pull/146) | 2026-11-16 | What Aloha Social changed after 0.26.299, read from the server's code at `aloha/main` `6fb80deee` on 2026-11-15, not from a live instance, with what Phase 21 left out: creating an account from sign-in and coming back signed in, sharp pictures on dense screens, a post of one to three emoji drawn large, long-form titles, the For You v4 activity-learning consent |
 
 Between the phases: CI artifact retention ([#3](https://github.com/AlohaSocial/Android/pull/3)), the device benchmark and baseline profiles ([#4](https://github.com/AlohaSocial/Android/pull/4)), looking an account up by its id ([#10](https://github.com/AlohaSocial/Android/pull/10)) and who favourited and boosted a post ([#13](https://github.com/AlohaSocial/Android/pull/13)).
 
@@ -53,11 +71,6 @@ Between the phases: CI artifact retention ([#3](https://github.com/AlohaSocial/A
 | What | Notes |
 |---|---|
 | A merged timeline of every account, the default view | Like a mail client's unified inbox, with each account still selectable on its own; this was a non-goal for 1.0 in [00-overview.md](00-overview.md) §6 until 2026-10-11. The data layer ([04-data-model.md](04-data-model.md)), "All accounts" in the account sheet, and Home's Following of every account together are built ([03-auth-and-accounts.md](03-auth-and-accounts.md)); Notifications, Photos, Video, News, Shorts and Audio of every account together are built too |
-| Phase 22: what Aloha Social changed after 0.26.299 | Taken up as pull requests, each taking its row off this table and its line in Progress to done; the server facts are in [02-server-api.md](02-server-api.md). Bluesky is left out for now |
-| 22a: Create an account from sign-in, and come back signed in | After 0.26.299 `/api/v1/instance` and `/api/v2/instance` report the sign-up as it stands (they said closed before), v2 names the sign-up page as `registrations.url`, and `/signup` takes `return`, the app's own authorization request, and signs the new account in and continues it. The server card offers Create an account while the sign-up is open: it starts the authorization as Sign in does, keeping the pending authorization in the vault, and opens `registrations.url` with `return` (and `invite`, from an invite link the sign-in screen picked up) in the same sign-in tab, so the redirect back to the app finishes the sign-in. With `approval_required` the card says an administrator approves new accounts first, and the welcome email's Log in continues the same authorization later. `return` goes only to Aloha Social, told apart by NodeInfo's software name: Mastodon and any other server that names a sign-up page get it opened without `return`, and the person signs in afterwards; a server that names none offers nothing |
-| 22b: Sharp pictures on dense screens | Aloha Social scales a picture's preview to at most 800 px a side, and the web app now draws the original where the screen needs more. A picture drawn wider than its preview, in pixels, loads `url` instead of `preview_url` where `meta.original` gives both widths, the original is the wider one and at most 2560 px wide; a GIF keeps its still preview. Elsewhere, and on Mastodon, which serves a preview wide enough, nothing changes |
-| 22c: A post of one to three emoji drawn large | A post whose text is nothing but one to three emoji (flags, keycaps, skin tones, ZWJ and tag sequences, and the post's own custom emoji) is drawn at 2.5 times the text size in the timeline, as Aloha Social's web app and messengers draw a lone emoji. Done on the client, for posts from every server |
-| 21k: Long-form titles | From 0.26.280 a status for an imported ActivityStreams `Article` or `Page` with a name carries `article: {title, type}`, the title plain text of at most 500 characters, which also stays at the top of `content` for clients that do not read the field. Show the title as the post's heading and leave the copy at the top of the content out |
 
 ## Not built
 

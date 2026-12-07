@@ -105,12 +105,51 @@ internal object AppearanceSection : SettingsSection {
     override val order: Int = 50
     override val title: Int = R.string.appearance_title
     override val icon: ImageVector = AlohaIcons.Appearance
+    override val searchTerms: List<Int> = listOf(
+        R.string.appearance_mode,
+        R.string.appearance_mode_system,
+        R.string.appearance_mode_light,
+        R.string.appearance_mode_dark,
+        R.string.appearance_black,
+        R.string.appearance_black_summary,
+        R.string.appearance_contrast,
+        R.string.appearance_contrast_system,
+        R.string.appearance_contrast_standard,
+        R.string.appearance_contrast_high,
+        R.string.appearance_colours,
+        R.string.appearance_colours_server,
+        R.string.appearance_colours_no_server,
+        R.string.appearance_colours_wallpaper,
+        R.string.appearance_colours_app,
+        R.string.appearance_colours_custom,
+        R.string.appearance_accent_per_account,
+        R.string.appearance_accent_per_account_summary,
+        R.string.appearance_accent_coral,
+        R.string.appearance_accent_blue,
+        R.string.appearance_accent_green,
+        R.string.appearance_accent_teal,
+        R.string.appearance_accent_violet,
+        R.string.appearance_accent_pink,
+        R.string.appearance_accent_yellow,
+        R.string.appearance_accent_brown,
+        R.string.app_icon_aloha,
+        R.string.app_icon_ocean,
+        R.string.app_icon_forest,
+        R.string.app_icon_grape,
+        R.string.app_icon_rose,
+        R.string.app_icon_slate,
+        R.string.app_icon_title,
+    )
 
     @Composable
     override fun Content() {
         val viewModel: AppearanceViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
-        AppearanceContent(state, viewModel::change, viewModel::accountAccent)
+        Column {
+            AppearanceContent(state, viewModel::change, viewModel::accountAccent)
+            HorizontalDivider()
+            AppIconChoices()
+        }
     }
 }
 

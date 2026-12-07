@@ -262,6 +262,8 @@
     <string name="status_menu_add_to_collection">Add to collection</string>
     <!-- Takes the reader's own post off their profile without deleting it -->
     <string name="status_menu_archive">Archive</string>
+    <!-- Menu item on the reader's own post: which servers it reached -->
+    <string name="status_menu_delivery">Where it was delivered</string>
     <!-- Menu item on one's own post: change it -->
     <string name="status_menu_edit">Edit</string>
     <!-- Menu item on one's own post: delete it -->
@@ -308,4 +310,70 @@
     <string name="app_terms_conduct">There is no tolerance for objectionable content or abusive behavior. By continuing you agree not to post anything illegal, hateful, harassing or threatening, nor sexual content involving minors, and not to abuse other people.</string>
     <!-- Third paragraph of the terms screen: the tools against what breaks the terms -->
     <string name="app_terms_tools">Every post and every account can be reported to the server\'s moderators, who can remove posts and close accounts, and anyone can be muted or blocked. The terms are in Settings, About, whenever you need them.</string>
+    <!-- Menu item on the reader's own photo post: name the people in it -->
+    <string name="status_menu_tag_people">Who is in this photo</string>
+    <!-- Under a photo post: the one person named in it. %1$s is their name -->
+    <string name="status_tagged_one">With %1$s</string>
+    <!-- Under a photo post: the two people named in it -->
+    <string name="status_tagged_two">With %1$s and %2$s</string>
+    <!-- Under a photo post: the first two people named in it, and how many more -->
+    <plurals name="status_tagged_more">
+        <item quantity="one">With %1$s, %2$s and %3$d more</item>
+        <item quantity="other">With %1$s, %2$s and %3$d more</item>
+    </plurals>
+    <!-- Menu item on the reader's own post: change who may quote it -->
+    <string name="status_menu_quote_policy">Who can quote</string>
+    <!-- Menu item on a post that quotes the reader's own: take the quote back -->
+    <string name="status_menu_detach_quote">Detach my post</string>
+    <!-- Accessibility action of the place under a post: opens the posts tagged with that place -->
+    <string name="status_place_open">Show posts from this place</string>
+    <!-- Title of the dialog that chooses who may reply to a post -->
+    <string name="reply_policy_title">Who can reply</string>
+    <!-- Reply policy: anybody may reply -->
+    <string name="reply_policy_everyone">Anyone</string>
+    <!-- Reply policy: only the kinds of people ticked below may reply -->
+    <string name="reply_policy_some">Only some people</string>
+    <!-- Reply policy: only the post’s author may reply -->
+    <string name="reply_policy_nobody">Nobody but you</string>
+    <!-- Reply audience: the author’s followers -->
+    <string name="reply_policy_followers">Your followers</string>
+    <!-- Reply audience: the people the author follows -->
+    <string name="reply_policy_following">People you follow</string>
+    <!-- Reply audience: the people the post mentions -->
+    <string name="reply_policy_mentioned">People you mention</string>
+    <!-- Button that saves who may reply -->
+    <string name="reply_policy_save">Save</string>
+    <!-- Button that closes the reply dialog without changing anything -->
+    <string name="reply_policy_cancel">Cancel</string>
+    <!-- Menu item on the reader’s own post: change who may reply to it -->
+    <string name="status_menu_reply_policy">Who can reply</string>
+    <!-- Stands in for a reply the author of the conversation hid; tapping it shows the reply -->
+    <string name="status_hidden_by_author">Hidden by the author</string>
+    <!-- Menu item on a reply in the reader’s own conversation: hide it from the conversation -->
+    <string name="status_menu_hide_reply">Hide reply</string>
+    <!-- Menu item on a reply the reader hid from their conversation: show it there again -->
+    <string name="status_menu_unhide_reply">Show reply again</string>
+    <!-- Quiet label on a post that says it was made with AI -->
+    <string name="status_ai_generated">Made with AI</string>
+    <!-- Label on the reader’s reply that the other server has not approved yet -->
+    <string name="status_reply_pending">Waiting for approval</string>
+    <!-- Label on the reader’s reply that the other server did not approve -->
+    <string name="status_reply_rejected">Reply not approved</string>
+    <!-- Post menu item: put this post into a filter -->
+    <string name="status_menu_filter_post">Filter this post</string>
+    <!-- Label under the person's own post while the server converts its video; the post goes out to followers once that is done -->
+    <string name="status_delivery_held">Waiting for the video to finish</string>
+    <!-- Label under the person's own post: how often it was seen. %s is the number, already formatted -->
+    <plurals name="status_views">
+        <item quantity="one">%s view</item>
+        <item quantity="other">%s views</item>
+    </plurals>
+    <!-- Button on an event post that puts the event into the person's Nextcloud Calendar -->
+    <string name="status_event_add_to_nextcloud">Add to Nextcloud Calendar</string>
+    <!-- Menu item: share a post as a picture of it, with a QR code to the post -->
+    <string name="status_menu_share_image">Share as image</string>
+    <!-- On a post shared as a picture, under its content warning, where the words and pictures are left out -->
+    <string name="post_image_warned">The post is behind this warning.</string>
+    <!-- On a post shared as a picture, where its picture is marked sensitive and left out -->
+    <string name="post_image_sensitive">A sensitive picture is left out.</string>
 </resources>

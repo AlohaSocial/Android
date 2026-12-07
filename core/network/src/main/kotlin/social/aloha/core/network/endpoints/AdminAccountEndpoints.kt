@@ -89,6 +89,13 @@ public object AdminAccountEndpoints {
 
     /** Stops forcing every attachment of the account behind a warning. */
     public fun unsensitive(id: String): ApiRequest<AdminAccount> = accountAction(id, "unsensitive")
+
+    /**
+     * Deletes everything the account posted here, for good, and federates a local account's deletion. The
+     * account itself stays: the Nextcloud user is the server's.
+     */
+    public fun deleteContent(id: String): ApiRequest<AdminAccount> =
+        accountRequest(Endpoint("api/v1/admin/accounts/$id", HttpMethod.DELETE))
 }
 
 private fun accountRequest(endpoint: Endpoint) = request(endpoint, AdminAccountDto.serializer()) { it.toDomain() }

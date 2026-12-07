@@ -16,11 +16,23 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import social.aloha.core.model.TimelineSource
 
 class StreamingSocketsTest {
     private val status = """{"id":"9","created_at":"2026-10-06T08:00:00.000Z","content":"<p>Edited</p>",""" +
         """"visibility":"public","account":{"id":"1","username":"alice","acct":"alice","display_name":"Alice",""" +
         """"url":"https://example.test/@alice","avatar":"","created_at":"2026-01-01T00:00:00.000Z"}}"""
+
+    @Test
+    fun `a hashtag, a list and the public timelines subscribe by name, the tag kept as JSON text`() {
+        val tag = checkNotNull(StreamTopic.of(TimelineSource.Hashtag("say \"hi\"")))
+        assertEquals("""{"type":"subscribe","stream":"hashtag","tag":"say \"hi\""}""", subscription(tag, on = true))
+        val list = checkNotNull(StreamTopic.of(TimelineSource.List("7")))
+        assertEquals("""{"type":"unsubscribe","stream":"list","list":"7"}""", subscription(list, on = false))
+        assertNull(StreamTopic.of(TimelineSource.Local))
+        assertNull(StreamTopic.of(TimelineSource.Federated))
+        assertEquals(null, StreamTopic.of(TimelineSource.Home))
+    }
 
     @Test
     fun `each event of the reader's stream is told apart, and what it does not act on is left`() {

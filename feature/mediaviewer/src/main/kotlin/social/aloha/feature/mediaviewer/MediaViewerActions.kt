@@ -11,6 +11,11 @@ internal interface MediaViewerActions {
     fun onClose()
     fun onSave(attachment: MediaAttachment)
     fun onShare(attachment: MediaAttachment)
+
+    /** Whether the reader's Nextcloud is connected, which [onSaveToNextcloud] saves into. */
+    val nextcloud: Boolean get() = false
+
+    fun onSaveToNextcloud(attachment: MediaAttachment) {}
     fun onCopy(attachment: MediaAttachment)
     fun onOpenInBrowser(attachment: MediaAttachment)
     fun onReport()

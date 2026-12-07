@@ -47,6 +47,10 @@ public enum class StatusAction(public val wire: String) {
     /** PeerTube's thumbs-down on a video post, which Aloha Social takes; a 422 on any other post. */
     Dislike("dislike"),
     Undislike("undislike"),
+
+    /** Aloha Social: hides a reply from the conversation of one of the reader's own posts, or shows it again. */
+    HideReply("hide_reply"),
+    UnhideReply("unhide_reply"),
 }
 
 /**
@@ -78,8 +82,11 @@ public object StatusEndpoints {
             dto.takeUnless { it.url == null && it.title.isNullOrEmpty() }?.toDomain()
         }
 
-    public fun context(id: String): ApiRequest<StatusContext> =
-        request(Endpoint("api/v1/statuses/$id/context"), StatusContextDto.serializer()) { it.toDomain() }
+    /** The conversation around [id]; [withHidden] also asks Aloha Social for the replies its author hid. */
+    public fun context(id: String, withHidden: Boolean = false): ApiRequest<StatusContext> = request(
+        Endpoint("api/v1/statuses/$id/context", query = queryOf("with_hidden", "true".takeIf { withHidden })),
+        StatusContextDto.serializer(),
+    ) { it.toDomain() }
 
     public fun history(id: String): ApiRequest<List<StatusEdit>> =
         listRequest(Endpoint("api/v1/statuses/$id/history"), StatusEditDto.serializer()) { it.toDomain() }

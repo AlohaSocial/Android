@@ -8,12 +8,17 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import social.aloha.core.model.AdminAccount
+import social.aloha.core.model.AdminCohort
+import social.aloha.core.model.AdminDimension
+import social.aloha.core.model.AdminDimensionEntry
 import social.aloha.core.model.AdminLink
+import social.aloha.core.model.AdminMeasure
 import social.aloha.core.model.AdminReport
 import social.aloha.core.model.AdminTag
 import social.aloha.core.model.InstanceActivityWeek
 import social.aloha.core.model.ModeratorRole
 import social.aloha.core.model.PublicDomainBlock
+import social.aloha.core.model.ServerRule
 import social.aloha.core.network.decoding.FlexibleIdSerializer
 import social.aloha.core.network.decoding.LenientBoolSerializer
 import social.aloha.core.network.decoding.LenientInstantSerializer
@@ -169,3 +174,83 @@ internal fun AdminTagDto.toDomain(): AdminTag {
         trendable = trendable,
     )
 }
+
+/** A domain block or allow, an IP block or an email-domain block: each names its value differently. */
+@Serializable
+internal data class ServerRuleDto(
+    @Serializable(with = FlexibleIdSerializer::class) val id: String,
+    @Serializable(with = LenientTextSerializer::class) val domain: String? = null,
+    @Serializable(with = LenientTextSerializer::class) val ip: String? = null,
+    @Serializable(with = LenientTextSerializer::class) val severity: String? = null,
+    @Serializable(with = LenientTextSerializer::class) val comment: String? = null,
+)
+
+internal fun ServerRuleDto.toDomain(): ServerRule = ServerRule(
+    id,
+    (domain ?: ip).orEmpty(),
+    comment?.takeIf { it.isNotBlank() } ?: severity?.takeUnless { it == NO_ACCESS }.orEmpty(),
+)
+
+private const val NO_ACCESS = "no_access"
+
+/** A moderator's decision on a hashtag, as `/api/v1/admin/tags` lists them. */
+@Serializable
+internal data class TagDecisionDto(
+    @Serializable(with = LenientTextSerializer::class) val ref: String? = null,
+    @Serializable(with = LenientBoolSerializer::class) val approved: Boolean = true,
+)
+
+/** Every number of a measure arrives as a string. */
+@Serializable
+internal data class MeasureDto(
+    @Serializable(with = LenientTextSerializer::class) val key: String? = null,
+    @Serializable(with = LenientTextSerializer::class) val total: String? = null,
+    @SerialName("previous_total") @Serializable(with = LenientTextSerializer::class)
+    val previousTotal: String? = null,
+    @Serializable(with = LossyListSerializer::class) val data: List<PointDto> = emptyList(),
+)
+
+@Serializable
+internal data class PointDto(
+    @Serializable(with = LenientInstantSerializer::class) val date: Instant? = null,
+    @Serializable(with = LenientTextSerializer::class) val value: String? = null,
+    @Serializable(with = LenientTextSerializer::class) val rate: String? = null,
+)
+
+internal fun MeasureDto.toDomain(): AdminMeasure = AdminMeasure(
+    key = key.orEmpty(),
+    total = total.count(),
+    previousTotal = previousTotal.count(),
+    daily = data.map { it.value.count() },
+)
+
+@Serializable
+internal data class DimensionDto(
+    @Serializable(with = LenientTextSerializer::class) val key: String? = null,
+    @Serializable(with = LossyListSerializer::class) val data: List<DimensionEntryDto> = emptyList(),
+)
+
+@Serializable
+internal data class DimensionEntryDto(
+    @Serializable(with = LenientTextSerializer::class) val key: String? = null,
+    @SerialName("human_key") @Serializable(with = LenientTextSerializer::class) val humanKey: String? = null,
+    @Serializable(with = LenientTextSerializer::class) val value: String? = null,
+)
+
+internal fun DimensionDto.toDomain(): AdminDimension = AdminDimension(
+    key = key.orEmpty(),
+    entries = data.map { AdminDimensionEntry((it.humanKey ?: it.key).orEmpty(), it.value.orEmpty()) },
+)
+
+@Serializable
+internal data class CohortDto(
+    @Serializable(with = LenientInstantSerializer::class) val period: Instant? = null,
+    @Serializable(with = LossyListSerializer::class) val data: List<PointDto> = emptyList(),
+)
+
+internal fun CohortDto.toDomain(): AdminCohort = AdminCohort(
+    period = period ?: Instant.EPOCH,
+    rates = data.map { it.rate?.toDoubleOrNull() ?: 0.0 },
+)
+
+private fun String?.count(): Long = this?.toDoubleOrNull()?.toLong() ?: 0

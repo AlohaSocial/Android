@@ -91,6 +91,9 @@ internal data class FamiliarFollowersDto(
 
 internal fun FamiliarFollowersDto.toDomain(): FamiliarFollowers = FamiliarFollowers(id, accounts.map { it.toDomain() })
 
+/** The people tagged in a photo; one that is neither an account nor a handle is left out. */
+internal object TaggedPeopleSerializer : KSerializer<List<TaggedPerson>> by LossyListSerializer(TaggedPersonSerializer)
+
 /** A tagged person: an account-shaped object, or the bare handle. */
 internal object TaggedPersonSerializer : KSerializer<TaggedPerson> {
     override val descriptor: SerialDescriptor = TaggedPersonDto.serializer().descriptor

@@ -7,6 +7,7 @@ import javax.inject.Inject
 import social.aloha.core.data.Answer
 import social.aloha.core.data.ClientFactory
 import social.aloha.core.data.answer
+import social.aloha.core.model.Account
 import social.aloha.core.model.NotificationPolicy
 import social.aloha.core.model.NotificationRequest
 import social.aloha.core.model.SignedInAccount
@@ -27,6 +28,18 @@ public class NotificationFiltering @Inject constructor(private val clients: Clie
 
     public suspend fun requests(account: SignedInAccount): Answer<List<NotificationRequest>> =
         clients.answer(account, NotificationFilteringEndpoints.requests())
+
+    /** The senders always let through, having been accepted from the requests. */
+    public suspend fun allowed(account: SignedInAccount): Answer<List<Account>> =
+        clients.answer(account, NotificationFilteringEndpoints.allowed())
+
+    /** Lets the policy judge [accountId] again. */
+    public suspend fun disallow(account: SignedInAccount, accountId: String): Answer<Unit> =
+        clients.answer(account, NotificationFilteringEndpoints.disallow(accountId))
+
+    /** Puts the one-time pointer to the policy away for good. */
+    public suspend fun dismissNotice(account: SignedInAccount): Answer<NotificationPolicy> =
+        clients.answer(account, NotificationFilteringEndpoints.dismissNotice())
 
     /** Lets [ids]'s notifications through, all at once where the server can, else one by one. */
     public suspend fun accept(account: SignedInAccount, ids: List<String>): ApiError? = decide(

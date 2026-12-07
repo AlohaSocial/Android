@@ -97,6 +97,8 @@ internal data class NotificationsUiState(
     val trouble: Trouble? = null,
     val filtering: Boolean = false,
     val pendingRequests: Int = 0,
+    /** Whether the server points the reader at the policy, once, until they open it. */
+    val policyNotice: Boolean = false,
     val group: GroupSheet? = null,
     val now: Instant = Instant.EPOCH,
     val askedForPermission: Boolean = false,
@@ -139,6 +141,7 @@ internal class NotificationsViewModel @Inject constructor(
         val loadedOnce: Boolean = false,
         val loadingOlder: Boolean = false,
         val pendingRequests: Int = 0,
+        val policyNotice: Boolean = false,
         val group: GroupSheet? = null,
         val notice: Int? = null,
     ) {
@@ -236,6 +239,7 @@ internal class NotificationsViewModel @Inject constructor(
                 trouble = accounts.firstNotNullOfOrNull { control.parts[it.id]?.trouble },
                 filtering = inUse?.capabilities?.notificationPolicy == true,
                 pendingRequests = control.pendingRequests,
+                policyNotice = control.policyNotice,
                 group = control.group,
                 now = now,
                 askedForPermission = asked,
@@ -440,8 +444,9 @@ internal class NotificationsViewModel @Inject constructor(
         read?.forEach { (account, newest) -> repository.markRead(account, newest) }
         val inUse = shownNow.first()
         if (asked && inUse.capabilities.notificationPolicy) {
-            val pending = (filtering.policy(inUse) as? Answer.Got)?.value?.summary?.pendingRequestsCount ?: 0
-            control.update { it.copy(pendingRequests = pending) }
+            val policy = (filtering.policy(inUse) as? Answer.Got)?.value
+            val pending = policy?.summary?.pendingRequestsCount ?: 0
+            control.update { it.copy(pendingRequests = pending, policyNotice = policy?.notice == true) }
         }
     }
 
@@ -545,8 +550,12 @@ private fun OwnedNotification.toRow(accounts: List<SignedInAccount>, marker: Str
     )
 }
 
-private fun Set<NotificationKind>.expanded(): Set<NotificationKind> = if (NotificationKind.Follow in this) {
-    this + NotificationKind.FollowRequest + NotificationKind.StarterPackJoined
-} else {
-    this
-}
+/** The kinds a chip asks for: its own and the ones that read alike. */
+private fun Set<NotificationKind>.expanded(): Set<NotificationKind> =
+    flatMapTo(mutableSetOf()) { KINDS_ALIKE[it].orEmpty() + it }
+
+private val KINDS_ALIKE = mapOf(
+    NotificationKind.Follow to setOf(NotificationKind.FollowRequest, NotificationKind.StarterPackJoined),
+    NotificationKind.Mention to setOf(NotificationKind.StoryComment, NotificationKind.Tagged),
+    NotificationKind.Favourite to setOf(NotificationKind.StoryReaction),
+)

@@ -76,7 +76,7 @@ internal fun StatusBody(
             LinkCard(card) { openCard(context, card, actions) }
         }
         row.quote?.let { QuoteCard(it) { actions.onOpen(it.statusId) } }
-        row.event?.let { EventCard(it, row.url, now, actions) }
+        row.event?.let { EventCard(it, row.url, now, actions, nextcloudImport(row, actions)) }
         StatusExtras(row, canReact, actions)
     }
 }
@@ -171,7 +171,7 @@ private fun StatusExtras(row: StatusRowUi, canReact: Boolean, actions: StatusAct
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    MetaChips(row)
+    MetaChips(row, onPlace = { actions.onLink(RichLinkTarget.Place(it.id, it.label)) })
     if (canReact || row.reactions.isNotEmpty()) ReactionRow(row, canReact, actions)
 }
 

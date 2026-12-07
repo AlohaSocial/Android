@@ -29,6 +29,7 @@ import kotlinx.serialization.Serializable
 import social.aloha.wear.auth.SignInRoute
 import social.aloha.wear.auth.WatchAccounts
 import social.aloha.wear.social.HomeRoute
+import social.aloha.wear.social.MessagesRoute
 import social.aloha.wear.social.NotificationsRoute
 import social.aloha.wear.social.PostRoute
 import social.aloha.wear.social.SocialLinks
@@ -58,6 +59,9 @@ private data class PostKey(val id: String) : NavKey
 @Serializable
 private data object AccountKey : NavKey
 
+@Serializable
+private data object MessagesKey : NavKey
+
 @HiltViewModel
 internal class WearAppViewModel @Inject constructor(accounts: WatchAccounts) : ViewModel() {
     /** Whether the watch is signed in; nothing until the vault was read, so sign-in never flashes up first. */
@@ -78,6 +82,7 @@ private fun WearApp(viewModel: WearAppViewModel = hiltViewModel()) {
         onPost = { backStack.add(PostKey(it)) },
         onNotifications = { backStack.add(NotificationsKey) },
         onAccount = { backStack.add(AccountKey) },
+        onMessages = { backStack.add(MessagesKey) },
     )
     NavDisplay(
         backStack = backStack,
@@ -92,6 +97,7 @@ private fun WearApp(viewModel: WearAppViewModel = hiltViewModel()) {
             entry<NotificationsKey> { NotificationsRoute(links.onPost) }
             entry<PostKey> { PostRoute(it.id) }
             entry<AccountKey> { SignInRoute() }
+            entry<MessagesKey> { MessagesRoute(links.onPost) }
         },
     )
 }

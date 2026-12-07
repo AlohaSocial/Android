@@ -5,7 +5,7 @@ package social.aloha.core.data.sync
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import java.io.Closeable
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -29,8 +29,11 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import social.aloha.core.model.Conversation
 import social.aloha.core.model.ServerCapabilities
+import social.aloha.core.model.TimelineSource
 import social.aloha.core.network.streaming.StreamEvent
 import social.aloha.core.network.streaming.StreamListener
+import social.aloha.core.network.streaming.StreamSocket
+import social.aloha.core.network.streaming.StreamTopic
 import social.aloha.core.network.streaming.UserSockets
 import social.aloha.core.testing.SignedInFixture
 import social.aloha.core.testing.StatusSamples
@@ -46,12 +49,20 @@ class UserStreamTest {
 
     @Volatile
     private var asked: Pair<String, String>? = null
+    private val followed = CopyOnWriteArrayList<Pair<StreamTopic, Boolean>>()
     private val sockets = UserSockets { url, token, heard ->
         asked = url to token
         listener = heard
-        Closeable { heard.onClosed(null) }
+        object : StreamSocket {
+            override fun close() = heard.onClosed(null)
+
+            override fun follow(topic: StreamTopic, on: Boolean) {
+                followed += topic to on
+            }
+        }
     }
-    private val stream = UserStream(fixture.accounts, sockets, fixture.statuses, fixture.filters, TimelineSignals())
+    private val signals = TimelineSignals()
+    private val stream = UserStream(fixture.accounts, sockets, fixture.statuses, fixture.filters, signals)
 
     @After
     fun close() {
@@ -113,6 +124,25 @@ class UserStreamTest {
             assertEquals(account.id, counted.await())
             assertEquals(account.id to conversation, changed.await())
         }
+    }
+
+    @Test
+    fun `the socket follows the stream of the timeline on screen, and lets it go when it leaves`() = runBlocking {
+        val base = "https://stream.test/"
+        val account = fixture.signIn(
+            base.toHttpUrl(),
+            ServerCapabilities.minimal(base).copy(streamingUrl = "wss://stream.test"),
+        )
+        scope.launch { stream.keepOpen(MutableStateFlow(true), MutableStateFlow(true)) }
+        withTimeout(5.seconds) { while (listener == null) yield() }
+        val tag = account.id to TimelineSource.Hashtag("cats")
+        signals.noteWatched(account.id to TimelineSource.Home, on = true)
+        signals.noteWatched(tag, on = true)
+        withTimeout(5.seconds) { while (followed.isEmpty()) yield() }
+        signals.noteWatched(tag, on = false)
+        val topic = StreamTopic("hashtag", "tag" to "cats")
+        withTimeout(5.seconds) { while (followed.size < 2) yield() }
+        assertEquals(listOf(topic to true, topic to false), followed.toList())
     }
 
     @Test

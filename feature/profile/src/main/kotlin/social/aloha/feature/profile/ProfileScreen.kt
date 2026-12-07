@@ -55,6 +55,7 @@ import social.aloha.core.data.timeline.ProfileSync
 import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.designsystem.AlohaSpacing
 import social.aloha.core.model.MediaCollection
+import social.aloha.core.navigation.PeopleKind
 import social.aloha.core.ui.EmptyState
 import social.aloha.core.ui.ListProgress
 import social.aloha.core.ui.ListSection
@@ -328,6 +329,14 @@ private fun Menu(state: ProfileUiState, actions: ProfileScreenActions, ask: (Ask
                     onClick = {
                         open = false
                         actions.onReport()
+                    },
+                )
+            } else {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.profile_featured_people)) },
+                    onClick = {
+                        open = false
+                        actions.onPeople(PeopleKind.Featured)
                     },
                 )
             }

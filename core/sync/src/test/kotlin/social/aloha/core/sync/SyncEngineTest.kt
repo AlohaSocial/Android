@@ -6,7 +6,6 @@ package social.aloha.core.sync
 import android.content.Context
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.test.core.app.ApplicationProvider
-import java.io.Closeable
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -50,6 +49,7 @@ import social.aloha.core.model.SignedInAccount
 import social.aloha.core.network.ApiError
 import social.aloha.core.network.streaming.StreamEvent
 import social.aloha.core.network.streaming.StreamListener
+import social.aloha.core.network.streaming.StreamSocket
 import social.aloha.core.network.streaming.UserSockets
 import social.aloha.core.testing.InMemoryDataStore
 import social.aloha.core.testing.SignedInFixture
@@ -112,7 +112,7 @@ class SyncEngineTest {
 
     private val sockets = UserSockets { _, _, listener ->
         streamListener = listener
-        Closeable { listener.onClosed(null) }
+        StreamSocket { listener.onClosed(null) }
     }
 
     // what the listener answers: false for one that could not finish

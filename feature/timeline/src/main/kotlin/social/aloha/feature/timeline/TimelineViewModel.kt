@@ -123,7 +123,7 @@ internal class TimelineViewModel @AssistedInject constructor(
 
         is TimelineFeed.Mode -> storedSettings.map { it.copy(showBoosts = true, showReplies = true) }
 
-        is TimelineFeed.Tag, is TimelineFeed.List -> flowOf(AccountSettings())
+        is TimelineFeed.Tag, is TimelineFeed.List, is TimelineFeed.Titled -> flowOf(AccountSettings())
 
         // what home hid from its chips, its pinned live feeds still hide
         is TimelineFeed.Pinned -> if (feed.source in LIVE) storedSettings else flowOf(AccountSettings())
@@ -233,10 +233,10 @@ internal class TimelineViewModel @AssistedInject constructor(
         ->
         TimelineUiState(
             source = sourceOf(account, settings),
-            sources = if (feed is TimelineFeed.Tag || feed is TimelineFeed.List || feed is TimelineFeed.Pinned) {
-                emptyList()
-            } else {
+            sources = if (feed == TimelineFeed.Home || feed is TimelineFeed.Mode) {
                 homeSources(account.capabilities)
+            } else {
+                emptyList()
             },
             items = shown.items,
             loadedOnce = paging.loadedOnce,
@@ -281,6 +281,7 @@ internal class TimelineViewModel @AssistedInject constructor(
                         shownFor = account.id
                         signals.noteShown(account.id, isShown = true)
                     }
+                    if (shownFor != null) watch(account.id to key.source)
                     prefetchedFrom = -1
                     rows.clear()
                     scheduleRestore(account, key)
@@ -299,6 +300,15 @@ internal class TimelineViewModel @AssistedInject constructor(
 
     private var shownFor: String? = null
 
+    private var streamed: Pair<String, TimelineSource>? = null
+
+    /** The timeline on screen whose own stream the socket follows; null when none is. */
+    private fun watch(timeline: Pair<String, TimelineSource>?) {
+        streamed?.let { signals.noteWatched(it, on = false) }
+        streamed = timeline
+        timeline?.let { signals.noteWatched(it, on = true) }
+    }
+
     /**
      * The screen came into view or left it. Coming into view refreshes unless this timeline fetched
      * within the last minute; while in view, the poll keeps it fresh.
@@ -306,10 +316,16 @@ internal class TimelineViewModel @AssistedInject constructor(
     override fun onShown(isShown: Boolean) {
         if (isShown) {
             shownFor = account.value?.id?.also { signals.noteShown(it, isShown = true) }
-            viewModelScope.launch { current()?.let { (account, key) -> pager.refreshIfStale(account, key) } }
+            viewModelScope.launch {
+                current()?.let { (account, key) ->
+                    if (shownFor != null) watch(account.id to key.source)
+                    pager.refreshIfStale(account, key)
+                }
+            }
         } else {
             shownFor?.let { signals.noteShown(it, isShown = false) }
             shownFor = null
+            watch(null)
         }
     }
 
@@ -344,7 +360,7 @@ internal class TimelineViewModel @AssistedInject constructor(
     override fun onSource(source: TimelineSource) = when (feed) {
         TimelineFeed.Home -> updateSettings { it.copy(homeSource = source) }
         is TimelineFeed.Mode -> updateSettings { it.copy(modeSources = it.modeSources + (feed.mode.key to source)) }
-        is TimelineFeed.Tag, is TimelineFeed.List, is TimelineFeed.Pinned -> Unit
+        is TimelineFeed.Tag, is TimelineFeed.List, is TimelineFeed.Pinned, is TimelineFeed.Titled -> Unit
     }
 
     override fun onShowBoosts(show: Boolean) = updateSettings { it.copy(showBoosts = show) }
@@ -461,6 +477,8 @@ internal class TimelineViewModel @AssistedInject constructor(
         is TimelineFeed.Mode -> settings.modeSources[feed.mode.key].served(account)
 
         is TimelineFeed.Pinned -> feed.source
+
+        is TimelineFeed.Titled -> feed.source
     }
 
     private fun TimelineSource?.served(account: SignedInAccount): TimelineSource =

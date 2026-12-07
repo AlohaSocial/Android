@@ -64,6 +64,13 @@ internal object PrivacySection : SettingsSection {
     override val order: Int = 370
     override val title: Int = R.string.privacy_title
     override val icon: ImageVector = AlohaIcons.VisibilityPrivate
+    override val searchTerms: List<Int> = listOf(
+        R.string.privacy_lock,
+        R.string.privacy_lock_summary,
+        R.string.privacy_lock_needs_screen_lock,
+        R.string.privacy_lock_after,
+        R.string.privacy_lock_immediately,
+    )
 
     @Composable
     override fun Content() {

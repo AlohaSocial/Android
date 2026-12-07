@@ -20,6 +20,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import social.aloha.core.data.compose.DraftPost
 import social.aloha.core.data.compose.Outbox
+import social.aloha.core.navigation.AppIntents
 
 /**
  * Sends each account's queued posts, oldest first, once there is a network: one unique chain of work
@@ -71,7 +72,7 @@ public class PostQueue @Inject constructor(
         private val BACKOFF: Duration = Duration.ofSeconds(30)
 
         internal fun openDraft(context: Context, accountId: String, draftId: String?): PendingIntent? {
-            val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
+            val launch = AppIntents.launcher(context) ?: return null
             val intent = launch.setAction(ACTION_OPEN_DRAFT)
                 .putExtra(EXTRA_ACCOUNT, accountId)
                 .putExtra(EXTRA_DRAFT, draftId)

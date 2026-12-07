@@ -68,6 +68,33 @@ class NextcloudFilesTest {
     private fun listed(folder: String) = runBlocking { files.list(account, folder) }
 
     @Test
+    fun `an original is fetched whole within the limit, and refused once it goes past it`() {
+        val origin = MockWebServer().apply {
+            dispatcher = object : mockwebserver3.Dispatcher() {
+                override fun dispatch(request: mockwebserver3.RecordedRequest) =
+                    mockwebserver3.MockResponse.Builder().code(200).body("x".repeat(100)).build()
+            }
+            start()
+        }
+        val into = java.io.File.createTempFile("original", null).apply { deleteOnExit() }
+        val url = origin.url("/media/1.png").toString()
+        assertTrue(runBlocking { files.fetch(url, into, limit = 1_000) } is ApiResult.Success)
+        assertEquals(100L, into.length())
+        assertTrue(runBlocking { files.fetch(url, into, limit = 10) } is ApiResult.Failure)
+        origin.close()
+    }
+
+    @Test
+    fun `each missing folder on the way is made, one already there counting as made`() {
+        connected()
+        val top = "/remote.php/dav/files/alice/Aloha%20Social/"
+        dav.answer("MKCOL", top, 405)
+        dav.answer("MKCOL", top + "Saved/", 201)
+        assertTrue(runBlocking { files.makeFolders(account, "Aloha Social/Saved") } is ApiResult.Success)
+        assertEquals(listOf(top, top + "Saved/"), dav.asked.filter { it.method == "MKCOL" }.map { it.url.encodedPath })
+    }
+
+    @Test
     fun `a folder lists its files and folders, names decoded, and says what may be done in it`() {
         connected()
         val folder = (listed("Aloha fixtures") as ApiResult.Success).value
@@ -106,6 +133,30 @@ class NextcloudFilesTest {
         assertEquals(
             listOf("/remote.php/dav/files/jane%20doe/", "/remote.php/dav/files/jane%20doe/"),
             dav.asked.filter { it.method == "PROPFIND" }.map { it.url.encodedPath },
+        )
+    }
+
+    @Test
+    fun `a text file is written with its type, read back, and deleted, one already gone counting as deleted`() {
+        connected()
+        val path = "/remote.php/dav/files/alice/Aloha%20Social/Drafts/A.json"
+        dav.handler = { request ->
+            when (request.method) {
+                "PUT" -> mockwebserver3.MockResponse.Builder().code(201).addHeader("ETag", "\"e7\"").build()
+                "GET" -> mockwebserver3.MockResponse.Builder().code(200).body("{}").build()
+                else -> null
+            }.takeIf { request.url.encodedPath == path }
+        }
+        val written = runBlocking { files.write(account, "Aloha Social/Drafts/A.json", "{}", "application/json") }
+        assertEquals(ApiResult.Success("e7"), written)
+        val put = dav.asked.single { it.method == "PUT" }
+        assertEquals("application/json; charset=utf-8", put.headers["Content-Type"])
+        assertEquals(BASIC, put.headers["Authorization"])
+        assertEquals(ApiResult.Success("{}"), runBlocking { files.read(account, "Aloha Social/Drafts/A.json") })
+        assertEquals(ApiResult.Success(Unit), runBlocking { files.delete(account, "Aloha Social/Drafts/A.json") })
+        assertEquals(
+            ApiResult.Failure(ApiError.UnsafePath("../A.json")),
+            runBlocking { files.read(account, "../A.json") },
         )
     }
 

@@ -46,6 +46,7 @@ internal data class NotificationPolicyDto(
     @SerialName("for_private_mentions") val forPrivateMentions: String? = null,
     @SerialName("for_limited_accounts") val forLimitedAccounts: String? = null,
     @Serializable(with = PolicySummaryOrNull::class) val summary: NotificationPolicySummaryDto? = null,
+    val notice: Boolean? = null,
 )
 
 @Serializable
@@ -85,6 +86,7 @@ internal fun NotificationPolicyDto.toDomain(): NotificationPolicy = Notification
     forPrivateMentions = PolicyDecision.fromWire(forPrivateMentions),
     forLimitedAccounts = PolicyDecision.fromWire(forLimitedAccounts),
     summary = summary?.let { NotificationPolicySummary(it.pendingRequestsCount, it.pendingNotificationsCount) },
+    notice = notice == true,
 )
 
 internal fun NotificationRequestDto.toDomain(): NotificationRequest =

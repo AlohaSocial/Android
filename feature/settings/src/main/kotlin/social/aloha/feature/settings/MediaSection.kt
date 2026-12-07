@@ -117,6 +117,20 @@ internal object MediaSection : SettingsSection {
     override val order: Int = 150
     override val title: Int = R.string.media_title
     override val icon: ImageVector = AlohaIcons.Photos
+    override val searchTerms: List<Int> = listOf(
+        R.string.media_sensitive_blur,
+        R.string.media_sensitive_show,
+        R.string.media_sensitive_hide,
+        R.string.media_sensitive,
+        R.string.media_sensitive_refused,
+        R.string.media_start_muted,
+        R.string.media_start_muted_summary,
+        R.string.media_loop_shorts,
+        R.string.media_autoplay_mobile,
+        R.string.media_autoplay_mobile_summary,
+        R.string.media_full_pictures,
+        R.string.media_full_pictures_summary,
+    )
 
     @Composable
     override fun Content() {

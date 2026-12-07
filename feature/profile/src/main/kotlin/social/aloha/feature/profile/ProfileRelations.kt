@@ -62,6 +62,9 @@ internal fun RelationItems(
         item(R.string.profile_notify, relation.notifying) {
             actions.onChange(RelationshipChange.Follow(relation.showingReblogs, !relation.notifying))
         }
+        item(R.string.profile_feature, relation.endorsed) {
+            actions.onChange(RelationshipChange.Feature(!relation.endorsed))
+        }
         item(R.string.profile_lists) {
             actions.onLists()
             ask(Asking.Lists)

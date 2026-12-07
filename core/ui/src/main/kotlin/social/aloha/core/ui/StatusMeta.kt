@@ -46,28 +46,78 @@ import coil3.compose.AsyncImage
 import java.text.NumberFormat
 import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.designsystem.AlohaSpacing
+import social.aloha.core.model.AllowedInteractions
 import social.aloha.core.model.AttachmentKind
 import social.aloha.core.model.Card
 import social.aloha.core.model.MediaAttachment
 import social.aloha.core.model.Poll
 import social.aloha.core.model.Reaction
+import social.aloha.core.model.ReplyApproval
 import social.aloha.core.model.SensitiveMediaPolicy
+import social.aloha.core.model.StatusPlace
 
-/** The place and archive marks under a post: facts about it, not controls. */
+/**
+ * The place, tagged people, archive, AI and reply approval marks under a post; the place opens its posts
+ * through [onPlace].
+ */
 @Composable
-internal fun MetaChips(row: StatusRowUi) {
+internal fun MetaChips(row: StatusRowUi, onPlace: (StatusPlace) -> Unit = {}) {
+    if (!row.hasMeta) return
     val place = row.place
-    if (place == null && !row.archived) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AlohaSpacing.xs)) {
-        // facts about the post, not controls: labels rather than chips that do nothing when tapped
-        if (place != null) MetaLabel(AlohaIcons.Place, place.label)
+        if (place != null) {
+            val open = stringResource(R.string.status_place_open)
+            MetaLabel(AlohaIcons.Place, place.label, Modifier.clickable(onClickLabel = open) { onPlace(place) })
+        }
+        taggedText(row.tagged)?.let { MetaLabel(AlohaIcons.Members, it) }
         if (row.archived) MetaLabel(AlohaIcons.Archived, stringResource(R.string.status_archived))
+        if (row.marks.aiGenerated) MetaLabel(AlohaIcons.Intelligence, stringResource(R.string.status_ai_generated))
+        approvalLabel(row.marks.approval)?.let { MetaLabel(AlohaIcons.Reply, stringResource(it)) }
+        if (row.marks.held) MetaLabel(AlohaIcons.Schedule, stringResource(R.string.status_delivery_held))
+        viewsText(row.marks.views)?.let { MetaLabel(AlohaIcons.Statistics, it) }
     }
 }
 
+private val StatusRowUi.hasMeta: Boolean
+    get() = place != null || tagged.isNotEmpty() || archived || marks.labelled
+
+/** "12 views", where the reader sees counts; null otherwise. */
 @Composable
-private fun MetaLabel(icon: ImageVector, text: String) {
+private fun viewsText(views: Int?): String? = views?.takeIf { LocalReadingStyle.current.showCounts }?.let {
+    pluralStringResource(R.plurals.status_views, it, NumberFormat.getIntegerInstance().format(it))
+}
+
+private fun approvalLabel(approval: ReplyApproval?): Int? = when (approval) {
+    ReplyApproval.Pending -> R.string.status_reply_pending
+    ReplyApproval.Rejected -> R.string.status_reply_rejected
+    ReplyApproval.Approved, null -> null
+}
+
+/** The marks [MetaChips] shows under a post, as a screen reader says them. */
+@Composable
+internal fun spokenMeta(row: StatusRowUi): List<String> = listOfNotNull(
+    taggedText(row.tagged),
+    row.place?.let { stringResource(R.string.status_place, it.label) },
+    stringResource(R.string.status_archived).takeIf { row.archived },
+    stringResource(R.string.status_ai_generated).takeIf { row.marks.aiGenerated },
+    approvalLabel(row.marks.approval)?.let { stringResource(it) },
+    stringResource(R.string.status_delivery_held).takeIf { row.marks.held },
+    viewsText(row.marks.views),
+)
+
+/** Who is in a post's pictures: "With Ana", or the first two names and how many more; null for nobody. */
+@Composable
+internal fun taggedText(names: List<String>): String? = when (names.size) {
+    0 -> null
+    1 -> stringResource(R.string.status_tagged_one, names[0])
+    2 -> stringResource(R.string.status_tagged_two, names[0], names[1])
+    else -> pluralStringResource(R.plurals.status_tagged_more, names.size - 2, names[0], names[1], names.size - 2)
+}
+
+@Composable
+private fun MetaLabel(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
     Surface(
+        modifier = Modifier.clip(MaterialTheme.shapes.small).then(modifier),
         shape = MaterialTheme.shapes.small,
         border = BorderStroke(Dp.Hairline, MaterialTheme.colorScheme.outline),
         color = Color.Transparent,

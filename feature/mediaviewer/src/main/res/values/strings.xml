@@ -48,4 +48,10 @@
     <string name="viewer_bookmark">Bookmark</string>
     <!-- Viewer button, on a post the reader bookmarked -->
     <string name="viewer_unbookmark">Remove bookmark</string>
+    <!-- Media viewer menu item: save the original picture or video into the person's Nextcloud Files -->
+    <string name="viewer_save_nextcloud">Save to Nextcloud</string>
+    <!-- Shown once the file is on its way into Nextcloud Files; the upload notification shows its progress -->
+    <string name="viewer_saving_nextcloud">Saving to “Aloha Social/Saved” in your Nextcloud…</string>
+    <!-- Shown when the file could not be fetched or the Nextcloud folder not made -->
+    <string name="viewer_save_nextcloud_failed">Couldn’t save to Nextcloud. Try again later.</string>
 </resources>

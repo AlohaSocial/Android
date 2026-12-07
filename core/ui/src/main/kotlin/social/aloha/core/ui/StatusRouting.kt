@@ -30,6 +30,27 @@ public sealed interface ComposerStart {
     public data class Quote(val statusId: String) : ComposerStart
 }
 
+/** A page reached from a post that only some servers have. */
+public sealed interface StatusExtra {
+    /** The reader's collections, to put their post [statusId] into. */
+    public data class AddToCollection(val statusId: String) : StatusExtra
+
+    /** Where the reader's own post [statusId] was delivered, server by server. */
+    public data class Delivery(val statusId: String) : StatusExtra
+
+    /** Who is in the pictures of the reader's own post [statusId], named by its author. */
+    public data class TagPeople(val statusId: String) : StatusExtra
+
+    /** The public posts tagged with the place [id], called [name]. */
+    public data class Place(val id: String, val name: String) : StatusExtra
+
+    /** The reader's filters, to put post [statusId] into. */
+    public data class FilterPost(val statusId: String) : StatusExtra
+
+    /** Puts the event of post [statusId] into the reader's Nextcloud Calendar. */
+    public data class EventImport(val statusId: String) : StatusExtra
+}
+
 /** Where a post sends the person: its thread, a profile by id or handle, a hashtag, or a reply to it. */
 public interface StatusNavigation {
     /** The thread of [statusId]; with [history], the post's edits open over it. */
@@ -54,8 +75,8 @@ public interface StatusNavigation {
     /** A report about account [accountId], known as [handle], about its post [statusId] when given. */
     public fun report(accountId: String, handle: String, statusId: String?)
 
-    /** The reader's collections, to put their post [statusId] into; only a server with collections offers it. */
-    public fun addToCollection(statusId: String) {}
+    /** A page about a post or what it carries, which only some servers have. */
+    public fun openExtra(extra: StatusExtra) {}
 
     /**
      * The media viewer on a post's [index]th attachment; without one, the post. [accountId] names the account
@@ -114,13 +135,14 @@ private class ThreadRoutedActions(context: Context, private val navigation: () -
 }
 
 /**
- * Where a link in rich text leads: a profile, a hashtag, or a web address. Someone named under another
+ * Where a link leads: a profile, a hashtag, a place, or a web address. Someone named under another
  * server's name ([namingFrom]) opens by their handle, never by that server's id.
  */
 public fun StatusNavigation.openLink(target: RichLinkTarget): Unit = when (target) {
     is RichLinkTarget.Mention -> openProfile(target.accountId?.takeUnless(::isElsewhere), target.acct)
     is RichLinkTarget.Hashtag -> openTag(target.name)
     is RichLinkTarget.Web -> openWeb(target.url)
+    is RichLinkTarget.Place -> openExtra(StatusExtra.Place(target.id, target.name))
 }
 
 /** A delete the person asked for, of [row]; with [redraft] the post is written again after. */
@@ -134,7 +156,8 @@ public data class DeleteRequest(val row: StatusRowUi, val redraft: Boolean)
  * @param onDeleteAsked the person asked to delete a post, or to write it again, which the screen
  *   confirms first.
  * @param hasCollections whether the reader's server keeps collections, which the reader's own posts can go into.
- * @param archive whether the reader's server archives posts: takes them off the profile, deleting nothing.
+ * @param alohaSocial whether the reader's server is Aloha Social, which archives the reader's own posts (off the
+ *   profile, deleting nothing) and reports where they were delivered.
  */
 public abstract class RoutedStatusActions(
     private val context: Context,
@@ -142,7 +165,7 @@ public abstract class RoutedStatusActions(
     private val onCopied: () -> Unit,
     private val onDeleteAsked: (DeleteRequest) -> Unit,
     private val hasCollections: () -> Boolean = { false },
-    private val archive: () -> Boolean = { false },
+    private val alohaSocial: () -> Boolean = { false },
 ) : StatusActions {
     override val quotes: Boolean get() = true
 
@@ -152,12 +175,24 @@ public abstract class RoutedStatusActions(
         get() = buildSet {
             addAll(SHARED)
             if (hasCollections()) add(StatusMenuItem.AddToCollection)
-            if (archive()) add(StatusMenuItem.Archive)
+            if (alohaSocial()) addAll(ALOHA_SOCIAL)
             if (navigation().newWindow != null) add(StatusMenuItem.OpenInNewWindow)
         }
 
-    /** Archives the reader's own post; only offered where [archive] says the server can. */
+    /** Archives the reader's own post; only offered where [alohaSocial] says the server can. */
     public open fun onArchive(row: StatusRowUi) {}
+
+    /** Asks who may quote the reader's own post from now on; only offered where [alohaSocial] says the server can. */
+    public open fun onQuotePolicy(row: StatusRowUi) {}
+
+    /** Asks who may reply to the reader's own post from now on; only offered where [alohaSocial] says it can. */
+    public open fun onReplyPolicy(row: StatusRowUi) {}
+
+    /** Hides the reply [row] from the conversation of the reader's own post, or shows it again. */
+    public open fun onHideReply(row: StatusRowUi) {}
+
+    /** Asks to detach the reader's own post from [row], which quotes it; only where [alohaSocial] says it can. */
+    public open fun onDetachQuote(row: StatusRowUi) {}
 
     public abstract fun onMute(row: StatusRowUi)
 
@@ -184,6 +219,8 @@ public abstract class RoutedStatusActions(
         when (item) {
             StatusMenuItem.Share -> url?.let { shareLink(context, it) }
 
+            StatusMenuItem.ShareImage -> sharePostImage(context, row)
+
             StatusMenuItem.CopyLink -> url?.let {
                 copyLink(context, it)
                 onCopied()
@@ -203,9 +240,25 @@ public abstract class RoutedStatusActions(
 
             StatusMenuItem.Report -> navigation().report(row.author.id, row.author.handle, row.statusId)
 
-            StatusMenuItem.AddToCollection -> navigation().addToCollection(row.statusId)
+            StatusMenuItem.AddToCollection -> navigation().openExtra(StatusExtra.AddToCollection(row.statusId))
 
             StatusMenuItem.Archive -> onArchive(row)
+
+            StatusMenuItem.Delivery -> navigation().openExtra(StatusExtra.Delivery(row.statusId))
+
+            StatusMenuItem.FilterPost -> navigation().openExtra(StatusExtra.FilterPost(row.statusId))
+
+            StatusMenuItem.ImportEvent -> navigation().openExtra(StatusExtra.EventImport(row.statusId))
+
+            StatusMenuItem.TagPeople -> navigation().openExtra(StatusExtra.TagPeople(row.statusId))
+
+            StatusMenuItem.QuotePolicy -> onQuotePolicy(row)
+
+            StatusMenuItem.ReplyPolicy -> onReplyPolicy(row)
+
+            StatusMenuItem.HideReply -> onHideReply(row)
+
+            StatusMenuItem.DetachQuote -> onDetachQuote(row)
 
             StatusMenuItem.OpenInNewWindow -> navigation().newWindow?.invoke(row.statusId, null)
 
@@ -216,6 +269,7 @@ public abstract class RoutedStatusActions(
 
 private val SHARED = setOf(
     StatusMenuItem.Share,
+    StatusMenuItem.ShareImage,
     StatusMenuItem.CopyLink,
     StatusMenuItem.OpenInBrowser,
     StatusMenuItem.MuteConversation,
@@ -223,7 +277,19 @@ private val SHARED = setOf(
     StatusMenuItem.Edit,
     StatusMenuItem.Redraft,
     StatusMenuItem.Delete,
+    StatusMenuItem.FilterPost,
     StatusMenuItem.Report,
+)
+
+private val ALOHA_SOCIAL = setOf(
+    StatusMenuItem.Archive,
+    StatusMenuItem.Delivery,
+    StatusMenuItem.TagPeople,
+    StatusMenuItem.QuotePolicy,
+    StatusMenuItem.ReplyPolicy,
+    StatusMenuItem.HideReply,
+    StatusMenuItem.DetachQuote,
+    StatusMenuItem.ImportEvent,
 )
 
 /**

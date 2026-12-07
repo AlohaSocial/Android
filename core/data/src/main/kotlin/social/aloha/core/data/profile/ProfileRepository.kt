@@ -48,6 +48,9 @@ public sealed interface RelationshipChange {
 
     public data object Unblock : RelationshipChange
 
+    /** Features them on the reader's own profile, or with [featured] false stops featuring them. */
+    public data class Feature(val featured: Boolean) : RelationshipChange
+
     /** Makes them stop following the reader, without blocking them. */
     public data object RemoveFollower : RelationshipChange
 
@@ -98,12 +101,22 @@ public class ProfileRepository @Inject constructor(
             reader,
             when (change) {
                 is RelationshipChange.Follow -> AccountEndpoints.follow(id, change.reblogs, change.notify)
+
                 RelationshipChange.Unfollow -> AccountEndpoints.action(id, AccountAction.Unfollow)
+
                 is RelationshipChange.Mute -> AccountEndpoints.mute(id, change.notifications, change.durationSeconds)
+
                 RelationshipChange.Unmute -> AccountEndpoints.action(id, AccountAction.Unmute)
+
                 RelationshipChange.Block -> AccountEndpoints.action(id, AccountAction.Block)
+
                 RelationshipChange.Unblock -> AccountEndpoints.action(id, AccountAction.Unblock)
+
                 RelationshipChange.RemoveFollower -> AccountEndpoints.action(id, AccountAction.RemoveFromFollowers)
+
+                is RelationshipChange.Feature ->
+                    AccountEndpoints.action(id, if (change.featured) AccountAction.Endorse else AccountAction.Unendorse)
+
                 is RelationshipChange.Note -> ProfileEndpoints.setNote(id, change.text)
             },
         ).also { answer ->
@@ -188,15 +201,13 @@ public class ProfileRepository @Inject constructor(
     public suspend fun untagMe(reader: SignedInAccount, statusId: String): Answer<Unit> =
         clients.answer(reader, ProfileEndpoints.untagMe(statusId))
 
-    /** Followers or following, a page at a time along the server's `Link` header. */
+    /** A list of accounts such as followers, a page at a time along the server's `Link` header. */
     public suspend fun people(
         reader: SignedInAccount,
-        id: String,
-        followers: Boolean,
+        request: ApiRequest<List<Account>>,
         next: HttpUrl?,
     ): Answer<AccountPage> {
         val client = clients.forAccount(reader) ?: return Answer.Missed(ApiError.NotFound)
-        val request = if (followers) AccountEndpoints.followers(id) else AccountEndpoints.following(id)
         val result: ApiResult<Paginated<Account>> =
             next?.let { client.page(it, request, Paging.DEFAULT_LIMIT) } ?: client.page(request, Paging.DEFAULT_LIMIT)
         return when (result) {

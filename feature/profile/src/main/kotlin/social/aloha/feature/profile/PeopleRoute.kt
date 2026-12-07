@@ -56,6 +56,7 @@ import social.aloha.core.model.CustomEmoji
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.navigation.PeopleKey
 import social.aloha.core.navigation.PeopleKind
+import social.aloha.core.network.endpoints.AccountEndpoints
 import social.aloha.core.ui.AccountRow
 import social.aloha.core.ui.ListProgress
 import social.aloha.core.ui.NearEndEffect
@@ -119,9 +120,12 @@ internal class PeopleViewModel @AssistedInject constructor(
         state.update { it.copy(loading = true) }
         viewModelScope.launch {
             val reader = accounts.byId(key.readerId)
-            val answer = reader?.let {
-                profiles.people(it, key.accountId, followers = key.kind == PeopleKind.Followers, next)
+            val request = when (key.kind) {
+                PeopleKind.Followers -> AccountEndpoints.followers(key.accountId)
+                PeopleKind.Following -> AccountEndpoints.following(key.accountId)
+                PeopleKind.Featured -> AccountEndpoints.endorsements()
             }
+            val answer = reader?.let { profiles.people(it, request, next) }
             state.update { current ->
                 when (answer) {
                     is Answer.Got -> {
@@ -192,12 +196,10 @@ internal fun PeopleScreen(
     modifier: Modifier = Modifier,
 ) {
     val title = stringResource(
-        if (kind ==
-            PeopleKind.Followers
-        ) {
-            R.string.profile_followers_title
-        } else {
-            R.string.profile_following_title
+        when (kind) {
+            PeopleKind.Followers -> R.string.profile_followers_title
+            PeopleKind.Following -> R.string.profile_following_title
+            PeopleKind.Featured -> R.string.profile_featured_people_title
         },
     )
     val listState = rememberLazyListState()

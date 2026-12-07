@@ -16,6 +16,7 @@ import social.aloha.core.data.Answer
 import social.aloha.core.data.compose.ComposeRepository
 import social.aloha.core.model.GifEntry
 import social.aloha.core.model.SignedInAccount
+import social.aloha.core.model.StatusPlace
 
 /** The GIF library as the sheet shows it: what was searched for and what came back so far. */
 @Immutable
@@ -30,7 +31,8 @@ internal data class GifsUi(
 
 /**
  * What the server already has, attached without anything being uploaded: a GIF from its own library,
- * or a file from the writer's Nextcloud by path. Nothing about a search leaves the server.
+ * or a file from the writer's Nextcloud by path; and the places it keeps. Nothing about a search leaves
+ * the server.
  */
 internal class Library(
     private val compose: ComposeRepository,
@@ -96,6 +98,10 @@ internal class Library(
 
     /** The paths attached before, newest first, offered under the path field. */
     suspend fun recentPaths(): List<String> = attachments.account?.let { compose.recentPaths(it) }.orEmpty()
+
+    /** Places the server keeps whose name matches [query]; none where it cannot say. */
+    suspend fun places(query: String): List<StatusPlace> =
+        attachments.account?.let { (compose.places(it, query) as? Answer.Got)?.value }.orEmpty()
 
     private suspend fun load(query: String, offset: Int) {
         val account = attachments.account ?: return

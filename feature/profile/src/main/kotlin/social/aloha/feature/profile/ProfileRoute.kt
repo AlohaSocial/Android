@@ -28,6 +28,7 @@ import social.aloha.core.ui.DeleteStatusDialog
 import social.aloha.core.ui.R as UiR
 import social.aloha.core.ui.RichTextColors
 import social.aloha.core.ui.RoutedStatusActions
+import social.aloha.core.ui.ShownLink
 import social.aloha.core.ui.StatusRowUi
 import social.aloha.core.ui.openInBrowser
 
@@ -45,6 +46,7 @@ public fun ProfileRoute(
 ) {
     val viewModel = hiltViewModel<ProfileViewModel, ProfileViewModel.Factory>(key = key.toString()) { it.create(key) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    ShownLink.Shows(state.header?.url)
     val context = LocalContext.current
     val snackbars = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -97,9 +99,9 @@ public fun ProfileRoute(
         object : ProfileScreenActions, ProfileActions by viewModel {
             override fun onBack() = nav.back()
 
-            override fun onPeople(followers: Boolean) {
+            override fun onPeople(kind: PeopleKind) {
                 val id = state.header?.author?.id ?: return
-                nav.openPeople(id, if (followers) PeopleKind.Followers else PeopleKind.Following)
+                nav.openPeople(id, kind)
             }
 
             override fun onFeaturedTag(name: String) {

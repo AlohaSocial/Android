@@ -18,10 +18,11 @@ class WidgetSupportTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
     @Test
-    fun `a stored timeline reads back, and anything else is the home timeline`() {
+    fun `a stored timeline or list reads back, and anything else is the home timeline`() {
         WIDGET_SOURCES.forEach { assertEquals(it, sourceOf(it.storageKey)) }
         assertEquals(TimelineSource.Home, sourceOf(null))
-        assertEquals(TimelineSource.Home, sourceOf("list:7"))
+        assertEquals(TimelineSource.List("7"), sourceOf("list:7"))
+        assertEquals(TimelineSource.Home, sourceOf("remote:example.social"))
     }
 
     @Test

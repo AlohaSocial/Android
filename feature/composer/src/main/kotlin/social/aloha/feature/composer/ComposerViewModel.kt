@@ -47,6 +47,7 @@ import social.aloha.core.data.compose.DraftPost
 import social.aloha.core.data.compose.MediaRepository
 import social.aloha.core.data.compose.Outbox
 import social.aloha.core.data.compose.PostSender
+import social.aloha.core.data.compose.SyncedDrafts
 import social.aloha.core.data.di.ApplicationScope
 import social.aloha.core.data.stories.Stories
 import social.aloha.core.data.timeline.StatusInteractions
@@ -59,15 +60,18 @@ import social.aloha.core.model.CustomEmoji
 import social.aloha.core.model.LengthRule
 import social.aloha.core.model.OutboxState
 import social.aloha.core.model.Preferences
+import social.aloha.core.model.ReplyPolicy
 import social.aloha.core.model.ReplyPrefix
 import social.aloha.core.model.ServerLimits
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.model.Status
 import social.aloha.core.model.StatusEvent
+import social.aloha.core.model.StatusPlace
 import social.aloha.core.model.Visibility
 import social.aloha.core.model.Writing
 import social.aloha.core.navigation.ComposerKey
 import social.aloha.core.sync.MediaUploads
+import social.aloha.core.sync.PollCountdown
 import social.aloha.core.sync.PostQueue
 
 /**
@@ -83,6 +87,7 @@ internal class ComposerViewModel @AssistedInject constructor(
     private val compose: ComposeRepository,
     sender: PostSender,
     private val outbox: Outbox,
+    synced: SyncedDrafts,
     queue: PostQueue,
     interactions: StatusInteractions,
     @ApplicationScope appScope: CoroutineScope,
@@ -93,6 +98,7 @@ internal class ComposerViewModel @AssistedInject constructor(
     stories: Stories,
     intelligence: Intelligence,
     intelligenceChoices: IntelligencePreferences,
+    countdown: PollCountdown,
 ) : ViewModel() {
     @AssistedFactory
     interface Factory {
@@ -151,10 +157,12 @@ internal class ComposerViewModel @AssistedInject constructor(
     val quoting = Quoting(compose, preferences, control, viewModelScope) { onPost() }
     private val completions = Completions(compose, viewModelScope)
     private val languages = LanguageDetection(context)
-    private val poster = ThreadPoster(sender, interactions, gameWords(context))
+    private val poster = ThreadPoster(sender, interactions, gameWords(context)) { account, post ->
+        countdown.show(account.id, post)
+    }
 
     /** The post kept as a draft while it is written, and when the composer closes. */
-    val drafts = DraftKeeper(outbox, queue, appScope, key.draftId, editing = key.editId != null)
+    val drafts = DraftKeeper(outbox, synced, queue, appScope, key.draftId, editing = key.editId != null)
     private val opener = PostOpener(compose, interactions, drafts)
 
     /** The writer's own post being edited, by its id. */
@@ -174,6 +182,16 @@ internal class ComposerViewModel @AssistedInject constructor(
 
     /** The account writing, once it is known; the writer can change it. */
     val readerId: String? get() = reader?.id
+
+    /** Who may reply to the opening post. */
+    var replyPolicy: ReplyPolicy
+        get() = control.value.replyPolicy
+        set(value) = control.update { it.copy(replyPolicy = value) }
+
+    /** The place the opening post is tagged with; null for none. */
+    var place: StatusPlace?
+        get() = control.value.place
+        set(value) = control.update { it.copy(place = value) }
 
     private var parent: Status? = null
     private var emojiList: List<CustomEmoji> = emptyList()
@@ -562,6 +580,8 @@ internal class ComposerViewModel @AssistedInject constructor(
                 editsMedia = account.capabilities.editsMedia,
                 events = account.capabilities.postsEvents,
                 eventStatuses = account.capabilities.postsEventStatus,
+                places = account.capabilities.isNextcloudSocial,
+                replyPolicies = account.capabilities.isNextcloudSocial,
             ).withEvent(state.event)
         }
         emojiList = compose.emojis(account)

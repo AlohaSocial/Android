@@ -104,6 +104,12 @@ public object AccountEndpoints {
         anchor: PageAnchor = PageAnchor.Cold,
     ): ApiRequest<List<Account>> =
         accounts(Endpoint("api/v1/accounts/$id/following", query = Paging.pageItems(limit, anchor)))
+
+    /** The accounts the reader features on their own profile. */
+    public fun endorsements(
+        limit: Int = Paging.DEFAULT_LIMIT,
+        anchor: PageAnchor = PageAnchor.Cold,
+    ): ApiRequest<List<Account>> = accounts(Endpoint("api/v1/endorsements", query = Paging.pageItems(limit, anchor)))
 }
 
 public object FollowRequestEndpoints {

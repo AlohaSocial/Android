@@ -12,6 +12,7 @@ import social.aloha.core.model.InstantSerializer
 import social.aloha.core.model.MediaAttachment
 import social.aloha.core.model.Status
 import social.aloha.core.model.StatusEvent
+import social.aloha.core.model.StatusPlace
 import social.aloha.core.model.Visibility
 import social.aloha.core.network.endpoints.MediaAttribute
 import social.aloha.core.network.endpoints.StatusPost
@@ -32,6 +33,8 @@ public data class DraftPost(
     val language: String? = null,
     /** Who may quote the opening post, as the server names it; null for anyone. */
     val quotePolicy: String? = null,
+    /** Who may reply to the opening post, as the server names it; null for anyone. */
+    val replyPolicy: String? = null,
     /** The post the opening post quotes. */
     val quotedId: String? = null,
     val mediaSensitive: Boolean = false,
@@ -47,6 +50,13 @@ public data class DraftPost(
     val mediaAsPosted: List<String>? = null,
     /** What makes the opening post an event; it goes with a new post, an edit keeps the one it has. */
     val event: StatusEvent? = null,
+    /** The place the opening post is tagged with; one without an id is made by the server from its name. */
+    val place: StatusPlace? = null,
+    /**
+     * What another device's copy of the draft holds that this app does not show, as the JSON object it
+     * came in, written back with the draft so that editing it here loses none of it.
+     */
+    val elsewhere: String? = null,
 ) {
     /**
      * Segment [index] as the server takes it, answering [inReplyToId]; the poll, event and time go with
@@ -58,6 +68,7 @@ public data class DraftPost(
         val damaged = editing && mediaAsPosted.damagedByEdit()
         val mediaIds = segment.media.mapNotNull(DraftMedia::mediaId)
         val poll = poll.takeIf { index == 0 }
+        val place = place.takeIf { index == 0 }
         return StatusPost(
             text = segment.sent ?: segment.text,
             visibility = visibility,
@@ -74,10 +85,13 @@ public data class DraftPost(
             scheduledAt = scheduledAt.takeIf { index == 0 },
             idempotencyKey = requireNotNull(segment.key) { "a segment is keyed before it is sent" },
             quotePolicy = quotePolicy.takeIf { index == 0 },
+            replyPolicy = replyPolicy.takeIf { index == 0 },
             quotedId = quotedId.takeIf { index == 0 },
             mediaAttributes = if (editing && !damaged) segment.media.mapNotNull(DraftMedia::attribute) else emptyList(),
             keepsMedia = damaged || (editing && mediaIds == mediaAsPosted),
             event = event.takeIf { index == 0 },
+            placeId = place?.id?.ifEmpty { null },
+            placeName = place?.name?.takeIf { place.id.isEmpty() },
         )
     }
 

@@ -239,6 +239,9 @@ internal data class Collapse(
     val onExpand: () -> Unit = {},
 )
 
+/** Whether a filter or the conversation's author holds the whole post back behind a placeholder. */
+internal val StatusRowUi.heldBack: Boolean get() = filterWarning != null || marks.hidden
+
 /** What a card holds back, and how the reader shows or hides it again. */
 internal data class Hiding(
     val filterRevealed: Boolean,
@@ -251,7 +254,7 @@ internal data class Hiding(
     /** The header's eye, once the reader has opened what was hidden: hides it again. */
     fun rehide(row: StatusRowUi): (() -> Unit)? = when {
         row.spoiler != null && spoilerRevealed -> onSpoiler
-        row.filterWarning != null -> onFilterHide
+        row.heldBack -> onFilterHide
         else -> null
     }
 }

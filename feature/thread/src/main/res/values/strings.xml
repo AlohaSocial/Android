@@ -135,4 +135,102 @@
     <string name="thread_translate">Translate thread</string>
     <!-- Thread menu: shows every post translated by Translate thread in its own language again -->
     <string name="thread_show_originals">Show originals</string>
+    <!-- Title of the screen listing which servers one of the reader's posts reached -->
+    <string name="delivery_title">Where it was delivered</string>
+    <!-- Shown when the server has no delivery record for the post -->
+    <string name="delivery_none">No deliveries on record. A post that reached nobody yet, or one older than the record, reports none.</string>
+    <!-- Summary: how many of all the servers the post was sent to have it. %1$d delivered, %2$d all -->
+    <plurals name="delivery_reached">
+        <item quantity="one">Delivered to %1$d of %2$d server</item>
+        <item quantity="other">Delivered to %1$d of %2$d servers</item>
+    </plurals>
+    <!-- How many servers the post is still being sent to -->
+    <plurals name="delivery_open">
+        <item quantity="one">%d server still to go</item>
+        <item quantity="other">%d servers still to go</item>
+    </plurals>
+    <!-- How many servers the server stopped trying to send the post to -->
+    <plurals name="delivery_abandoned">
+        <item quantity="one">%d server given up on</item>
+        <item quantity="other">%d servers given up on</item>
+    </plurals>
+    <!-- How many days the server keeps the delivery record -->
+    <plurals name="delivery_retention">
+        <item quantity="one">Your server keeps this record for %d day.</item>
+        <item quantity="other">Your server keeps this record for %d days.</item>
+    </plurals>
+    <!-- Delivery state of one server: it has the post -->
+    <string name="delivery_state_delivered">Delivered</string>
+    <!-- Delivery state of one server: the post is being sent now -->
+    <string name="delivery_state_sending">Sending</string>
+    <!-- Delivery state of one server: the post waits its turn to be sent -->
+    <string name="delivery_state_waiting">Waiting</string>
+    <!-- Delivery state of one server: sending failed and will be tried again -->
+    <string name="delivery_state_failing">Failing, trying again</string>
+    <!-- Delivery state of one server: the server stopped trying -->
+    <string name="delivery_state_abandoned">Given up</string>
+    <!-- How many times the server tried to send the post to one server -->
+    <plurals name="delivery_tries">
+        <item quantity="one">%d try</item>
+        <item quantity="other">%d tries</item>
+    </plurals>
+    <!-- When a delivery happened, for one less than a minute ago -->
+    <string name="delivery_just_now">just now</string>
+    <!-- Shown when the delivery record could not be loaded -->
+    <string name="delivery_error">Couldn’t load where this post was delivered.</string>
+    <!-- Title of the dialog that changes who may quote one of the reader's own posts -->
+    <string name="quote_policy_title">Who can quote this post</string>
+    <!-- Note in that dialog: the change applies to quotes asked for from now on -->
+    <string name="quote_policy_note">This applies from now on. Quotes already made stay; you can detach each one.</string>
+    <!-- Quote policy: anyone may quote the post -->
+    <string name="quote_policy_anyone">Anyone</string>
+    <!-- Quote policy: only followers may quote the post -->
+    <string name="quote_policy_followers">Followers</string>
+    <!-- Quote policy: nobody may quote the post -->
+    <string name="quote_policy_nobody">Nobody</string>
+    <!-- Button that saves the choice of who may quote the post -->
+    <string name="quote_policy_save">Save</string>
+    <!-- Button that closes a quote dialog without changing anything -->
+    <string name="quote_cancel">Cancel</string>
+    <!-- Title of the dialog that asks before detaching a post that quotes the reader's own -->
+    <string name="quote_detach_title">Detach this quote?</string>
+    <!-- Body of that dialog: what detaching does -->
+    <string name="quote_detach_note">The post stays, but no longer shows yours. Its server shows the quote as withdrawn.</string>
+    <!-- Button that detaches the quote -->
+    <string name="quote_detach">Detach</string>
+    <!-- Title of the screen that puts a post's event into the person's Nextcloud Calendar -->
+    <string name="event_import_title">Add to Nextcloud Calendar</string>
+    <!-- Close button of the Nextcloud Calendar screen -->
+    <string name="event_import_close">Close</string>
+    <!-- The event is in the person's Nextcloud Calendar now. %1$s: the name of the calendar it went into -->
+    <string name="event_import_added">Added to your calendar “%1$s”.</string>
+    <!-- The event is in the person's Nextcloud Calendar now; the calendar's name is not known -->
+    <string name="event_import_added_plain">Added to your Nextcloud Calendar.</string>
+    <!-- The event was in the person's Nextcloud Calendar already -->
+    <string name="event_import_already">This event is in your Nextcloud Calendar already.</string>
+    <!-- Nextcloud Calendar needs the app connected to the person's Nextcloud first -->
+    <string name="event_import_not_connected">To add events to Nextcloud Calendar, connect the app to your Nextcloud first.</string>
+    <!-- Button that opens the settings page where the app is connected to Nextcloud -->
+    <string name="event_import_connect">Connect Nextcloud</string>
+    <!-- The person has no Nextcloud calendar the event can be written into -->
+    <string name="event_import_no_calendar">You have no Nextcloud calendar the event can go into. Make one in Nextcloud Calendar, then try again.</string>
+    <!-- The server did not add the event to Nextcloud Calendar -->
+    <string name="event_import_failed">Your server couldn’t add the event to Nextcloud Calendar.</string>
+    <!-- Button that tries adding the event to Nextcloud Calendar again -->
+    <string name="event_import_retry">Try again</string>
+    <!-- Thread menu item: reads a long post, or the author’s own chain of posts through this one, as a single article -->
+    <string name="thread_read_article">Read as article</string>
+    <!-- Title of a thread read as one article; %1$s is the author’s name -->
+    <string name="thread_article_title">Thread by %1$s</string>
+    <!-- Read aloud for the button that closes a thread read as one article -->
+    <string name="thread_article_close">Close</string>
+    <!-- In a thread read as one article, in place of a picture marked sensitive, which the thread itself shows -->
+    <string name="thread_article_sensitive">Sensitive picture: open the thread to see it.</string>
+    <!-- Title of a single long post read as an article; %1$s is the author’s name -->
+    <string name="thread_article_post_title">Post by %1$s</string>
+    <!-- Above a post or thread read as an article: how long it takes to read; %d is the minutes -->
+    <plurals name="thread_article_minutes">
+        <item quantity="one">%d minute’s read</item>
+        <item quantity="other">%d minutes’ read</item>
+    </plurals>
 </resources>

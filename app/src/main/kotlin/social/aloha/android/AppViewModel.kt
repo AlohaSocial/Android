@@ -14,6 +14,7 @@ import java.io.File
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -42,6 +43,7 @@ import social.aloha.core.designsystem.ThemeSettings
 import social.aloha.core.model.ServerCapabilities
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.navigation.AccountKey
+import social.aloha.core.navigation.ComposerCamera
 import social.aloha.core.navigation.ComposerKey
 import social.aloha.core.navigation.DraftsKey
 import social.aloha.core.navigation.NotificationsKey
@@ -191,6 +193,9 @@ class AppViewModel @Inject constructor(
     val showingAll: StateFlow<Boolean> =
         allAccounts.on.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), false)
 
+    /** A keyboard shortcut asked for the command palette. */
+    val paletteRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
     val switcher: StateFlow<List<SwitcherAccount>> =
         combine(accounts.accounts, accounts.activeAccount, unread.all) { all, active, counts ->
             all.map { account ->
@@ -231,11 +236,13 @@ class AppViewModel @Inject constructor(
     /**
      * Opens draft [draftId] of [accountId] in the composer, or that account's drafts without one; a new
      * id is a new post. A notification, a widget or a shortcut asks, so an account no longer signed in
-     * here opens nothing; none named is the account in use.
+     * here opens nothing; none named is the account in use. A new post may start as a [story], or with the
+     * [camera] open.
      */
-    fun openDraft(accountId: String?, draftId: String?) = openAs(accountId) { id ->
-        draftId?.let { ComposerKey(id, draftId = it) } ?: DraftsKey(id)
-    }
+    fun openDraft(accountId: String?, draftId: String?, story: Boolean = false, camera: ComposerCamera? = null) =
+        openAs(accountId) { id ->
+            draftId?.let { ComposerKey(id, draftId = it, story = story, camera = camera) } ?: DraftsKey(id)
+        }
 
     /**
      * Opens what a notification is about, as the account it came to: its post, else the profile of
@@ -247,7 +254,7 @@ class AppViewModel @Inject constructor(
     }
 
     /** Opens search, as [accountId] or the account in use. */
-    fun openSearch(accountId: String?) = openAs(accountId, key = ::SearchKey)
+    fun openSearch(accountId: String?, query: String? = null) = openAs(accountId) { SearchKey(it, query.orEmpty()) }
 
     /** Switches to the account [accountFor] picks and opens what [key] names there. */
     private fun openAs(accountId: String?, shared: Boolean = false, key: (accountId: String) -> NavKey) {

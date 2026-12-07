@@ -43,6 +43,9 @@ public object NotificationText {
             NotificationKind.AdminReport -> resources.getString(R.string.notifications_admin_report, who)
             NotificationKind.AnnualReport -> resources.getString(R.string.notifications_annual_report)
             NotificationKind.StarterPackJoined -> resources.getString(R.string.notifications_starter_pack_joined, who)
+            NotificationKind.StoryReaction -> resources.getString(R.string.notifications_story_reaction, who)
+            NotificationKind.StoryComment -> resources.getString(R.string.notifications_story_comment, who)
+            NotificationKind.Tagged -> resources.getString(R.string.notifications_tagged, who)
             NotificationKind.Unknown -> who
         }
     }

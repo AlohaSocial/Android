@@ -90,6 +90,11 @@ internal object ProfilePresentation {
             joined = account.createdAt,
             movedTo = account.moved?.let { ProfileHeader.Moved(it.id, it.qualifiedHandle) },
             memorial = account.memorial,
+            pronouns = account.pronouns,
+            supportLink = account.supportLink,
+            verifiedBy = account.verification?.by,
+            group = account.group,
+            roles = account.roles.map { it.name },
         )
     }
 
@@ -153,6 +158,7 @@ internal object ProfilePresentation {
         showingReblogs = relationship.showingReblogs,
         notifying = relationship.notifying,
         domainBlocking = relationship.domainBlocking,
+        endorsed = relationship.endorsed,
         note = relationship.note,
     )
 

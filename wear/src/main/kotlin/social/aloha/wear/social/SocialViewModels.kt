@@ -45,22 +45,47 @@ abstract class RowsViewModel<T>(private val load: suspend () -> List<T>?) : View
 @HiltViewModel
 class HomeViewModel @Inject constructor(social: WatchSocial) : RowsViewModel<WatchPost>(social::home)
 
+/** The notifications; a follow among them may be followed back, [followed] saying how that went. */
 @HiltViewModel
-class NotificationsViewModel @Inject constructor(social: WatchSocial) :
-    RowsViewModel<WatchNotice>(social::notifications)
+class NotificationsViewModel @Inject constructor(private val social: WatchSocial) :
+    RowsViewModel<WatchNotice>(social::notifications) {
+    private val result = MutableStateFlow<Boolean?>(null)
+    val followed: StateFlow<Boolean?> = result.asStateFlow()
 
-/** One post: [post] once loaded, whether a mark or a reply [failed], and whether a reply was [sent]. */
+    fun onFollowBack(notice: WatchNotice) {
+        viewModelScope.launch { result.value = social.follow(notice.accountId) }
+    }
+}
+
+@HiltViewModel
+class MessagesViewModel @Inject constructor(social: WatchSocial) : RowsViewModel<WatchConversation>(social::messages)
+
+/**
+ * One post: [post] once loaded, a reply read back as [review] before it goes, whether a mark or a reply
+ * [failed], and whether a reply was [sent].
+ */
 @Immutable
 data class PostUiState(
     val post: WatchPost? = null,
     val loading: Boolean = true,
     val failed: Boolean = false,
     val sent: Boolean = false,
+    val review: String? = null,
+    /** The ready answers the phone set; null for the watch's own. */
+    val quickReplies: List<String>? = null,
 )
 
+/** The ready answers the phone app set for replying; null where it set none, or cannot be reached. */
+fun interface QuickReplies {
+    suspend fun replies(): List<String>?
+}
+
 @HiltViewModel(assistedFactory = PostViewModel.Factory::class)
-class PostViewModel @AssistedInject constructor(@Assisted private val id: String, private val social: WatchSocial) :
-    ViewModel() {
+class PostViewModel @AssistedInject constructor(
+    @Assisted private val id: String,
+    private val social: WatchSocial,
+    private val quick: QuickReplies,
+) : ViewModel() {
     @AssistedFactory
     interface Factory {
         fun create(id: String): PostViewModel
@@ -72,7 +97,11 @@ class PostViewModel @AssistedInject constructor(@Assisted private val id: String
     init {
         viewModelScope.launch {
             val post = social.post(id)
-            state.value = PostUiState(post = post, loading = false, failed = post == null)
+            state.update { it.copy(post = post, loading = false, failed = post == null) }
+        }
+        viewModelScope.launch {
+            val replies = quick.replies()
+            state.update { it.copy(quickReplies = replies) }
         }
     }
 
@@ -84,11 +113,16 @@ class PostViewModel @AssistedInject constructor(@Assisted private val id: String
         }
     }
 
-    fun onReply(text: String) {
+    fun onReply(text: String) = state.update { it.copy(review = text, sent = false, failed = false) }
+
+    fun onCancel() = state.update { it.copy(review = null) }
+
+    fun onSend() {
         val post = state.value.post ?: return
-        if (text.isBlank()) return
+        val text = state.value.review ?: return
+        state.update { it.copy(review = null) }
         viewModelScope.launch {
-            val sent = social.reply(post, text.trim())
+            val sent = social.reply(post, text)
             state.update { it.copy(sent = sent, failed = !sent) }
         }
     }

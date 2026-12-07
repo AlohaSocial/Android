@@ -9,11 +9,13 @@ import java.time.Instant
 import social.aloha.core.html.RichTextCache
 import social.aloha.core.html.StatusHtmlParser
 import social.aloha.core.model.Account
+import social.aloha.core.model.AllowedInteractions
 import social.aloha.core.model.Card
 import social.aloha.core.model.CustomEmoji
 import social.aloha.core.model.MediaAttachment
 import social.aloha.core.model.Poll
 import social.aloha.core.model.Reaction
+import social.aloha.core.model.ReplyApproval
 import social.aloha.core.model.Status
 import social.aloha.core.model.StatusEvent
 import social.aloha.core.model.StatusPlace
@@ -48,6 +50,8 @@ public data class StatusRowUi(
     val quoteWithdrawn: Boolean,
     val place: StatusPlace?,
     val archived: Boolean,
+    /** The names of the people tagged in its pictures. */
+    val tagged: List<String> = emptyList(),
     val reactions: List<Reaction>,
     val counts: Counts,
     val state: State,
@@ -66,6 +70,8 @@ public data class StatusRowUi(
     val quoteAccess: QuoteAccess = QuoteAccess.Link,
     /** The words a filter matched, painted once the reader shows the filtered post anyway. */
     val filterMatches: List<String> = emptyList(),
+    /** What the server marks the post with: hidden by its conversation's author, made with AI. */
+    val marks: Marks = Marks(),
     /** The body is nothing but one to three emoji, drawn at [LARGE_EMOJI_SCALE] times the text size. */
     val largeEmoji: Boolean = false,
 ) {
@@ -87,7 +93,30 @@ public data class StatusRowUi(
         val spoiler: String?,
         val excerpt: AnnotatedString,
         val firstMedia: MediaAttachment?,
+        /** Whether the quoted post is the reader's own, which they may detach from the quoting one. */
+        val ofReader: Boolean = false,
     )
+
+    /**
+     * Whether a reply is [hidden] by the author of its conversation, who alone [mayHide] it or show it again,
+     * and whether the post says it was made with AI, [aiGenerated].
+     */
+    public data class Marks(
+        val hidden: Boolean = false,
+        val mayHide: Boolean = false,
+        val aiGenerated: Boolean = false,
+        /** Where the reader's reply stands with a server that approves replies. */
+        val approval: ReplyApproval? = null,
+        /** What the author's server lets the reader do; taking back what was done is never refused. */
+        val allowed: AllowedInteractions = AllowedInteractions(),
+        /** The reader's own post waits for its video before it goes out. */
+        val held: Boolean = false,
+        /** How often the reader's own post was seen, where the server counts. */
+        val views: Int? = null,
+    ) {
+        /** Whether any of these shows as a label under the post. */
+        val labelled: Boolean get() = aiGenerated || approval != null || held || views != null
+    }
 
     public data class Counts(val replies: Int, val boosts: Int, val favourites: Int, val dislikes: Int)
 
@@ -122,6 +151,15 @@ public data class StatusRowUi(
     }
 }
 
+/** Whether the author's server lets the reader reply. */
+public val StatusRowUi.mayReply: Boolean get() = marks.allowed.reply
+
+/** Whether the reader may boost, or take a boost back, which is never refused. */
+public val StatusRowUi.mayBoost: Boolean get() = marks.allowed.boost || state.boosted
+
+/** Whether the reader may favourite, or take a favourite back, which is never refused. */
+public val StatusRowUi.mayFavourite: Boolean get() = marks.allowed.like || state.favourited
+
 /**
  * Builds [StatusRowUi] from a status. Pure apart from the parse cache, so a timeline maps a page on a
  * background dispatcher and hands the list finished rows.
@@ -135,10 +173,8 @@ public class StatusRowMapper(private val cache: RichTextCache, private val color
         filterWarning: List<String>? = null,
         showContext: Boolean = true,
         filterMatches: List<String> = emptyList(),
-    ): StatusRowUi {
-        val shown = status.displayed
-        val quoted = shown.quote?.quotedStatus
-        return StatusRowUi(
+    ): StatusRowUi = status.displayed.let { shown ->
+        StatusRowUi(
             rowId = status.id,
             statusId = shown.id,
             url = shown.url ?: shown.uri.takeIf { it.isNotEmpty() },
@@ -157,9 +193,10 @@ public class StatusRowMapper(private val cache: RichTextCache, private val color
             poll = shown.poll,
             // a card is the preview of a link; next to media it would repeat what the post already shows
             card = shown.card?.takeIf { it.url != null && shown.mediaAttachments.isEmpty() },
-            quote = quoted?.let(::quote),
+            quote = shown.quote?.quotedStatus?.let { quote(it, viewerAccountId) },
             quoteWithdrawn = shown.quote?.state in WITHDRAWN,
             place = shown.place,
+            tagged = shown.taggedPeople.map { it.displayName?.takeIf(String::isNotBlank) ?: it.acct },
             archived = shown.archived == true,
             reactions = shown.reactions.orEmpty(),
             counts = countsOf(shown),
@@ -172,6 +209,7 @@ public class StatusRowMapper(private val cache: RichTextCache, private val color
             event = shown.event,
             articleTitle = shown.article?.title,
             filterMatches = filterMatches,
+            marks = marksOf(shown),
             quoteAccess = quoteAccess(shown, viewerAccountId != null && shown.account.id == viewerAccountId),
         )
     }
@@ -209,13 +247,14 @@ public class StatusRowMapper(private val cache: RichTextCache, private val color
         bot = account.bot,
     )
 
-    private fun quote(status: Status) = StatusRowUi.QuoteUi(
+    private fun quote(status: Status, viewerAccountId: String?) = StatusRowUi.QuoteUi(
         statusId = status.id,
         author = author(status.account),
         createdAt = status.createdAt,
         spoiler = status.spoilerText.takeIf { status.hasContentWarning },
         excerpt = cache.richText(status).toAnnotatedString(colors),
         firstMedia = status.mediaAttachments.firstOrNull(),
+        ofReader = viewerAccountId != null && status.account.id == viewerAccountId,
     )
 
     private companion object {
@@ -251,6 +290,16 @@ internal fun quoteAccess(shown: Status, own: Boolean): QuoteAccess = when {
     shown.quoteApproval != null || shown.quoteApprovalPolicy != null -> QuoteAccess.Quote
     else -> QuoteAccess.Link
 }
+
+private fun marksOf(shown: Status) = StatusRowUi.Marks(
+    hidden = shown.hiddenByAuthor == true,
+    mayHide = shown.canHide == true,
+    aiGenerated = shown.aiGenerated == true,
+    approval = shown.replyApproval?.takeIf { it != ReplyApproval.Approved },
+    allowed = shown.allowed ?: AllowedInteractions(),
+    held = shown.deliveryHeld,
+    views = shown.viewCount,
+)
 
 private fun countsOf(shown: Status) =
     StatusRowUi.Counts(shown.repliesCount, shown.reblogsCount, shown.favouritesCount, shown.dislikesCount)

@@ -36,6 +36,8 @@ import social.aloha.core.model.Status
 import social.aloha.core.network.Backoff
 import social.aloha.core.network.streaming.StreamEvent
 import social.aloha.core.network.streaming.StreamListener
+import social.aloha.core.network.streaming.StreamSocket
+import social.aloha.core.network.streaming.StreamTopic
 import social.aloha.core.network.streaming.UserSockets
 import timber.log.Timber
 
@@ -103,7 +105,7 @@ public class UserStream @Inject constructor(
         var opened = false
         var due: Job? = null
         try {
-            socket(url, token).collect { heard ->
+            socket(account.id, url, token).collect { heard ->
                 when (heard) {
                     null -> {
                         opened = true
@@ -153,7 +155,7 @@ public class UserStream @Inject constructor(
     }
 
     /** The socket's events as they come, null when it opened, ending when it does. */
-    private fun socket(url: String, token: String): Flow<StreamEvent?> = callbackFlow {
+    private fun socket(accountId: String, url: String, token: String): Flow<StreamEvent?> = callbackFlow {
         val socket = sockets.open(
             url,
             token,
@@ -172,8 +174,22 @@ public class UserStream @Inject constructor(
                 }
             },
         )
+        launch { follow(socket, accountId) }
         awaitClose { socket.close() }
     }.buffer(Channel.UNLIMITED)
+
+    /** Keeps [socket] following the streams of [accountId]'s timelines on screen, each new socket from none. */
+    private suspend fun follow(socket: StreamSocket, accountId: String) {
+        var following = emptySet<StreamTopic>()
+        timelines.watched.collect { watched ->
+            val topics = watched.filter { it.first == accountId }.mapNotNullTo(mutableSetOf()) {
+                StreamTopic.of(it.second)
+            }
+            (topics - following).forEach { socket.follow(it, on = true) }
+            (following - topics).forEach { socket.follow(it, on = false) }
+            following = topics
+        }
+    }
 
     private companion object {
         const val ATTEMPTS = 5

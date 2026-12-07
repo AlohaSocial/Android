@@ -15,6 +15,7 @@ import androidx.work.WorkerParameters
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.workDataOf
 import java.io.File
+import java.time.Clock
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -120,6 +121,7 @@ class OutboxWorkerTest {
                         MediaRepository(fixture.clients),
                         fixture.outbox,
                         fixture.sender,
+                        PollCountdown(appContext, Clock.systemUTC()),
                     )
                 },
             )

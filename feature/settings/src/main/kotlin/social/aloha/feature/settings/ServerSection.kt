@@ -78,6 +78,17 @@ internal object ServerSection : SettingsSection {
     override val order: Int = 990
     override val title: Int = R.string.server_title
     override val icon: ImageVector = AlohaIcons.Rules
+    override val searchTerms: List<Int> = listOf(
+        R.string.server_rules,
+        R.string.server_description,
+        R.string.server_privacy,
+        R.string.server_terms,
+        R.string.server_activity,
+        R.string.server_peers,
+        R.string.server_blocks,
+        R.string.server_block_limited,
+        R.string.server_block_blocked,
+    )
 
     @Composable
     override fun Content() {

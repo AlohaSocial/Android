@@ -261,8 +261,10 @@ class NotificationsScreenshotTest {
                     forLimitedAccounts = PolicyDecision.Drop,
                 ),
                 dropFilters = true,
+                allowed = listOf(Account("8", "ana", "ana@example.social", displayName = "Ana")),
             ),
             onDecision = { _, _ -> },
+            onDisallow = {},
             onBack = {},
         )
     }

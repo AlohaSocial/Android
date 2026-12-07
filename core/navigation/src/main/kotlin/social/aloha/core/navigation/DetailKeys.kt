@@ -48,10 +48,10 @@ public enum class StatusListKind { FavouritedBy, BoostedBy, Quotes, Reactions }
 @Serializable
 public data class StatusListKey(val readerId: String, val statusId: String, val kind: StatusListKind) : NavKey
 
-/** Who follows an account, or whom it follows. */
-public enum class PeopleKind { Followers, Following }
+/** Who follows an account, whom it follows, or whom the reader features on their own profile. */
+public enum class PeopleKind { Followers, Following, Featured }
 
-/** An account's followers or the accounts it follows, as [readerId] sees them. */
+/** An account's followers, the accounts it follows, or the reader's featured ones, as [readerId] sees them. */
 @Serializable
 public data class PeopleKey(val readerId: String, val accountId: String, val kind: PeopleKind) : NavKey
 
@@ -84,7 +84,13 @@ public data class ComposerKey(
     val quoteId: String? = null,
     /** The post a reply answers, by its address, for an account whose server knows it by another id. */
     val replyToUrl: String? = null,
+    /** The camera the composer opens at once, for a tile or shortcut that starts with it. */
+    val camera: ComposerCamera? = null,
 ) : NavKey
+
+/** What the camera a composer opens at once takes: a picture, or a short video. */
+@Serializable
+public enum class ComposerCamera { Photo, Short }
 
 /**
  * A report by [readerId] about account [accountId], known as [handle], from its post [statusId] when
@@ -162,6 +168,26 @@ public data class CollectionKey(val readerId: String, val collectionId: String, 
 @Serializable
 public data class AddToCollectionKey(val readerId: String, val statusId: String) : NavKey
 
+/** Where [readerId]'s own post [statusId] was delivered, server by server. */
+@Serializable
+public data class DeliveryKey(val readerId: String, val statusId: String) : NavKey
+
+/** The public posts tagged with the place [placeId], called [name], as [readerId] sees them. */
+@Serializable
+public data class PlaceKey(val readerId: String, val placeId: String, val name: String) : NavKey
+
+/** Who [readerId] names in the pictures of their own post [statusId]. */
+@Serializable
+public data class TagPeopleKey(val readerId: String, val statusId: String) : NavKey
+
+/** The posts that share the web address [url], titled [title], as [readerId] sees them. */
+@Serializable
+public data class LinkKey(val readerId: String, val url: String, val title: String) : NavKey
+
+/** Who the people [readerId] follows follow. */
+@Serializable
+public data class FollowGraphKey(val readerId: String) : NavKey
+
 /** Photos' Explore: what is trending with pictures, hashtags and people, as [readerId] sees them. */
 @Serializable
 public data class PhotoExploreKey(val readerId: String) : NavKey
@@ -185,6 +211,14 @@ public data class AnnouncementsKey(val readerId: String) : NavKey
 /** [readerId]'s filters. */
 @Serializable
 public data class FiltersKey(val readerId: String) : NavKey
+
+/** Puts the event of post [statusId] into [readerId]'s Nextcloud Calendar. */
+@Serializable
+public data class EventImportKey(val readerId: String, val statusId: String) : NavKey
+
+/** One of [readerId]'s filters to put post [statusId] into. */
+@Serializable
+public data class FilterPostKey(val readerId: String, val statusId: String) : NavKey
 
 /** Who [readerId] blocked and muted, and the servers they blocked. */
 @Serializable
@@ -213,6 +247,14 @@ public data class ChannelsKey(val readerId: String) : NavKey
 /** [readerId]'s account as an archive to keep or take elsewhere. */
 @Serializable
 public data class AccountExportKey(val readerId: String) : NavKey
+
+/** Lists from another server being brought into [readerId]'s account. */
+@Serializable
+public data class AccountImportKey(val readerId: String) : NavKey
+
+/** [readerId]'s account moving here from another server, or away from this one. */
+@Serializable
+public data class MoveAccountKey(val readerId: String) : NavKey
 
 /** [readerId]'s filter [filterId] being changed, or a new one without. */
 @Serializable

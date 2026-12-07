@@ -144,11 +144,12 @@ private fun Writing(state: ComposerUiState, segments: List<TextFieldValue>, spoi
     AddToThread(state, segments, actions::onAddSegment)
 }
 
-/** The opening post's poll, or what makes it an event, where it has either. */
+/** The opening post's poll, or what makes it an event, where it has either, and its place. */
 @Composable
 private fun PollOrEvent(state: ComposerUiState, actions: ComposerActions) {
     state.poll?.let { PollEditor(state, it, actions::onPoll) }
     state.event?.let { EventEditor(it, actions::onEvent) }
+    state.place?.let { PlaceLine(it) { actions.onPlace(null) } }
 }
 
 /** A quiet line about the post being written. */

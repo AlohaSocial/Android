@@ -21,6 +21,18 @@ import kotlinx.serialization.Transient
  *   server says.
  * @property quoteApproval what quoting this post comes to for the reader (`automatic`, `manual`, `denied`,
  *   `unknown`), where the server answers for them, as Mastodon's `quote_approval.current_user`.
+ * @property quotesCount how many posts quote this one; null when the server does not say.
+ * @property hiddenByAuthor whether the author of the conversation's first post hid this reply, on Aloha Social
+ *   in a conversation; null anywhere else.
+ * @property canHide whether the reader may hide this reply, being that author; null outside a conversation.
+ * @property aiGenerated whether the post says it was made with AI, by a hashtag or its pictures' metadata, on
+ *   Aloha Social; null elsewhere.
+ * @property replyApproval where a reply of the reader's stands with a server that approves replies; null for
+ *   an ordinary post.
+ * @property allowed what the author's server lets the reader do with a post from elsewhere; null where it
+ *   says nothing.
+ * @property replyPolicy who may reply, Aloha Social's `reply_policy` (see [ReplyPolicy]), on the reader's own
+ *   posts there; null elsewhere.
  * @property archived off the profile, not deleted; null when the server does not say.
  * @property video the PeerTube-shaped facts Aloha Social carries on a video post.
  * @property videoCard the facts Aloha Social carries on every video post, `video_card`.
@@ -70,8 +82,21 @@ public data class Status(
     val quoteApproval: String? = null,
     val dislikesCount: Int = 0,
     val disliked: Boolean = false,
+    val quotesCount: Int? = null,
+    val replyPolicy: String? = null,
+    val hiddenByAuthor: Boolean? = null,
+    val canHide: Boolean? = null,
+    val aiGenerated: Boolean? = null,
+    val replyApproval: ReplyApproval? = null,
+    val allowed: AllowedInteractions? = null,
     val archived: Boolean? = null,
+    /** How often the post was seen; only on the author's own copy, where the server counts. */
+    val viewCount: Int? = null,
+    /** Its deliveries wait for its video to be converted; only on the author's own copy. */
+    val deliveryHeld: Boolean = false,
     val place: StatusPlace? = null,
+    /** The people its author named in its pictures, Pixelfed's `tagged_people`. */
+    val taggedPeople: List<TaggedPerson> = emptyList(),
     val video: VideoDetails? = null,
     val videoCard: VideoCardInfo? = null,
     val event: StatusEvent? = null,

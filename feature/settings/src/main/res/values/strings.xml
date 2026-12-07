@@ -683,4 +683,245 @@
     <string name="statistics_described">With a description</string>
     <!-- Statistics number: the share of pictures with a description -->
     <string name="statistics_described_share">Described</string>
+    <!-- Settings section title: settings the account’s server keeps for it -->
+    <string name="on_server_title">On your server</string>
+    <!-- Shown in that section when the account’s server is not Aloha Social and keeps none of these settings -->
+    <string name="on_server_not_available">Your server doesn’t keep these settings. Aloha Social servers do.</string>
+    <!-- Switch: the server leaves out posts that say they were made with AI -->
+    <string name="on_server_hide_ai">Hide posts made with AI</string>
+    <!-- Summary under that switch -->
+    <string name="on_server_hide_ai_summary">Posts that say they were made with AI are left out everywhere, by a hashtag or their pictures.</string>
+    <!-- Error when the server did not take a change in that section -->
+    <string name="on_server_failed">Your server didn’t take the change. Try again later.</string>
+    <!-- Heading over the choices of who may send the account direct messages -->
+    <string name="on_server_direct_messages">Who can send you direct messages</string>
+    <!-- Direct message choice: everybody -->
+    <string name="on_server_direct_messages_anyone">Anyone</string>
+    <!-- Direct message choice: only the people the account follows -->
+    <string name="on_server_direct_messages_following">People you follow</string>
+    <!-- Direct message choice: nobody; held messages wait among the requests -->
+    <string name="on_server_direct_messages_no_one">No one</string>
+    <!-- Switch: replies to posts made from Nextcloud Files show as comments on those files -->
+    <string name="on_server_files_comments">Replies as comments in Files</string>
+    <!-- Summary under that switch -->
+    <string name="on_server_files_comments_summary">Public replies to a post you made from Files show as comments on the file, and your comments there go out as replies.</string>
+    <!-- Heading over when the server raises Nextcloud’s own notifications -->
+    <string name="on_server_delivery">Nextcloud notifications</string>
+    <!-- Delivery choice: each notification is raised at once -->
+    <string name="on_server_delivery_now">As they happen</string>
+    <!-- Delivery choice: notifications are held and raised together at set times -->
+    <string name="on_server_delivery_digest">As a digest</string>
+    <!-- A digest time row; %s is the time, e.g. 18:00 -->
+    <string name="on_server_delivery_at">Digest at %s</string>
+    <!-- Button that adds another digest time -->
+    <string name="on_server_delivery_add">Add a time</string>
+    <!-- Button that removes a digest time -->
+    <string name="on_server_delivery_remove">Remove this time</string>
+    <!-- Switch: direct messages ring at once, also in a digest or quiet hours -->
+    <string name="on_server_delivery_direct">Direct messages at once</string>
+    <!-- Switch: mentions from people the account follows ring at once, also in a digest or quiet hours -->
+    <string name="on_server_delivery_mentions">Mentions from people you follow at once</string>
+    <!-- Switch: the server raises nothing but those during the quiet hours -->
+    <string name="on_server_quiet">Quiet hours</string>
+    <!-- Start of the server’s quiet hours; %s is the time -->
+    <string name="on_server_quiet_from">From %s</string>
+    <!-- End of the server’s quiet hours; %s is the time -->
+    <string name="on_server_quiet_until">Until %s</string>
+    <!-- Note under the server delivery rows: they hold only Nextcloud’s own notifications; the app’s digest is separate -->
+    <string name="on_server_delivery_note">This holds the notifications Nextcloud raises, and what its push sends for them. The app’s own digest in Notifications works on its own; on Nextcloud push, using both can hold a notification twice.</string>
+    <!-- Title of the dialog that picks a time -->
+    <string name="on_server_pick_time">Pick a time</string>
+    <!-- Confirms the picked time -->
+    <string name="on_server_pick_ok">OK</string>
+    <!-- Closes the time dialog without changing anything -->
+    <string name="on_server_pick_cancel">Cancel</string>
+    <!-- Toolbar button on the year in review: shows the year as full-screen cards, one after another -->
+    <string name="year_story_play">Play as story</string>
+    <!-- Button that closes the year shown as full-screen cards -->
+    <string name="year_story_close">Close</string>
+    <!-- Button under a card of the year in review: shares the card as a picture -->
+    <string name="year_story_share">Share card</string>
+    <!-- Read aloud for the progress bar above the year’s cards; %1$d is the card shown, %2$d how many there are -->
+    <string name="year_story_position">Card %1$d of %2$d</string>
+    <!-- Heading of the card with a bar for each month of the year, as tall as the posts written in it -->
+    <string name="year_story_months">Month by month</string>
+    <!-- The last card of the year in review; %1$d is the year, e.g. 2026 -->
+    <string name="year_story_closing">That was %1$d.</string>
+    <!-- Card above Home: how many of the reader’s posts are from this day in earlier years. %d: how many -->
+    <plurals name="home_card_memories">
+        <item quantity="one">%d post from this day in earlier years</item>
+        <item quantity="other">%d posts from this day in earlier years</item>
+    </plurals>
+    <!-- Read aloud for the button that hides the On this day card above Home until tomorrow -->
+    <string name="home_card_hide_today">Hide until tomorrow</string>
+    <!-- Read aloud for the button that hides the weekly recap card above Home until next week -->
+    <string name="home_card_hide_week">Hide until next week</string>
+    <!-- Heading above the choice of launcher icons in the Appearance settings -->
+    <string name="app_icon_title">App icon</string>
+    <!-- Name of the app’s own launcher icon, a coral hibiscus, read by a screen reader -->
+    <string name="app_icon_aloha">Aloha</string>
+    <!-- Name of the blue launcher icon, read by a screen reader -->
+    <string name="app_icon_ocean">Ocean</string>
+    <!-- Name of the green launcher icon, read by a screen reader -->
+    <string name="app_icon_forest">Forest</string>
+    <!-- Name of the purple launcher icon, read by a screen reader -->
+    <string name="app_icon_grape">Grape</string>
+    <!-- Name of the pink launcher icon, read by a screen reader -->
+    <string name="app_icon_rose">Rose</string>
+    <!-- Name of the grey launcher icon, read by a screen reader -->
+    <string name="app_icon_slate">Slate</string>
+    <!-- Title of the settings section about the watch app -->
+    <string name="settings_watch_title">Watch</string>
+    <!-- Heading above the ready answers the watch offers when replying -->
+    <string name="watch_replies">Quick replies</string>
+    <!-- Explains the quick replies list in the watch settings -->
+    <string name="watch_replies_summary">Offered on the watch beside voice and keyboard when you reply, in this order.</string>
+    <!-- Read by a screen reader for the button that removes one quick reply; %s is the reply -->
+    <string name="watch_reply_remove">Remove “%s”</string>
+    <!-- Label of the field where a new quick reply for the watch is typed -->
+    <string name="watch_reply_new">New reply</string>
+    <!-- Button that adds the typed quick reply to the watch’s list -->
+    <string name="watch_reply_add">Add</string>
+    <!-- Button that goes back to the watch’s own quick replies -->
+    <string name="watch_replies_reset">Use the watch’s own replies</string>
+    <!-- The watch’s own ready answers, shown until the person changes them; the same as on the watch -->
+    <string-array name="watch_default_replies">
+        <item>Thanks!</item>
+        <item>Sounds good</item>
+        <item>On my way</item>
+        <item>Talk later</item>
+        <item>👍</item>
+    </string-array>
+    <!-- Label of the field at the top of the settings that finds a setting by its name or description -->
+    <string name="settings_search">Search settings</string>
+    <!-- Shown, and read by a screen reader, when no setting matches what was typed in the settings search -->
+    <string name="settings_search_none">No setting matches</string>
+    <!-- The posts the reader bookmarked, as a file -->
+    <string name="export_bookmarks">Your bookmarks</string>
+    <!-- The whole servers the reader blocked, as a file -->
+    <string name="export_domain_blocks">Servers you blocked</string>
+    <!-- Title of the page that brings lists from another server into the account -->
+    <string name="import_title">Import from another server</string>
+    <!-- Explains the import page -->
+    <string name="import_about">Choose a CSV file exported from Mastodon or another server. Your server works through it in the background; you can leave this page.</string>
+    <!-- Button that opens the file picker for one kind of list -->
+    <string name="import_choose">Choose file</string>
+    <!-- Spoken label of the button that picks a file for one list; %1$s is the list, e.g. “Accounts you follow” -->
+    <string name="import_choose_for">Choose a file of %1$s</string>
+    <!-- Spoken label of the progress shown while a file is being sent; %1$s is the list it holds -->
+    <string name="import_sending_for">Sending %1$s</string>
+    <!-- Heading above the imports the server works through or has finished -->
+    <string name="import_queue">Imports</string>
+    <!-- An import waiting for the server to start it -->
+    <string name="import_status_queued">Waiting to start</string>
+    <!-- An import under way; %1$d rows done so far out of %2$d -->
+    <string name="import_status_running">Importing: %1$d of %2$d</string>
+    <!-- A finished import; %1$d were brought in, %2$d skipped (already there or not found), %3$d failed -->
+    <string name="import_status_done">Done. Added: %1$d · Skipped: %2$d · Failed: %3$d</string>
+    <!-- An import the server could not finish -->
+    <string name="import_status_failed">Couldn’t finish this import.</string>
+    <!-- An import in a state this app does not know -->
+    <string name="import_status_unknown">Status unknown</string>
+    <!-- Spoken label of the button that takes a finished import off the list; %1$s is what it imported -->
+    <string name="import_dismiss_for">Remove %1$s from the list</string>
+    <!-- An import of a whole post archive -->
+    <string name="import_kind_posts">Your posts</string>
+    <!-- An import that brings an account over from another server -->
+    <string name="import_kind_move_in">Account moved here</string>
+    <!-- An import of the accounts followed on Bluesky -->
+    <string name="import_kind_bluesky">Accounts you follow on Bluesky</string>
+    <!-- An import of a kind this app does not know -->
+    <string name="import_kind_other">Other import</string>
+    <!-- Shown once a file was sent and its import is queued -->
+    <string name="import_queued">Import queued.</string>
+    <!-- Shown when an import of the same kind still runs -->
+    <string name="import_already_running">An import of this kind is still running. Try again once it’s done.</string>
+    <!-- Shown when the chosen file is larger than the server takes -->
+    <string name="import_too_large">This file is too large to import.</string>
+    <!-- Shown when the chosen file could not be read -->
+    <string name="import_unreadable">Couldn’t read this file.</string>
+    <!-- Shown when sending the file failed -->
+    <string name="import_failed">Couldn’t start the import. Try again.</string>
+    <!-- Shown when a finished import could not be removed from the list -->
+    <string name="import_dismiss_failed">Couldn’t remove this import.</string>
+    <!-- Title of the page for moving the account between servers -->
+    <string name="move_title">Move your account</string>
+    <!-- Shown when this account has moved away; %1$s is the new account’s address -->
+    <string name="move_moved_to">This account moved to %1$s. Posting and following from here are off.</string>
+    <!-- Button that opens the server’s web page, where a move can be undone -->
+    <string name="move_undo_on_web">Undo on the web</string>
+    <!-- Heading of the part about moving from an old account to this one -->
+    <string name="move_here_heading">Moving here</string>
+    <!-- Explains how to move an old account here -->
+    <string name="move_here_about">Add your old account below, so this one says it’s also you. Then, on the old server, move to this address:</string>
+    <!-- Explains what an alias is -->
+    <string name="move_aliases_about">Your other accounts. An account listed here can move its followers to this one.</string>
+    <!-- Label of the field for another account of the reader’s -->
+    <string name="move_alias_label">Your old account</string>
+    <!-- Placeholder showing what an account address looks like -->
+    <string name="move_handle_hint">name@server.example</string>
+    <!-- Button that adds the account typed as one of the reader’s other accounts -->
+    <string name="move_alias_add">Add</string>
+    <!-- Spoken label of the button removing one of the reader’s other accounts; %1$s is its address -->
+    <string name="move_alias_remove_for">Remove %1$s</string>
+    <!-- Heading of the part about copying an old account’s follows and posts here -->
+    <string name="move_copy_heading">Copy an account here</string>
+    <!-- Explains copying an old account here -->
+    <string name="move_copy_about">Follow the accounts your old account follows and bring its public posts here. Your followers come along once the old server moves them.</string>
+    <!-- Label of the field for the old account to copy -->
+    <string name="move_copy_label">Old account</string>
+    <!-- Button that looks up the account typed -->
+    <string name="move_look_up">Look up</string>
+    <!-- Switch: follow the accounts the old account follows -->
+    <string name="move_copy_follows">Follow the same accounts</string>
+    <!-- Switch: bring the old account’s public posts here -->
+    <string name="move_copy_posts">Bring its public posts</string>
+    <!-- How many accounts the old account follows -->
+    <plurals name="move_follows_count">
+        <item quantity="one">It follows %d account</item>
+        <item quantity="other">It follows %d accounts</item>
+    </plurals>
+    <!-- How many posts the old account has -->
+    <plurals name="move_posts_count">
+        <item quantity="one">%d post</item>
+        <item quantity="other">%d posts</item>
+    </plurals>
+    <!-- When the old server does not let this list be read; Import is the name of the import page -->
+    <string name="move_hidden">Hidden by the old server. Export it there and use Import instead.</string>
+    <!-- Button that starts moving the old account here -->
+    <string name="move_in">Move here</string>
+    <!-- Heading of the part about moving this account away -->
+    <string name="move_away_heading">Moving away</string>
+    <!-- Explains moving away and why it happens on the web -->
+    <string name="move_away_about">Moving away tells your followers’ servers to follow your new account instead. It needs your password, so it’s done on the web.</string>
+    <!-- Button that opens the server’s migration page in the browser -->
+    <string name="move_open_web">Open on the web</string>
+    <!-- Shown when adding or removing another account failed -->
+    <string name="move_alias_failed">Couldn’t change your other accounts.</string>
+    <!-- Shown when the account typed could not be found -->
+    <string name="move_not_found">Couldn’t find that account.</string>
+    <!-- Shown once moving here started -->
+    <string name="move_queued">Moving here started. Its progress shows under Import.</string>
+    <!-- Shown when a move here is still running -->
+    <string name="move_already_running">A move is still running. Try again once it’s done.</string>
+    <!-- Shown when moving here could not start -->
+    <string name="move_failed">Couldn’t start moving here. Try again.</string>
+    <!-- On the move page, under the reader's other accounts, when the server could not be asked for them -->
+    <string name="move_aliases_unread">Your other accounts couldn’t be loaded. Open this page again to see them.</string>
+    <!-- Settings › Nextcloud, once connected: the switch that keeps drafts in the Nextcloud -->
+    <string name="settings_drafts_sync">Sync drafts</string>
+    <!-- Under the Sync drafts switch: what it does. “Aloha Social/Drafts” is a folder name, not translated -->
+    <string name="settings_drafts_sync_about">Keeps your drafts in the Aloha Social/Drafts folder of your Nextcloud, so a post started on one device can be finished on another. Photos already uploaded go with them.</string>
+    <!-- Draft sync status while a sync runs -->
+    <string name="settings_drafts_syncing">Syncing drafts…</string>
+    <!-- Draft sync status. %1$s is a time of day, such as 14:05 -->
+    <string name="settings_drafts_synced">Last synced at %1$s</string>
+    <!-- Draft sync status when some drafts were not synced -->
+    <string name="settings_drafts_partly">Some drafts couldn’t be synced. They’ll be tried again.</string>
+    <!-- Draft sync status when the Nextcloud no longer accepts the app password -->
+    <string name="settings_drafts_expired">Your Nextcloud connection has expired. Disconnect and connect it again.</string>
+    <!-- Draft sync status when the Nextcloud could not be reached -->
+    <string name="settings_drafts_failed">Drafts couldn’t be synced with your Nextcloud. They’ll be tried again.</string>
+    <!-- Privacy statement: where drafts go when draft sync is on. “Aloha Social/Drafts” is a folder name, not translated -->
+    <string name="privacy_drafts">Your drafts stay on this device, out of every backup, unless you connect your Nextcloud and leave Sync drafts on: then they are also kept in the Aloha Social/Drafts folder of your own Nextcloud.</string>
 </resources>

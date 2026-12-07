@@ -10,6 +10,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +30,7 @@ import social.aloha.core.model.AdminLink
 import social.aloha.core.model.AdminReport
 import social.aloha.core.model.AdminTag
 import social.aloha.core.model.ModeratorRole
+import social.aloha.core.model.ReportCategory
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.model.Status
 import social.aloha.core.network.ApiError
@@ -36,7 +38,7 @@ import social.aloha.core.network.endpoints.AdminAccountEndpoints.Origin
 import social.aloha.core.network.endpoints.AdminAccountEndpoints.Standing
 import social.aloha.core.network.endpoints.ModerationEndpoints.TrendKind
 
-internal enum class ModerationTab { Reports, Accounts, Trends }
+internal enum class ModerationTab { Reports, Accounts, Trends, Server, Activity }
 
 /**
  * The console for one moderator. Each list is null until it arrived. [consent] while the account's token
@@ -57,6 +59,8 @@ internal data class ModerationState(
     val tags: List<AdminTag>? = null,
     val posts: List<Status>? = null,
     val links: List<AdminLink>? = null,
+    /** The hashtags kept off the trending lists. */
+    val hiddenTags: List<String>? = null,
     val failed: Boolean = false,
     val refused: Boolean = false,
     /** The authorisation page to open in the browser, once. */
@@ -67,6 +71,8 @@ internal data class ModerationState(
             ModerationTab.Reports.takeIf { role?.reports == true },
             ModerationTab.Accounts.takeIf { role?.accounts == true },
             ModerationTab.Trends.takeIf { role?.trends == true },
+            ModerationTab.Server.takeIf { ruleListsOf(role).isNotEmpty() },
+            ModerationTab.Activity.takeIf { role?.dashboard == true },
         )
 }
 
@@ -86,6 +92,7 @@ internal class ModerationViewModel @AssistedInject constructor(
     private val current = MutableStateFlow(ModerationState())
     val state: StateFlow<ModerationState> = current.asStateFlow()
     private val lists = ListLoader(moderation, current)
+    private val changes = Optimistic(viewModelScope, current) { accounts.byId(readerId) }
 
     init {
         load()
@@ -118,7 +125,7 @@ internal class ModerationViewModel @AssistedInject constructor(
 
     fun showResolved(resolved: Boolean) {
         current.update { it.copy(resolvedShown = resolved, reports = null) }
-        withReader { lists.reports(it) }
+        changes.withReader { lists.reports(it) }
     }
 
     /** Which accounts show: of a standing, local or remote, whose username starts as typed. */
@@ -128,53 +135,68 @@ internal class ModerationViewModel @AssistedInject constructor(
         username: String = current.value.username,
     ) {
         current.update { it.copy(standing = standing, origin = origin, username = username, accounts = null) }
-        withReader { lists.accounts(it) }
+        changes.withReader { lists.accounts(it) }
     }
 
     /** Takes the report, or gives it back; the row shows what the server answered. */
-    fun assign(id: String, mine: Boolean) = withReader { reader ->
+    fun assign(id: String, mine: Boolean) = changes.withReader { reader ->
         lists.report(id, moderation.assign(reader, id, mine))
     }
 
     /** A resolved report leaves the unresolved queue, a reopened one the resolved list. */
-    fun resolve(id: String, resolved: Boolean) = drop(REPORTS, { it.id == id }) { reader ->
+    fun resolve(id: String, resolved: Boolean) = changes.drop(REPORTS, { it.id == id }) { reader ->
         moderation.resolve(reader, id, resolved) is Answer.Got
     }
 
     /** Silences or suspends the account a report is about, and resolves the report with it. */
     fun actOnReport(report: AdminReport, action: AdminAccountAction) {
         val target = report.targetAccount?.id ?: return
-        drop(REPORTS, { it.id == report.id }) { reader ->
+        changes.drop(REPORTS, { it.id == report.id }) { reader ->
             moderation.act(reader, target, action, reportId = report.id)
         }
     }
 
     /** Silences or suspends an account; it leaves the list of the standing it had. */
-    fun act(id: String, action: AdminAccountAction) = drop(ACCOUNTS, { it.id == id }) { reader ->
+    fun act(id: String, action: AdminAccountAction) = changes.drop(ACCOUNTS, { it.id == id }) { reader ->
         moderation.act(reader, id, action)
     }
 
     /** Lifts what the account's standing says: the silence, the suspension or the forced warning. */
-    fun lift(account: AdminAccount) = drop(ACCOUNTS, { it.id == account.id }) { reader ->
-        val answer = when {
-            account.suspended -> moderation.unsuspend(reader, account.id)
-            account.silenced -> moderation.unsilence(reader, account.id)
-            else -> moderation.unsensitive(reader, account.id)
-        }
-        answer is Answer.Got
+    fun lift(account: AdminAccount) = changes.drop(ACCOUNTS, { it.id == account.id }) { reader ->
+        moderation.lift(reader, account) is Answer.Got
     }
 
+    /** Deletes everything the account posted here; it leaves the list. */
+    fun deleteContent(id: String) = changes.drop(ACCOUNTS, { it.id == id }) { reader ->
+        moderation.deleteContent(reader, id)
+    }
+
+    /** Files the report under [category]; the row shows what the server answered. */
+    fun recategorise(id: String, category: ReportCategory) = changes.withReader { reader ->
+        lists.report(id, moderation.recategorise(reader, id, category))
+    }
+
+    /**
+     * Lets a tag, link or post trend, or keeps it off the lists. A hidden tag let trend again leaves the
+     * hidden ones; after any decision on a tag they are read again.
+     */
     fun review(kind: TrendKind, id: String, approve: Boolean) {
-        val send: suspend (SignedInAccount) -> Boolean = { reader -> moderation.review(reader, kind, id, approve) }
-        when (kind) {
-            TrendKind.Tags -> drop(TAGS, { it.id == id }, send)
-            TrendKind.Links -> drop(LINKS, { it.id == id }, send)
-            TrendKind.Statuses -> drop(POSTS, { it.id == id }, send)
+        val send: suspend (SignedInAccount) -> Boolean = { reader ->
+            moderation.review(reader, kind, id, approve).also { taken ->
+                if (taken && kind == TrendKind.Tags) lists.hiddenTags(reader)
+            }
+        }
+        val hidden = kind == TrendKind.Tags && id in current.value.hiddenTags.orEmpty()
+        when {
+            hidden -> changes.drop(HIDDEN, { it == id }, send)
+            kind == TrendKind.Tags -> changes.drop(TAGS, { it.id == id }, send)
+            kind == TrendKind.Links -> changes.drop(LINKS, { it.id == id }, send)
+            else -> changes.drop(POSTS, { it.id == id }, send)
         }
     }
 
     /** Asks the server for the admin scopes; the browser comes back through the inbox. */
-    fun allow() = withReader { reader ->
+    fun allow() = changes.withReader { reader ->
         current.update { it.copy(authorizing = true) }
         when (val started = coordinator.beginModeration(reader)) {
             is Authorization.Started -> current.update { it.copy(open = started.url) }
@@ -189,26 +211,34 @@ internal class ModerationViewModel @AssistedInject constructor(
     fun onRefusalShown() {
         current.update { it.copy(refused = false) }
     }
+}
 
+/** Changes the console's [state] at once, before the server answered, and takes back what it refused. */
+internal class Optimistic(
+    private val scope: CoroutineScope,
+    private val state: MutableStateFlow<ModerationState>,
+    private val reader: suspend () -> SignedInAccount?,
+) {
     /**
      * The row [matches] picks leaves [list] at once; where the server refused, it alone comes back where it
      * was, and that is said. Whatever else changed meanwhile stays.
      */
-    private fun <T> drop(list: Rows<T>, matches: (T) -> Boolean, send: suspend (SignedInAccount) -> Boolean) {
-        val rows = list.get(current.value).orEmpty()
+    fun <T> drop(list: Rows<T>, matches: (T) -> Boolean, send: suspend (SignedInAccount) -> Boolean) {
+        val rows = list.get(state.value).orEmpty()
         val at = rows.indexOfFirst(matches)
         val row = rows.getOrNull(at) ?: return
-        current.update { list.put(it, list.get(it)?.filterNot(matches)).copy(refused = false) }
-        viewModelScope.launch {
-            val reader = accounts.byId(readerId)
-            if (reader == null || !send(reader)) {
-                current.update { list.put(it, list.get(it)?.putBack(row, at)).copy(refused = true) }
+        state.update { list.put(it, list.get(it)?.filterNot(matches)).copy(refused = false) }
+        scope.launch {
+            val signedIn = reader()
+            if (signedIn == null || !send(signedIn)) {
+                state.update { list.put(it, list.get(it)?.putBack(row, at)).copy(refused = true) }
             }
         }
     }
 
-    private fun withReader(block: suspend (SignedInAccount) -> Unit) {
-        viewModelScope.launch { accounts.byId(readerId)?.let { block(it) } }
+    /** Runs [block] for the moderator, unless they signed out meanwhile. */
+    fun withReader(block: suspend (SignedInAccount) -> Unit) {
+        scope.launch { reader()?.let { block(it) } }
     }
 }
 
@@ -220,6 +250,7 @@ private val ACCOUNTS = Rows({ it.accounts }, { state, list -> state.copy(account
 private val TAGS = Rows({ it.tags }, { state, list -> state.copy(tags = list) })
 private val LINKS = Rows({ it.links }, { state, list -> state.copy(links = list) })
 private val POSTS = Rows({ it.posts }, { state, list -> state.copy(posts = list) })
+private val HIDDEN = Rows({ it.hiddenTags }, { state, list -> state.copy(hiddenTags = list) })
 
 /** [row] back at [at], unless it is there again already. */
 internal fun <T> List<T>.putBack(row: T, at: Int): List<T> =

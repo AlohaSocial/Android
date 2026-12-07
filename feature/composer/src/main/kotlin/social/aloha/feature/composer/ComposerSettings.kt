@@ -67,6 +67,29 @@ internal object ComposerSettingsSection : SettingsSection {
     override val order: Int = 200
     override val title: Int = R.string.composer_settings_title
     override val icon: ImageVector = AlohaIcons.Compose
+    override val searchTerms: List<Int> = listOf(
+        R.string.composer_settings_warn_description,
+        R.string.composer_settings_warn_description_summary,
+        R.string.composer_settings_confirm,
+        R.string.composer_settings_warning,
+        R.string.composer_settings_number,
+        R.string.composer_settings_number_summary,
+        R.string.composer_settings_post_bottom,
+        R.string.composer_settings_post_bottom_summary,
+        R.string.composer_settings_visibility,
+        R.string.composer_settings_visibility_server,
+        R.string.composer_visibility_public,
+        R.string.composer_visibility_unlisted,
+        R.string.composer_visibility_private,
+        R.string.composer_settings_language,
+        R.string.composer_settings_language_server,
+        R.string.composer_settings_quiet_replies,
+        R.string.composer_settings_quiet_replies_summary,
+        R.string.composer_settings_reply_prefix,
+        R.string.composer_settings_reply_prefix_always,
+        R.string.composer_settings_reply_prefix_others,
+        R.string.composer_settings_reply_prefix_never,
+    )
 
     @Composable
     override fun Content() {

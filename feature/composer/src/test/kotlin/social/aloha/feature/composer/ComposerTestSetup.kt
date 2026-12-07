@@ -48,6 +48,7 @@ import social.aloha.core.data.compose.MediaRepository
 import social.aloha.core.data.compose.Outbox
 import social.aloha.core.data.compose.PostSender
 import social.aloha.core.data.compose.ScheduledPosts
+import social.aloha.core.data.compose.SyncedDrafts
 import social.aloha.core.data.stories.Stories
 import social.aloha.core.data.timeline.StatusInteractions
 import social.aloha.core.data.timeline.StatusRepository
@@ -68,6 +69,7 @@ import social.aloha.core.model.Writing
 import social.aloha.core.navigation.ComposerKey
 import social.aloha.core.network.RateLimiter
 import social.aloha.core.sync.MediaUploads
+import social.aloha.core.sync.PollCountdown
 import social.aloha.core.sync.PostQueue
 import social.aloha.core.testing.FakeSecretCipher
 import social.aloha.core.testing.InMemoryDataStore
@@ -340,6 +342,7 @@ internal abstract class ComposerTestSetup {
             compose,
             PostSender(compose, ScheduledPosts(clients), StatusInteractions(statuses, clients)),
             outbox,
+            SyncedDrafts(outboxDb.outboxDao(), outboxDb.syncedDraftDao()),
             PostQueue(context, outbox),
             StatusInteractions(statuses, clients),
             scope,
@@ -350,6 +353,7 @@ internal abstract class ComposerTestSetup {
             Stories(clients, clock),
             intelligence,
             choices,
+            PollCountdown(context, clock),
         ).also(opened::add)
     }
 

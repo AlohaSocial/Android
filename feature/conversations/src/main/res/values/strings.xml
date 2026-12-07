@@ -38,4 +38,16 @@
     <string name="conversations_mutuals">People you follow who follow you back</string>
     <!-- Shown when the reader has no mutual follows -->
     <string name="conversations_no_mutuals">Type a name to find whom to write to.</string>
+    <!-- Button on a direct conversation that starts a Nextcloud Talk video call. %1$s: who the conversation is with -->
+    <string name="conversations_call">Start a call with %1$s</string>
+    <!-- Title of the dialog before a Nextcloud Talk call starts -->
+    <string name="conversations_call_title">Start a call?</string>
+    <!-- Body of the dialog before a Nextcloud Talk call starts -->
+    <string name="conversations_call_body">This makes a Nextcloud Talk call and sends its link to everyone in the conversation as a direct message. Anyone with the link can join, also without a Nextcloud account.</string>
+    <!-- Button that starts the Nextcloud Talk call -->
+    <string name="conversations_call_confirm">Start call</string>
+    <!-- The direct message that carries the call's link. %1$s: the link to the Nextcloud Talk call -->
+    <string name="conversations_call_message">Join my call: %1$s</string>
+    <!-- Shown when the Nextcloud Talk call could not be made or its link not sent -->
+    <string name="conversations_call_failed">The call couldn’t be started. Try again later.</string>
 </resources>

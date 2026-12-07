@@ -17,6 +17,8 @@ public data class StatusCounts(
     val reblogs: Int = 0,
     val favourites: Int = 0,
     val dislikes: Int = 0,
+    /** How many posts quote it; null where the server does not say. */
+    val quotes: Int? = null,
 )
 
 @Serializable

@@ -34,7 +34,9 @@ import androidx.compose.ui.text.style.TextAlign
 import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.designsystem.AlohaSpacing
 import social.aloha.core.intelligence.RewriteStyle
+import social.aloha.core.model.ReplyPolicy
 import social.aloha.core.model.Visibility
+import social.aloha.core.ui.ReplyPolicyDialog
 import social.aloha.core.ui.languageName
 
 @Composable
@@ -74,6 +76,10 @@ internal fun Toolbar(
                 }) { Icon(AlohaIcons.Emoji, stringResource(R.string.composer_emoji)) }
             }
             if (state.quotePolicies.isNotEmpty()) QuoteMenu(state, actions::onQuotePolicy)
+            ReplyButton(state, actions::onReplyPolicy)
+            IconButton(onClick = actions::onMarkAi) {
+                Icon(AlohaIcons.Intelligence, stringResource(R.string.composer_ai_mark))
+            }
             onRewrite?.let { RewriteMenu(it) }
         }
         // in a thread each post shows its own count instead
@@ -108,6 +114,7 @@ private fun MediaButtons(state: ComposerUiState, actions: ComposerActions) {
     ShareAs(state, actions)
     PollToggle(state, actions)
     EventToggle(state, actions)
+    PlaceToggle(state, actions)
     if (attached > 0) {
         OutlinedIconToggleButton(checked = state.mediaSensitive, onCheckedChange = actions::onSensitive) {
             Icon(AlohaIcons.Sensitive, stringResource(R.string.composer_media_sensitive))
@@ -147,6 +154,17 @@ private fun VisibilityMenu(state: ComposerUiState, onVisibility: (Visibility) ->
             }
         }
     }
+}
+
+/** Who may reply to the opening post, where the server lets the author choose; an edit leaves it to the post's menu. */
+@Composable
+private fun ReplyButton(state: ComposerUiState, onReplyPolicy: (ReplyPolicy) -> Unit) {
+    if (!state.replyPolicies || state.editing) return
+    var asking by remember { mutableStateOf(false) }
+    IconButton(onClick = { asking = true }) {
+        Icon(AlohaIcons.Reply, stringResource(R.string.composer_reply_policy))
+    }
+    if (asking) ReplyPolicyDialog(state.replyPolicy, onReplyPolicy) { asking = false }
 }
 
 @Composable

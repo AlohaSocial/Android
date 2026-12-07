@@ -59,6 +59,33 @@ internal object ReadingSection : SettingsSection {
     override val order: Int = 60
     override val title: Int = R.string.reading_title
     override val icon: ImageVector = AlohaIcons.Feed
+    override val searchTerms: List<Int> = listOf(
+        R.string.reading_compact,
+        R.string.reading_compact_summary,
+        R.string.reading_serif,
+        R.string.reading_relaxed,
+        R.string.reading_lines,
+        R.string.reading_rounded,
+        R.string.reading_counts,
+        R.string.reading_counts_summary,
+        R.string.reading_absolute_times,
+        R.string.reading_absolute_times_summary,
+        R.string.reading_trends,
+        R.string.reading_trends_summary,
+        R.string.reading_boost_carousel,
+        R.string.reading_boost_carousel_summary,
+        R.string.reading_badge,
+        R.string.reading_reduce_motion,
+        R.string.reading_reduce_motion_summary,
+        R.string.reading_collapse,
+        R.string.reading_missing_alt,
+        R.string.reading_previewless,
+        R.string.reading_reveal_title,
+        R.string.reading_reveal_never,
+        R.string.reading_reveal_author,
+        R.string.reading_reveal_everyone,
+        R.string.reading_text_size,
+    )
 
     @Composable
     override fun Content() {

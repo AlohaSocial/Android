@@ -10,21 +10,28 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import social.aloha.core.model.AllowedInteractions
 import social.aloha.core.model.AttachmentKind
+import social.aloha.core.model.DirectMessagesFrom
 import social.aloha.core.model.ModerationWarning
 import social.aloha.core.model.NotificationKind
+import social.aloha.core.model.ReplyApproval
 import social.aloha.core.model.SeveranceEvent
 import social.aloha.core.model.Status
 import social.aloha.core.model.StatusArticle
 import social.aloha.core.model.StatusEvent
+import social.aloha.core.model.TaggedPerson
 import social.aloha.core.model.TimelineSource
 import social.aloha.core.model.Visibility
 import social.aloha.core.network.AlohaJson
 import social.aloha.core.network.ApiRequest
+import social.aloha.core.network.Body
 import social.aloha.core.network.Decoded
 import social.aloha.core.network.endpoints.AccountEndpoints
 import social.aloha.core.network.endpoints.InstanceEndpoints
 import social.aloha.core.network.endpoints.NotificationEndpoints
+import social.aloha.core.network.endpoints.NotificationFilteringEndpoints
+import social.aloha.core.network.endpoints.ServerSwitchEndpoints
 import social.aloha.core.network.endpoints.StatusEndpoints
 import social.aloha.core.network.endpoints.TimelineEndpoints
 
@@ -39,6 +46,53 @@ private fun media(json: String) = status(""", "media_attachments": [$json]""")
 
 class DtoDecodingTest {
     private fun decodeStatus(json: String): Status = StatusEndpoints.status("1").decode(json).value
+
+    @Test
+    fun `a reply the conversation's author hid says so in the context asked with hidden replies`() {
+        val request = StatusEndpoints.context("1", withHidden = true)
+        assertEquals("true", request.endpoint.query.single { it.name == "with_hidden" }.value)
+        assertTrue(StatusEndpoints.context("1").endpoint.query.isEmpty())
+        val reply = status(""", "hidden_by_author": true, "can_hide": true""", id = "2")
+        val context = request.decode("""{"ancestors": [${status()}], "descendants": [$reply]}""").value
+        assertEquals(true, context.descendants.single().hiddenByAuthor)
+        assertEquals(true, context.descendants.single().canHide)
+        assertNull(context.ancestors.single().hiddenByAuthor)
+    }
+
+    @Test
+    fun `a post says whether it was made with AI, and the switch that hides such posts reads hide`() {
+        assertEquals(true, decodeStatus(status(""", "ai_generated": true""")).aiGenerated)
+        assertNull(decodeStatus(status()).aiGenerated)
+        assertTrue(ServerSwitchEndpoints.aiContentHidden().decode("""{"hide": true}""").value)
+        assertFalse(ServerSwitchEndpoints.hideAiContent(false).decode("""{"hide": false}""").value)
+    }
+
+    @Test
+    fun `who may send direct messages reads from, and an unknown answer is none of the choices`() {
+        val asked = ServerSwitchEndpoints.directMessages()
+        assertEquals(DirectMessagesFrom.Following, asked.decode("""{"from": "following"}""").value)
+        assertNull(asked.decode("""{"from": "mutuals"}""").value)
+        val change = ServerSwitchEndpoints.allowDirectMessages(DirectMessagesFrom.NoOne).endpoint.body
+        assertEquals("none", (change as Body.Form).fields.single { it.name == "from" }.value)
+    }
+
+    @Test
+    fun `the policy carries Aloha Social's notice, and the allowed senders are accounts`() {
+        val policy = NotificationFilteringEndpoints.policy(v2 = true)
+        assertTrue(policy.decode("""{"for_new_accounts": "filter", "notice": true}""").value.notice)
+        assertFalse(policy.decode("""{}""").value.notice)
+        assertEquals("alice", NotificationFilteringEndpoints.allowed().decode("[$ACCOUNT]").value.single().acct)
+    }
+
+    @Test
+    fun `a reply's approval and what the author's server allows are read, and silence allows`() {
+        val extra = """, "reply_approval": {"policy": "", "state": "pending"},
+            "interaction_policy": {"like": false}"""
+        val status = decodeStatus(status(extra))
+        assertEquals(ReplyApproval.Pending, status.replyApproval)
+        assertEquals(AllowedInteractions(like = false), status.allowed)
+        assertNull(decodeStatus(status()).allowed)
+    }
 
     @Test
     fun `an account with an empty avatar has none, and a numeric id keeps every digit`() {
@@ -120,6 +174,15 @@ class DtoDecodingTest {
         assertNull(s.reblog)
         assertEquals(emptyList<Any>(), s.reactions)
         assertNull(s.place)
+    }
+
+    @Test
+    fun `the people tagged in a photo decode as accounts or bare handles`() {
+        val s = decodeStatus(
+            status(""", "tagged_people": [{"id": "7", "acct": "ana@cloud.example", "display_name": "Ana"}, "ben"]"""),
+        )
+        assertEquals(listOf(TaggedPerson("7", "ana@cloud.example", "Ana"), TaggedPerson("ben", "ben")), s.taggedPeople)
+        assertEquals(emptyList<TaggedPerson>(), decodeStatus(status()).taggedPeople)
     }
 
     @Test
@@ -350,7 +413,7 @@ class DtoDecodingTest {
     fun `grouped notifications count their groups as the page`() {
         val first = """{"group_key": "favourite-1", "notifications_count": 2, "type": "favourite",
             "most_recent_notification_id": 7, "sample_account_ids": [1790000000000000001]}"""
-        val second = """{"group_key": "x", "type": "story:react", "most_recent_notification_id": "8"}"""
+        val second = """{"group_key": "x", "type": "story:new", "most_recent_notification_id": "8"}"""
         val body = """{"accounts": [$ACCOUNT], "statuses": [], "notification_groups": [$first, $second]}"""
         val decoded = NotificationEndpoints.grouped().decode(body)
         val groups = decoded.value.notificationGroups

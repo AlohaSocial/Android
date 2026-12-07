@@ -22,14 +22,18 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import social.aloha.core.data.timeline.Toggle
+import social.aloha.core.model.Visibility
 import social.aloha.core.navigation.StatusListKind
 import social.aloha.core.navigation.ThreadKey
 import social.aloha.core.ui.DeleteRequest
 import social.aloha.core.ui.DeleteStatusDialog
+import social.aloha.core.ui.PhotoTinted
 import social.aloha.core.ui.R as UiR
 import social.aloha.core.ui.RichTextColors
 import social.aloha.core.ui.RoutedStatusActions
+import social.aloha.core.ui.ShownLink
 import social.aloha.core.ui.StatusRowUi
+import social.aloha.core.ui.tintPicture
 
 @Composable
 public fun ThreadRoute(key: ThreadKey, navigation: ThreadNavigation, modifier: Modifier = Modifier) {
@@ -39,6 +43,9 @@ public fun ThreadRoute(key: ThreadKey, navigation: ThreadNavigation, modifier: M
     val snackbars = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var deleting by remember { mutableStateOf<DeleteRequest?>(null) }
+    val quotes = hiltViewModel<QuoteControlsViewModel, QuoteControlsViewModel.Factory>(key = "quotes-$key") {
+        it.create(key.readerId)
+    }
     val colors = RichTextColors.fromTheme()
     val failed = stringResource(UiR.string.status_action_failed)
     val copied = stringResource(UiR.string.status_link_copied)
@@ -68,7 +75,7 @@ public fun ThreadRoute(key: ThreadKey, navigation: ThreadNavigation, modifier: M
             onCopied = { scope.launch { snackbars.showSnackbar(copied) } },
             onDeleteAsked = { deleting = it },
             hasCollections = { state.hasCollections },
-            archive = { state.archive },
+            alohaSocial = { state.alohaSocial },
         ) {
             // the focused post is already open: a link to it shakes the list instead
             override fun onOpen(statusId: String) {
@@ -92,6 +99,14 @@ public fun ThreadRoute(key: ThreadKey, navigation: ThreadNavigation, modifier: M
             override fun onPin(row: StatusRowUi) = viewModel.onToggle(row.statusId, Toggle.Pin)
 
             override fun onArchive(row: StatusRowUi) = viewModel.onArchive(row.statusId)
+
+            override fun onQuotePolicy(row: StatusRowUi) = quotes.onAskPolicy(row.statusId)
+
+            override fun onDetachQuote(row: StatusRowUi) = quotes.onAskDetach(row.statusId)
+
+            override fun onReplyPolicy(row: StatusRowUi) = quotes.onAskReply(row.statusId)
+
+            override fun onHideReply(row: StatusRowUi) = quotes.onHideReply(row.statusId, !row.marks.hidden)
 
             override fun onVote(row: StatusRowUi, choices: List<Int>) = viewModel.onVote(row.statusId, choices)
 
@@ -136,16 +151,24 @@ public fun ThreadRoute(key: ThreadKey, navigation: ThreadNavigation, modifier: M
     val summarising by summaries.offered.collectAsStateWithLifecycle()
     val summary by summaries.summary.collectAsStateWithLifecycle()
     val translating = rememberThreadTranslation(state.items)
-    ThreadScreen(state, screenActions, rowActions, modifier, snackbars, shake = shakes) {
-        ThreadMenu(
-            listOfNotNull(
-                translating,
-                (R.string.thread_summarise to { summaries.summarise(state.items) }).takeIf { summarising },
-            ),
-        )
+    val article = rememberArticle(state.items, rowActions::onLink)
+    val focused = state.items.firstNotNullOfOrNull { (it as? ThreadItem.Post)?.takeIf { p -> p.focused }?.row }
+    ShownLink.Shows(focused?.let(::publicUrl))
+    PhotoTinted(tintPicture(focused)) {
+        ThreadScreen(state, screenActions, rowActions, modifier, snackbars, shake = shakes) {
+            ThreadMenu(
+                listOfNotNull(
+                    translating,
+                    (R.string.thread_summarise to { summaries.summarise(state.items) }).takeIf { summarising },
+                    article,
+                ),
+            )
+        }
     }
     summary?.let { SummarySheet(it, summaries::dismiss) }
     state.nudge?.let { NudgeSheet(it, viewModel.replies::onNudged) }
+
+    QuoteControlsHost(quotes, snackbars)
 
     deleting?.let { request ->
         DeleteStatusDialog(
@@ -156,3 +179,7 @@ public fun ThreadRoute(key: ThreadKey, navigation: ThreadNavigation, modifier: M
         )
     }
 }
+
+/** The web address of a post anyone may see, which the assistant may be told of; null for any other. */
+private fun publicUrl(row: StatusRowUi): String? =
+    row.url.takeIf { row.visibility == Visibility.Public || row.visibility == Visibility.Unlisted }

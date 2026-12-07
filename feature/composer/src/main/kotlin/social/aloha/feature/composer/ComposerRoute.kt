@@ -45,8 +45,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.Instant
 import social.aloha.core.model.CustomEmoji
 import social.aloha.core.model.LogArea
+import social.aloha.core.model.ReplyPolicy
 import social.aloha.core.model.StatusEvent
+import social.aloha.core.model.StatusPlace
 import social.aloha.core.model.Visibility
+import social.aloha.core.navigation.ComposerCamera
 import social.aloha.core.navigation.ComposerKey
 import timber.log.Timber
 
@@ -68,7 +71,7 @@ private class Dialogs(
 }
 
 /** The pickers that open over the composer, one at a time. */
-private enum class Picker { Gifs, NextcloudFile, NextcloudPath, Schedule }
+private enum class Picker { Gifs, NextcloudFile, NextcloudPath, Schedule, Place }
 
 /**
  * The composer for [key]; [onDone] leaves it, once posted, discarded or kept as a draft; [onDrafts]
@@ -102,6 +105,7 @@ public fun ComposerRoute(
     val draft by rememberUpdatedState(onDraft)
     val elsewhere = Elsewhere({ drafts() }, { search(it) }) { draft(it) }
     val actions = rememberActions(viewModel, state, dialogs, elsewhere) { done() }
+    OpenCameraOnce(key.camera, actions::onCapture)
     val hue = MaterialTheme.colorScheme.primary.toArgb()
     LaunchedEffect(hue) { viewModel.cards.onHue(hue) }
 
@@ -208,6 +212,20 @@ private fun rememberActions(
             override fun onEvent(event: StatusEvent?) {
                 viewModel.event = event
             }
+
+            override fun onPickPlace() {
+                dialogs.picker.value = Picker.Place
+            }
+
+            override fun onPlace(place: StatusPlace?) {
+                viewModel.place = place
+            }
+
+            override fun onReplyPolicy(policy: ReplyPolicy) {
+                viewModel.replyPolicy = policy
+            }
+
+            override fun onMarkAi() = viewModel.onText(0, withAiMark(viewModel.segments[0]))
 
             override fun onPickMedia() =
                 pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
@@ -412,6 +430,16 @@ private fun LibraryDialogs(
             onPick = { gif ->
                 picker = null
                 viewModel.library.onGif(gif)
+            },
+            onDismiss = { picker = null },
+        )
+    }
+    if (picker == Picker.Place) {
+        PlacePickerDialog(
+            search = viewModel.library::places,
+            onPick = { place ->
+                picker = null
+                viewModel.place = place
             },
             onDismiss = { picker = null },
         )

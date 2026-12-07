@@ -15,6 +15,7 @@ import social.aloha.core.model.Card
 import social.aloha.core.model.CustomEmoji
 import social.aloha.core.model.QuotedStatus
 import social.aloha.core.model.StatusArticle
+import social.aloha.core.model.Visibility
 import social.aloha.core.testing.StatusSamples
 import social.aloha.core.testing.StatusSamples.NOW
 import social.aloha.core.ui.StatusRowUi.ContextLine
@@ -166,5 +167,27 @@ class StatusChoicesTest {
         val gallery = menuItems(mapper.map(StatusSamples.gallery, viewerAccountId = "1")).map { it.first }
         val theirGallery = menuItems(mapper.map(StatusSamples.gallery, viewerAccountId = "2")).map { it.first }
         assertTrue(StatusMenuItem.AddToCollection in gallery && StatusMenuItem.AddToCollection !in theirGallery)
+    }
+
+    @Test
+    fun `only the quoted author may detach a quote, and only the author picks who may quote`() {
+        val mapper = StatusRowMapper(RichTextCache(), RichTextColors(Color.Blue, Color.Gray, Color.LightGray))
+        val quotedAuthor = menuItems(mapper.map(StatusSamples.quoting, viewerAccountId = "2")).map { it.first }
+        val bystander = menuItems(mapper.map(StatusSamples.quoting, viewerAccountId = "3")).map { it.first }
+        val own = menuItems(mapper.map(StatusSamples.quoting, viewerAccountId = "1")).map { it.first }
+        assertTrue(StatusMenuItem.DetachQuote in quotedAuthor && StatusMenuItem.DetachQuote !in bystander)
+        assertTrue(StatusMenuItem.QuotePolicy in own && StatusMenuItem.QuotePolicy !in quotedAuthor)
+    }
+
+    @Test
+    fun `only a public or unlisted post is shared as an image`() {
+        val mapper = StatusRowMapper(RichTextCache(), RichTextColors(Color.Blue, Color.Gray, Color.LightGray))
+        fun items(visibility: Visibility) =
+            menuItems(mapper.map(StatusSamples.post().copy(visibility = visibility), viewerAccountId = "2"))
+                .map { it.first }
+        assertTrue(StatusMenuItem.ShareImage in items(Visibility.Public))
+        assertTrue(StatusMenuItem.ShareImage in items(Visibility.Unlisted))
+        assertTrue(StatusMenuItem.ShareImage !in items(Visibility.Private))
+        assertTrue(StatusMenuItem.ShareImage !in items(Visibility.Direct))
     }
 }

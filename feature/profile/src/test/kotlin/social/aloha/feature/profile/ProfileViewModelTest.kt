@@ -112,11 +112,11 @@ private class Bob : Dispatcher() {
 
             path.endsWith("/accounts/7/follow") -> json(relationship(following = true).also { following = true })
 
-            path.endsWith("/accounts/7/mute") || path.endsWith("/domain_blocks") ||
+            path.matches(Regex(".*/accounts/7/(mute|pin)")) || path.endsWith("/domain_blocks") ||
                 ("/lists/" in path && path.endsWith("/accounts"))
             -> {
                 changes += "${request.method} $path ${request.body?.utf8().orEmpty()}"
-                json(if (path.endsWith("/mute")) relationship(following) else "{}")
+                json(if ("/accounts/7/" in path) relationship(following) else "{}")
             }
 
             // the photos he is tagged in, as Aloha Social serves Pixelfed's tagged
@@ -371,6 +371,15 @@ class ProfileViewModelTest {
         viewModel.await { !it.changing }
         withTimeout(10.seconds) { while (bob.changes.isEmpty()) delay(10) }
         assertEquals("POST /api/v1/accounts/7/mute notifications=true&duration=86400", bob.changes.single())
+    }
+
+    @Test
+    fun `featuring an account pins it to the reader's profile`() = runBlocking {
+        val viewModel = open(id = "7")
+        viewModel.await { it.relation != null }
+        viewModel.onChange(RelationshipChange.Feature(featured = true))
+        withTimeout(10.seconds) { while (bob.changes.isEmpty()) delay(10) }
+        assertEquals("POST /api/v1/accounts/7/pin ", bob.changes.single())
     }
 
     @Test

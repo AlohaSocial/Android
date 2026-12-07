@@ -4,8 +4,10 @@
 package social.aloha.wear
 
 import android.content.Context
+import android.net.Uri
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.wearable.CapabilityClient
+import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.Wearable
@@ -28,6 +30,7 @@ import social.aloha.core.model.HandedOverAccount
 import social.aloha.core.model.WatchHandover
 import social.aloha.wear.auth.PhoneAccounts
 import social.aloha.wear.auth.WatchAccounts
+import social.aloha.wear.social.QuickReplies
 
 /** The phone app's account, asked for and answered in two Data Layer messages that nothing keeps. */
 class DataLayerPhoneAccounts @Inject constructor(@ApplicationContext private val context: Context) : PhoneAccounts {
@@ -105,4 +108,27 @@ private fun decode(body: ByteArray): HandedOverAccount? = try {
 internal interface FlavorModule {
     @Binds
     fun phoneAccounts(accounts: DataLayerPhoneAccounts): PhoneAccounts
+
+    @Binds
+    fun quickReplies(replies: DataLayerQuickReplies): QuickReplies
+}
+
+/** The quick replies the phone set, from the Data Layer item it keeps; null while it set none. */
+class DataLayerQuickReplies @Inject constructor(@ApplicationContext private val context: Context) : QuickReplies {
+    override suspend fun replies(): List<String>? = try {
+        val uri = Uri.Builder().scheme(WEAR).path(WatchHandover.QUICK_REPLIES).build()
+        val items = Wearable.getDataClient(context).getDataItems(uri).await()
+        try {
+            items.firstOrNull()?.let { DataMapItem.fromDataItem(it).dataMap.getStringArrayList(WatchHandover.REPLIES) }
+                ?.takeIf { it.isNotEmpty() }
+        } finally {
+            items.release()
+        }
+    } catch (_: ApiException) {
+        null
+    }
+
+    private companion object {
+        const val WEAR = "wear"
+    }
 }

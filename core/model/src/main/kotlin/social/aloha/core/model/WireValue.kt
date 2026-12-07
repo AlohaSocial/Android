@@ -17,6 +17,19 @@ public interface WireValue {
 internal fun <E> EnumEntries<E>.fromWire(raw: String?, unknown: E): E where E : Enum<E>, E : WireValue =
     firstOrNull { it != unknown && it.wire == raw } ?: unknown
 
+/** Who may send an account direct messages, as Aloha Social's `direct_messages` names each. */
+public enum class DirectMessagesFrom(override val wire: String) : WireValue {
+    Anyone("all"),
+    Following("following"),
+    NoOne("none"),
+    ;
+
+    public companion object {
+        /** The choice [wire] names; null for one this app does not know. */
+        public fun of(wire: String?): DirectMessagesFrom? = entries.firstOrNull { it.wire == wire }
+    }
+}
+
 /** Whose notifications an account gets: as the push subscription's `policy` names each. */
 public enum class NotificationsFrom(override val wire: String) : WireValue {
     Anyone("all"),

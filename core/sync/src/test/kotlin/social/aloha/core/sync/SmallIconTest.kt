@@ -43,4 +43,16 @@ class SmallIconTest {
             NotificationText.summary(context.resources, kind, "Bob", others = 0),
         )
     }
+
+    @Test
+    fun `a story reaction is told like a favourite, a story reply and a photo tag like a mention`() {
+        assertEquals(NoticeChannel.Favourites, NoticeChannel.of(NotificationKind.StoryReaction))
+        assertEquals(NoticeChannel.Mentions, NoticeChannel.of(NotificationKind.StoryComment))
+        assertEquals(NoticeChannel.Mentions, NoticeChannel.of(NotificationKind.Tagged))
+        assertEquals(smallIcon(NotificationKind.Mention), smallIcon(NotificationKind.Tagged))
+        assertEquals(
+            "Bob tagged you in a photo",
+            NotificationText.summary(context.resources, NotificationKind.Tagged, "Bob", others = 0),
+        )
+    }
 }

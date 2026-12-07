@@ -102,9 +102,38 @@
     <string name="wear_tile_signed_out">Open Aloha Social to sign in.</string>
     <!-- Name of the unread-count complication in the watch face's picker -->
     <string name="wear_complication_label">Unread activities</string>
+    <!-- Spoken by a screen reader for the watch face count of direct conversations with something unread -->
+    <plurals name="wear_unread_messages">
+        <item quantity="one">%d unread conversation</item>
+        <item quantity="other">%d unread conversations</item>
+    </plurals>
+    <!-- Name of the watch face complication counting unread direct messages, in the watch face editor -->
+    <string name="wear_messages_complication_label">Unread messages</string>
     <!-- Spoken description of the unread count on the watch face -->
     <plurals name="wear_unread">
         <item quantity="one">%d unread activity</item>
         <item quantity="other">%d unread activities</item>
     </plurals>
+    <!-- Watch button that opens the person’s direct messages, and the title of that list -->
+    <string name="wear_messages">Messages</string>
+    <!-- Said by a screen reader of a direct conversation with a message the person has not read -->
+    <string name="wear_conversation_unread">Unread</string>
+    <!-- Watch button that writes a new post by voice or keyboard -->
+    <string name="wear_new_post">New post</string>
+    <!-- Shown on the watch once a new post went out -->
+    <string name="wear_post_sent">Posted</string>
+    <!-- Title of the watch dialog that reads back what was written before it is sent -->
+    <string name="wear_review">Send this?</string>
+    <!-- Watch button that sends what was read back -->
+    <string name="wear_send">Send</string>
+    <!-- Watch button that drops what was written without sending it -->
+    <string name="wear_cancel">Cancel</string>
+    <!-- Title of the watch dialog that asks before following back someone who followed the person -->
+    <string name="wear_follow_back">Follow back</string>
+    <!-- %s is who followed the person; the watch asks before following them back -->
+    <string name="wear_follow_back_question">Follow %s back?</string>
+    <!-- Watch button that follows back someone who followed the person -->
+    <string name="wear_follow">Follow</string>
+    <!-- Shown on the watch once the person followed someone back -->
+    <string name="wear_followed">Followed back</string>
 </resources>

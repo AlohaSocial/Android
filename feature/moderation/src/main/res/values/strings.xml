@@ -102,4 +102,84 @@
     <string name="moderation_trends_allow">Allow</string>
     <!-- Button: the hashtag or post is kept off the trending lists -->
     <string name="moderation_trends_hide">Hide</string>
+    <!-- Tab of the moderation console with the servers and addresses the server blocks -->
+    <string name="moderation_tab_server">Server</string>
+    <!-- Heading: other servers this one blocks -->
+    <string name="moderation_rules_domain_blocks">Blocked servers</string>
+    <!-- Explains blocked servers -->
+    <string name="moderation_rules_domain_blocks_about">A suspended server is refused everything; a silenced one stays readable to its followers here but out of public timelines.</string>
+    <!-- Heading: other servers this one federates with when it only allows listed ones -->
+    <string name="moderation_rules_domain_allows">Allowed servers</string>
+    <!-- Explains allowed servers -->
+    <string name="moderation_rules_domain_allows_about">When your server federates only with servers it allows, these are the ones.</string>
+    <!-- Heading: internet addresses shut out of this server -->
+    <string name="moderation_rules_ip_blocks">Blocked IP addresses</string>
+    <!-- Explains blocked IP addresses -->
+    <string name="moderation_rules_ip_blocks_about">An address or range listed here can’t reach your server at all. Your own address can’t be blocked.</string>
+    <!-- Heading: email domains whose addresses are refused -->
+    <string name="moderation_rules_email_blocks">Blocked email domains</string>
+    <!-- Explains blocked email domains -->
+    <string name="moderation_rules_email_blocks_about">Email addresses at these domains are refused.</string>
+    <!-- Shown when one of the lists is empty -->
+    <string name="moderation_rules_none">None yet.</string>
+    <!-- Spoken label of the button removing an entry; %1$s is the server, address or domain -->
+    <string name="moderation_rules_remove_for">Remove %1$s</string>
+    <!-- Button adding the server, address or domain typed to the list -->
+    <string name="moderation_rules_add">Add</string>
+    <!-- Label of the field for a server or email domain -->
+    <string name="moderation_rules_domain">Domain</string>
+    <!-- Label of the field for an IP address or range -->
+    <string name="moderation_rules_ip">IP address or range</string>
+    <!-- Severity of a server block: refused entirely -->
+    <string name="moderation_rules_suspend">Suspend</string>
+    <!-- Severity of a server block: kept out of public timelines -->
+    <string name="moderation_rules_silence">Silence</string>
+    <!-- Tab of the moderation console with the server's numbers over the last month and who keeps posting -->
+    <string name="moderation_tab_activity">Activity</string>
+    <!-- Heading above the server's numbers for the last 30 days -->
+    <string name="moderation_activity_month">Last 30 days</string>
+    <!-- Below a number for the last 30 days; %1$s is the same number for the 30 days before -->
+    <string name="moderation_activity_before">30 days before: %1$s</string>
+    <!-- Number: how many people of this server posted on an average day -->
+    <string name="moderation_activity_active">People posting a day, on average</string>
+    <!-- Number: accounts of this server that were created -->
+    <string name="moderation_activity_new">New people</string>
+    <!-- Number: favourites and boosts recorded on this server -->
+    <string name="moderation_activity_interactions">Interactions</string>
+    <!-- Number: reports filed -->
+    <string name="moderation_activity_reports_opened">Reports filed</string>
+    <!-- Number: reports resolved -->
+    <string name="moderation_activity_reports_resolved">Reports resolved</string>
+    <!-- Heading above the servers most posts on this one came from, each with how many -->
+    <string name="moderation_activity_servers">Where posts came from</string>
+    <!-- Heading above what the server runs: the app, Nextcloud, PHP and the database, with their versions -->
+    <string name="moderation_activity_software">Software</string>
+    <!-- Heading above how many of each month's new people kept posting -->
+    <string name="moderation_activity_retention">Who keeps posting</string>
+    <!-- Explains the rows under "Who keeps posting": a month, then percentages one per month -->
+    <string name="moderation_activity_retention_about">For the people who joined each month, the share who posted that month and in each month since.</string>
+    <!-- Shown under an activity heading with nothing to list -->
+    <string name="moderation_activity_none">Nothing yet.</string>
+    <!-- Button on a suspended account: deletes everything it posted on this server -->
+    <string name="moderation_delete_content">Delete posts</string>
+    <!-- Confirmation title before deleting an account's posts; %1$s is the account's handle -->
+    <string name="moderation_delete_content_title">Delete everything %1$s posted?</string>
+    <!-- Confirmation text before deleting an account's posts, which cannot be undone -->
+    <string name="moderation_delete_content_text">Their posts are deleted from this server for good, and for an account of this server other servers are told too. The account itself stays.</string>
+    <!-- Button on a report that opens the categories it can be filed under; %1$s is the current one -->
+    <string name="moderation_report_category">Filed under: %1$s</string>
+    <!-- Report category: spam -->
+    <string name="moderation_report_category_spam">Spam</string>
+    <!-- Report category: illegal content -->
+    <string name="moderation_report_category_legal">Illegal</string>
+    <!-- Report category: breaks the server's rules -->
+    <string name="moderation_report_category_violation">Breaks the rules</string>
+    <!-- Report category: anything else -->
+    <string name="moderation_report_category_other">Other</string>
+    <!-- Heading above the hashtags a moderator kept off the trending lists -->
+    <string name="moderation_trends_hidden">Kept off the trends</string>
+    <!-- Shown when no hashtag is kept off the trending lists -->
+    <string name="moderation_trends_hidden_none">No hashtag is kept off the trends.</string>
+    <!-- Button on a hashtag kept off the trends: it may trend again -->
+    <string name="moderation_trends_let_trend">Let trend</string>
 </resources>

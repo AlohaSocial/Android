@@ -99,6 +99,7 @@ internal fun PrivacyStatement(intelligence: String?) {
         intelligence?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
         Text(stringResource(R.string.privacy_backup), style = MaterialTheme.typography.bodyLarge)
         Text(stringResource(R.string.privacy_posts), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.privacy_drafts), style = MaterialTheme.typography.bodyLarge)
     }
 }
 

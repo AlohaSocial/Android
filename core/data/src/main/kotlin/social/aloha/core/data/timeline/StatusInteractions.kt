@@ -13,6 +13,8 @@ import kotlinx.coroutines.withContext
 import social.aloha.core.data.Answer
 import social.aloha.core.data.ClientFactory
 import social.aloha.core.data.answer
+import social.aloha.core.model.QuoteApprovalPolicy
+import social.aloha.core.model.ReplyPolicy
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.model.Status
 import social.aloha.core.model.StatusSource
@@ -135,6 +137,46 @@ public class StatusInteractions @Inject constructor(
         (clients.answer(account, StatusExtraEndpoints.archive(status.id)) as? Answer.Missed)?.error
 
     /**
+     * Hides the reply [status] from the conversation of the reader's own post, or shows it again unless
+     * [hidden]; the stored copy is marked once the server agreed.
+     */
+    public suspend fun hideReply(account: SignedInAccount, status: Status, hidden: Boolean): ApiError? {
+        val action = if (hidden) StatusAction.HideReply else StatusAction.UnhideReply
+        return when (val answer = clients.answer(account, StatusEndpoints.action(status.id, action))) {
+            is Answer.Got -> null.also { statuses.save(account.id, status.copy(hiddenByAuthor = hidden)) }
+            is Answer.Missed -> answer.error
+        }
+    }
+
+    /**
+     * Who may [quote] and who may [reply] to the reader's own [status] from now on, each where given; the post
+     * the server answers with is stored.
+     */
+    public suspend fun setInteractionPolicy(
+        account: SignedInAccount,
+        status: Status,
+        quote: QuoteApprovalPolicy? = null,
+        reply: ReplyPolicy? = null,
+    ): ApiError? = when (
+        val answer = clients.answer(account, StatusExtraEndpoints.interactionPolicy(status.id, quote, reply))
+    ) {
+        is Answer.Got -> null.also { statuses.save(account.id, answer.value) }
+        is Answer.Missed -> answer.error
+    }
+
+    /** Detaches the reader's own post from [quoting], which quotes it; the quote is kept as withdrawn. */
+    public suspend fun revokeQuote(account: SignedInAccount, quoting: Status): ApiError? {
+        val quoted = quoting.quotedStatus ?: return null
+        return when (val answer = clients.answer(account, StatusExtraEndpoints.revokeQuote(quoted.id, quoting.id))) {
+            is Answer.Got -> null.also {
+                statuses.save(account.id, quoting.copy(quote = quoting.quote?.copy(state = REVOKED)))
+            }
+
+            is Answer.Missed -> answer.error
+        }
+    }
+
+    /**
      * Deletes the reader's own post [id] and answers with it as the server had it, its source text
      * included, which is what writing it again starts from.
      */
@@ -144,6 +186,8 @@ public class StatusInteractions @Inject constructor(
         }
 
     public companion object {
+        private const val REVOKED = "revoked"
+
         /** The post as it will be once the server agrees, and the route that asks it to. */
         public fun flipped(status: Status, toggle: Toggle): Pair<Status, StatusAction> = when (toggle) {
             Toggle.Favourite -> status.copy(

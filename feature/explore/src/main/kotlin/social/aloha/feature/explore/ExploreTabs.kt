@@ -118,7 +118,7 @@ internal fun HashtagsTab(tags: List<Tag>, state: ExploreUiState, actions: Explor
 }
 
 @Composable
-internal fun NewsTab(links: List<Card>, onWeb: (String) -> Unit) {
+internal fun NewsTab(links: List<Card>, onOpen: (OpenedCard) -> Unit) {
     if (links.isEmpty()) return Empty(R.string.explore_news_none)
     LazyColumn(Modifier.fillMaxSize()) {
         items(links, key = { it.url ?: it.title }) { card ->
@@ -137,12 +137,17 @@ internal fun NewsTab(links: List<Card>, onWeb: (String) -> Unit) {
                         )
                     }
                 },
-                modifier = Modifier.clickable(enabled = card.url != null) { card.url?.let(onWeb) },
+                modifier = Modifier.clickable(enabled = card.url != null) {
+                    card.url?.let { onOpen(OpenedCard(it, card.title)) }
+                },
             ) { Text(card.title, maxLines = 2, overflow = TextOverflow.Ellipsis) }
             HorizontalDivider()
         }
     }
 }
+
+/** A trending link tapped: its address and its title. */
+internal data class OpenedCard(val url: String, val title: String)
 
 /** Who to follow: those suggested, which can be dismissed, the starter packs, and those popular here. */
 @Composable
@@ -153,9 +158,19 @@ internal fun PeopleTab(
     actions: ExploreActions,
     rowActions: StatusActions,
 ) {
-    if (people.isEmpty) return Empty(R.string.explore_people_none)
+    if (people.isEmpty && !state.periods) return Empty(R.string.explore_people_none)
     var asking by remember { mutableStateOf<StarterPack?>(null) }
     LazyColumn(Modifier.fillMaxSize()) {
+        if (state.periods) {
+            item(key = "graph") {
+                ListItem(
+                    leadingContent = { Icon(AlohaIcons.Members, contentDescription = null) },
+                    supportingContent = { Text(stringResource(R.string.explore_follow_graph_note)) },
+                    modifier = Modifier.clickable { actions.onOpen(ExploreDestination.FollowGraph) },
+                ) { Text(stringResource(R.string.explore_follow_graph)) }
+                HorizontalDivider()
+            }
+        }
         section(R.string.explore_suggested, people.suggestions.isNotEmpty()) {
             items(people.suggestions, key = { "s:${it.id}" }) { suggestion ->
                 Person(suggestion.account, mapper, rowActions) {

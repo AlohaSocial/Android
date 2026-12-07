@@ -45,6 +45,14 @@ internal object DeleteAccountSection : SettingsSection {
     override val order: Int = 950
     override val title: Int = R.string.settings_delete
     override val icon: ImageVector = AlohaIcons.Delete
+    override val searchTerms: List<Int> = listOf(
+        R.string.settings_delete_needs_nextcloud,
+        R.string.settings_delete_on_web,
+        R.string.settings_delete_open_web,
+        R.string.settings_delete_title,
+        R.string.settings_delete_too_often,
+        R.string.settings_delete_failed,
+    )
 
     @Composable
     override fun Content() {

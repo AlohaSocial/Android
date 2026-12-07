@@ -28,6 +28,7 @@ import social.aloha.core.model.SensitiveMediaPolicy
 import social.aloha.core.model.Status
 import social.aloha.core.model.StatusArticle
 import social.aloha.core.model.StatusEvent
+import social.aloha.core.model.StatusPlace
 import social.aloha.core.testing.StatusSamples
 
 /** What a screen reader can do on a card: whatever a tap on the card's own controls can. */
@@ -172,6 +173,20 @@ class StatusCardAccessibilityTest {
     fun `an event with no start offers no calendar`() {
         show(StatusSamples.post().copy(event = StatusEvent("Someday", null, null, "Pier 4")))
         assertTrue("Add to calendar" !in labels())
+    }
+
+    @Test
+    fun `a post's place is read out and opens its posts from the row`() {
+        show(StatusSamples.post().copy(place = StatusPlace("7", "Hilo", "US")))
+        compose.onNodeWithContentDescription("Place: Hilo, US", substring = true).assertExists()
+        perform("Show posts from this place")
+        assertEquals(listOf<RichLinkTarget>(RichLinkTarget.Place("7", "Hilo, US")), links)
+    }
+
+    @Test
+    fun `an archived post is read out as archived`() {
+        show(StatusSamples.post().copy(archived = true))
+        compose.onNodeWithContentDescription("Archived", substring = true).assertExists()
     }
 
     @Test

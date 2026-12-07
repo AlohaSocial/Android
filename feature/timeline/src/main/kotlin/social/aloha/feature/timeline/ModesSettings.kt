@@ -86,6 +86,11 @@ internal object ModesSettingsSection : SettingsSection {
     override val order: Int = 110
     override val title: Int = R.string.modes_settings_title
     override val icon: ImageVector = AlohaIcons.Shorts
+    override val searchTerms: List<Int> = listOf(
+        R.string.modes_settings_phone,
+        R.string.modes_settings_news,
+        R.string.modes_settings_audio,
+    )
 
     @Composable
     override fun Content() {

@@ -42,7 +42,12 @@ import social.aloha.core.ui.rememberThreadRoutedActions
  * of the accounts here that chose to be in it. A post opens its thread, where it is acted on.
  */
 @Composable
-public fun ExploreRoute(readerId: String, navigation: StatusNavigation, modifier: Modifier = Modifier) {
+public fun ExploreRoute(
+    readerId: String,
+    navigation: StatusNavigation,
+    modifier: Modifier = Modifier,
+    onOpen: (ExploreDestination) -> Unit = {},
+) {
     val viewModel = hiltViewModel<ExploreViewModel, ExploreViewModel.Factory>(key = "explore-$readerId") {
         it.create(readerId)
     }
@@ -50,6 +55,7 @@ public fun ExploreRoute(readerId: String, navigation: StatusNavigation, modifier
     val colors = RichTextColors.fromTheme()
     val mapper = remember(colors) { viewModel.mapper(colors) }
     val nav by rememberUpdatedState(navigation)
+    val open by rememberUpdatedState(onOpen)
     // a trending post is read here and acted on in its thread
     val rowActions = rememberThreadRoutedActions(navigation)
     val actions = remember(viewModel) {
@@ -79,9 +85,20 @@ public fun ExploreRoute(readerId: String, navigation: StatusNavigation, modifier
             override fun onRetryPack() = viewModel.packs.retry()
 
             override fun onFollowMember(member: Account) = viewModel.packs.followMember(member)
+
+            override fun onOpen(destination: ExploreDestination) = open(destination)
         }
     }
     ExploreScreen(state, mapper, actions, rowActions, modifier)
+}
+
+/** A screen Explore opens beyond its own tabs. */
+public sealed interface ExploreDestination {
+    /** Who the people the reader follows follow. */
+    public data object FollowGraph : ExploreDestination
+
+    /** The posts that share the web address [url], a trending link titled [title]. */
+    public data class LinkPosts(val url: String, val title: String) : ExploreDestination
 }
 
 /** What Explore asks for. */
@@ -111,6 +128,8 @@ internal interface ExploreActions {
     fun onRetryPack()
 
     fun onFollowMember(member: Account)
+
+    fun onOpen(destination: ExploreDestination)
 }
 
 @Composable
@@ -160,7 +179,17 @@ private fun Pager(state: ExploreUiState, mapper: StatusRowMapper, actions: Explo
                 HashtagsTab(it, state, actions, rowActions)
             }
 
-            ExploreTab.News -> Loading(state.news, actions::onRetry) { NewsTab(it, actions::onWeb) }
+            ExploreTab.News -> Loading(state.news, actions::onRetry) {
+                NewsTab(it) { card ->
+                    if (state.periods) {
+                        actions.onOpen(
+                            ExploreDestination.LinkPosts(card.url, card.title),
+                        )
+                    } else {
+                        actions.onWeb(card.url)
+                    }
+                }
+            }
 
             ExploreTab.People -> Loading(state.people, actions::onRetry) {
                 PeopleTab(it, state, mapper, actions, rowActions)

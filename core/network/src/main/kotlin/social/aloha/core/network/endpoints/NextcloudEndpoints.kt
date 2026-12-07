@@ -6,6 +6,7 @@ package social.aloha.core.network.endpoints
 import social.aloha.core.model.AppPasswordGrant
 import social.aloha.core.model.LoginFlowStart
 import social.aloha.core.model.NextcloudStatus
+import social.aloha.core.model.TalkCapabilities
 import social.aloha.core.network.ApiRequest
 import social.aloha.core.network.Authentication
 import social.aloha.core.network.Body
@@ -15,7 +16,9 @@ import social.aloha.core.network.dto.AppPasswordGrantDto
 import social.aloha.core.network.dto.LoginFlowStartDto
 import social.aloha.core.network.dto.NextcloudStatusDto
 import social.aloha.core.network.dto.OcsCapabilitiesDto
+import social.aloha.core.network.dto.OcsRoomDto
 import social.aloha.core.network.dto.OcsVapidDto
+import social.aloha.core.network.dto.toDomain
 import social.aloha.core.network.queryOf
 import social.aloha.core.network.request
 import social.aloha.core.network.unitRequest
@@ -30,6 +33,10 @@ public object NextcloudEndpoints {
 
     // only the Social app's notifications, never Talk's or Files', which their own apps raise
     private const val SOCIAL = "social"
+
+    private const val PUBLIC_ROOM = "3"
+
+    private const val MOST_NAME = 255
 
     public fun status(): ApiRequest<NextcloudStatus> =
         request(Endpoint("status.php", authentication = Authentication.None), NextcloudStatusDto.serializer()) {
@@ -53,15 +60,33 @@ public object NextcloudEndpoints {
         AppPasswordGrantDto.serializer(),
     ) { it.toDomain() }
 
+    private val signedInCapabilities = Endpoint(
+        "ocs/v2.php/cloud/capabilities",
+        query = queryOf("format", "json"),
+        authentication = Authentication.NextcloudSession,
+    )
+
     /** The push kinds the notifications app offers this person, which only a signed-in request sees. */
-    public fun pushTypes(): ApiRequest<List<String>> = request(
+    public fun pushTypes(): ApiRequest<List<String>> = request(signedInCapabilities, OcsCapabilitiesDto.serializer()) {
+        it.ocs?.data?.capabilities?.notifications?.push.orEmpty()
+    }
+
+    /** What Talk lets this person do; null where Talk is missing or too old to make rooms through. */
+    public fun talk(): ApiRequest<TalkCapabilities?> = request(signedInCapabilities, OcsCapabilitiesDto.serializer()) {
+        it.ocs?.data?.capabilities?.spreed?.toDomain()
+    }
+
+    /** Makes a public Talk room, which guests join by its link, called [name]; the answer is its token. */
+    public fun createTalkRoom(apiVersion: Int, name: String): ApiRequest<String> = request(
         Endpoint(
-            "ocs/v2.php/cloud/capabilities",
+            "ocs/v2.php/apps/spreed/api/v$apiVersion/room",
+            HttpMethod.POST,
             query = queryOf("format", "json"),
+            body = Body.Form(queryOf("roomType", PUBLIC_ROOM) + queryOf("roomName", name.take(MOST_NAME))),
             authentication = Authentication.NextcloudSession,
         ),
-        OcsCapabilitiesDto.serializer(),
-    ) { it.ocs?.data?.capabilities?.notifications?.push.orEmpty() }
+        OcsRoomDto.serializer(),
+    ) { it.ocs?.data?.token.orEmpty() }
 
     /** The notifications app's VAPID key, which a Web Push registration is made for. */
     public fun webPushVapid(): ApiRequest<String> = request(

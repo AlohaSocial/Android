@@ -6,6 +6,7 @@ package social.aloha.android
 import android.content.Intent
 import androidx.core.content.pm.ShortcutManagerCompat
 import social.aloha.core.navigation.AppIntents
+import social.aloha.core.navigation.ComposerCamera
 import social.aloha.core.sync.PostQueue
 
 /**
@@ -23,9 +24,12 @@ sealed interface OutsideRequest {
 
     data class Open(val accountId: String?, val statusId: String?, val profileId: String?) : OutsideRequest
 
-    data class Compose(val accountId: String?) : OutsideRequest
+    /** A new post; [story] starts it as a story, [camera] with the camera open. */
+    data class Compose(val accountId: String?, val story: Boolean = false, val camera: ComposerCamera? = null) :
+        OutsideRequest
 
-    data class Search(val accountId: String?) : OutsideRequest
+    /** Search, on [query] where the assistant asked for one. */
+    data class Search(val accountId: String?, val query: String? = null) : OutsideRequest
 
     companion object {
         /** The activity alias the share sheet lists as "Open in Aloha". */
@@ -66,7 +70,18 @@ sealed interface OutsideRequest {
 
                 AppIntents.ACTION_COMPOSE -> Compose(account)
 
-                AppIntents.ACTION_SEARCH -> Search(account)
+                AppIntents.ACTION_SHORT -> Compose(account, camera = ComposerCamera.Short)
+
+                AppIntents.ACTION_STORY_CAMERA -> Compose(account, story = true, camera = ComposerCamera.Photo)
+
+                AppIntents.ACTION_SEARCH -> Search(account, intent.getStringExtra(AppIntents.EXTRA_QUERY))
+
+                AppIntents.ACTION_FEATURE -> when (intent.getStringExtra(AppIntents.EXTRA_FEATURE)) {
+                    "feature_compose" -> Compose(account)
+                    "feature_notifications" -> Open(account, null, null)
+                    "feature_search" -> Search(account)
+                    else -> null
+                }
 
                 else -> null
             }

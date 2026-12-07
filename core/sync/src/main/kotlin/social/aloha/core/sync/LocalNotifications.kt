@@ -117,7 +117,8 @@ public class LocalNotifications @Inject constructor(
 
     /** Forgets everything [accountId] had on the device: its notifications, its channels, its conversations. */
     public fun forget(accountId: String) {
-        manager.activeNotifications.filter { it.tag == tag(accountId) }.forEach { manager.cancel(it.tag, it.id) }
+        val tags = setOf(tag(accountId), pollCountdownTag(accountId))
+        manager.activeNotifications.filter { it.tag in tags }.forEach { manager.cancel(it.tag, it.id) }
         context.getSystemService<NotificationManager>()?.deleteNotificationChannelGroup(group(accountId))
         val conversations = ShortcutManagerCompat.getDynamicShortcuts(context).map { it.id }
             .filter { it.startsWith(conversationPrefix(accountId)) }
@@ -303,7 +304,7 @@ private val NotificationItem.private: Boolean
 
 /** The status bar's icon for a notification of [kind]: what happened, at a glance, before it is opened. */
 internal fun smallIcon(kind: NotificationKind): Int = when (kind) {
-    NotificationKind.Favourite -> R.drawable.ic_notification_favourite
+    NotificationKind.Favourite, NotificationKind.StoryReaction -> R.drawable.ic_notification_favourite
 
     NotificationKind.Reblog -> R.drawable.ic_notification_boost
 
@@ -311,7 +312,8 @@ internal fun smallIcon(kind: NotificationKind): Int = when (kind) {
     NotificationKind.StarterPackJoined,
     -> R.drawable.ic_notification_follow
 
-    NotificationKind.Mention -> R.drawable.ic_notification_mention
+    NotificationKind.Mention, NotificationKind.StoryComment, NotificationKind.Tagged ->
+        R.drawable.ic_notification_mention
 
     NotificationKind.Poll -> R.drawable.ic_notification_poll
 

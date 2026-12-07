@@ -60,6 +60,9 @@ internal object StorageSection : SettingsSection {
     override val order: Int = 800
     override val title: Int = R.string.storage_title
     override val icon: ImageVector = AlohaIcons.Archived
+    override val searchTerms: List<Int> = listOf(
+        R.string.storage_cache,
+    )
 
     @Composable
     override fun Content() {

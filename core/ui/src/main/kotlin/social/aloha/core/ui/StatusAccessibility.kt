@@ -14,6 +14,8 @@ import androidx.compose.ui.text.LinkAnnotation
 import java.time.Instant
 import java.time.ZoneId
 import social.aloha.core.designsystem.AlohaIcons
+import social.aloha.core.model.StatusEvent
+import social.aloha.core.model.Visibility
 
 internal fun menuItems(
     row: StatusRowUi,
@@ -21,6 +23,9 @@ internal fun menuItems(
 ): List<Triple<StatusMenuItem, ImageVector, Int>> = buildList {
     add(Triple(StatusMenuItem.Share, AlohaIcons.Share, R.string.status_menu_share))
     if (row.url != null) {
+        if (row.visibility == Visibility.Public || row.visibility == Visibility.Unlisted) {
+            add(Triple(StatusMenuItem.ShareImage, AlohaIcons.ShareImage, R.string.status_menu_share_image))
+        }
         add(Triple(StatusMenuItem.CopyLink, AlohaIcons.CopyLink, R.string.status_menu_copy_link))
         add(Triple(StatusMenuItem.OpenInBrowser, AlohaIcons.OpenInBrowser, R.string.status_menu_open_in_browser))
     }
@@ -30,27 +35,43 @@ internal fun menuItems(
     add(Triple(StatusMenuItem.TranslationLanguage, AlohaIcons.Translate, R.string.status_translation_get_language))
     val mute = if (row.state.muted) R.string.status_menu_unmute_conversation else R.string.status_menu_mute_conversation
     add(Triple(StatusMenuItem.MuteConversation, AlohaIcons.MuteConversation, mute))
+    if (row.marks.mayHide) {
+        val hide = if (row.marks.hidden) R.string.status_menu_unhide_reply else R.string.status_menu_hide_reply
+        add(Triple(StatusMenuItem.HideReply, AlohaIcons.Sensitive, hide))
+    }
     if (row.isOwn) {
-        add(
-            Triple(
-                StatusMenuItem.Pin,
-                AlohaIcons.Pinned,
-                if (row.state.pinned) R.string.status_menu_unpin else R.string.status_menu_pin,
-            ),
-        )
-        // only the author's own posts with pictures go into their collections
-        if (row.media.isNotEmpty()) {
-            add(Triple(StatusMenuItem.AddToCollection, AlohaIcons.Collection, R.string.status_menu_add_to_collection))
-        }
-        add(Triple(StatusMenuItem.Archive, AlohaIcons.Archived, R.string.status_menu_archive))
-        add(Triple(StatusMenuItem.Edit, AlohaIcons.Edited, R.string.status_menu_edit))
-        add(Triple(StatusMenuItem.Redraft, AlohaIcons.Redraft, R.string.status_menu_redraft))
-        add(Triple(StatusMenuItem.Delete, AlohaIcons.Delete, R.string.status_menu_delete))
+        addAll(ownItems(row))
     } else {
+        if (row.quote?.ofReader == true) {
+            add(Triple(StatusMenuItem.DetachQuote, AlohaIcons.Remove, R.string.status_menu_detach_quote))
+        }
+        add(Triple(StatusMenuItem.FilterPost, AlohaIcons.Filtered, R.string.status_menu_filter_post))
         // report, block and mute are never more than two taps away
         add(Triple(StatusMenuItem.Report, AlohaIcons.Report, R.string.status_menu_report))
     }
 }.filter { it.first in available }
+
+private fun ownItems(row: StatusRowUi): List<Triple<StatusMenuItem, ImageVector, Int>> = buildList {
+    add(
+        Triple(
+            StatusMenuItem.Pin,
+            AlohaIcons.Pinned,
+            if (row.state.pinned) R.string.status_menu_unpin else R.string.status_menu_pin,
+        ),
+    )
+    // only the author's own posts with pictures go into their collections
+    if (row.media.isNotEmpty()) {
+        add(Triple(StatusMenuItem.AddToCollection, AlohaIcons.Collection, R.string.status_menu_add_to_collection))
+        add(Triple(StatusMenuItem.TagPeople, AlohaIcons.Members, R.string.status_menu_tag_people))
+    }
+    add(Triple(StatusMenuItem.Archive, AlohaIcons.Archived, R.string.status_menu_archive))
+    add(Triple(StatusMenuItem.Delivery, AlohaIcons.Send, R.string.status_menu_delivery))
+    add(Triple(StatusMenuItem.QuotePolicy, AlohaIcons.Quote, R.string.status_menu_quote_policy))
+    add(Triple(StatusMenuItem.ReplyPolicy, AlohaIcons.Reply, R.string.status_menu_reply_policy))
+    add(Triple(StatusMenuItem.Edit, AlohaIcons.Edited, R.string.status_menu_edit))
+    add(Triple(StatusMenuItem.Redraft, AlohaIcons.Redraft, R.string.status_menu_redraft))
+    add(Triple(StatusMenuItem.Delete, AlohaIcons.Delete, R.string.status_menu_delete))
+}
 
 /** Who, when and what was said; the content warning instead of the body while it is closed. */
 @Composable
@@ -84,6 +105,7 @@ internal fun accessibilityLabel(row: StatusRowUi, now: Instant, bodyShown: Boole
         card,
         event,
     )
+        .plus(spokenMeta(row))
         .joinToString(". ")
 }
 
@@ -193,7 +215,7 @@ private fun pollActions(
     return choices + vote
 }
 
-/** The quoted post and the link card, each opened as a tap on it would. */
+/** The quoted post, the link card and the place, each opened as a tap on it would. */
 @Composable
 private fun attachedActions(row: StatusRowUi, actions: StatusActions): List<CustomAccessibilityAction> = listOfNotNull(
     row.quote?.let { quote ->
@@ -209,34 +231,44 @@ private fun attachedActions(row: StatusRowUi, actions: StatusActions): List<Cust
             true.also { openCard(context, row.card, actions) }
         }
     },
+    row.place?.let { place ->
+        CustomAccessibilityAction(stringResource(R.string.status_place_open)) {
+            true.also { actions.onLink(RichLinkTarget.Place(place.id, place.label)) }
+        }
+    },
 )
 
 /** An event's sign-up and calendar entry while it is still to come, and its own page, as its buttons offer them. */
 @Composable
 private fun eventActions(row: StatusRowUi, now: Instant, actions: StatusActions): List<CustomAccessibilityAction> {
     val event = row.event ?: return emptyList()
-    val context = LocalContext.current
     val upcoming = offersCalendar(event, now)
-    return listOfNotNull(
-        signUpPage(event)?.takeIf { upcoming }?.let { page ->
-            CustomAccessibilityAction(stringResource(R.string.status_event_take_part)) {
-                true.also { actions.onLink(RichLinkTarget.Web(page)) }
-            }
-        },
-        if (upcoming) {
-            CustomAccessibilityAction(stringResource(R.string.status_event_add_to_calendar)) {
-                true.also { addToCalendar(context, event, row.url) }
-            }
-        } else {
-            null
-        },
-        row.url?.takeIf { isEventPage(it) }?.let { page ->
-            CustomAccessibilityAction(stringResource(R.string.status_event_open_page)) {
-                true.also { actions.onLink(RichLinkTarget.Web(page)) }
-            }
-        },
-    )
+    val calendar = if (upcoming) calendarActions(row, event, actions) else emptyList()
+    val signUp = signUpPage(event)?.takeIf { upcoming }?.let { page ->
+        CustomAccessibilityAction(stringResource(R.string.status_event_take_part)) {
+            true.also { actions.onLink(RichLinkTarget.Web(page)) }
+        }
+    }
+    val open = row.url?.takeIf { isEventPage(it) }?.let { page ->
+        CustomAccessibilityAction(stringResource(R.string.status_event_open_page)) {
+            true.also { actions.onLink(RichLinkTarget.Web(page)) }
+        }
+    }
+    return listOfNotNull(signUp) + calendar + listOfNotNull(open)
 }
+
+/** Into the device's calendar, and into Nextcloud Calendar where the reader's server offers it. */
+@Composable
+private fun calendarActions(row: StatusRowUi, event: StatusEvent, actions: StatusActions) = listOfNotNull(
+    LocalContext.current.let { context ->
+        CustomAccessibilityAction(stringResource(R.string.status_event_add_to_calendar)) {
+            true.also { addToCalendar(context, event, row.url) }
+        }
+    },
+    nextcloudImport(row, actions)?.let { import ->
+        CustomAccessibilityAction(stringResource(R.string.status_event_add_to_nextcloud)) { true.also { import() } }
+    },
+)
 
 @Composable
 private fun countLabel(action: String, count: Int): String = if (count >
@@ -252,7 +284,8 @@ private fun countLabel(action: String, count: Int): String = if (count >
 private fun toggleActions(row: StatusRowUi, actions: StatusActions): List<CustomAccessibilityAction> {
     fun action(label: String, block: () -> Unit) = CustomAccessibilityAction(label) { block().let { true } }
     return listOfNotNull(
-        action(countLabel(stringResource(R.string.status_action_reply), row.counts.replies)) { actions.onReply(row) },
+        action(countLabel(stringResource(R.string.status_action_reply), row.counts.replies)) { actions.onReply(row) }
+            .takeIf { row.mayReply },
         action(
             countLabel(
                 stringResource(if (row.state.boosted) R.string.status_action_unboost else R.string.status_action_boost),
@@ -260,7 +293,7 @@ private fun toggleActions(row: StatusRowUi, actions: StatusActions): List<Custom
             ),
         ) {
             actions.onBoost(row)
-        },
+        }.takeIf { row.mayBoost },
         action(stringResource(quoteLabel(row.quoteAccess))) { actions.onQuote(row) }
             .takeIf { actions.quotes && row.quoteAccess != QuoteAccess.Denied },
         action(
@@ -272,7 +305,7 @@ private fun toggleActions(row: StatusRowUi, actions: StatusActions): List<Custom
             ),
         ) {
             actions.onFavourite(row)
-        },
+        }.takeIf { row.mayFavourite },
         action(
             stringResource(
                 if (row.state.bookmarked) R.string.status_action_unbookmark else R.string.status_action_bookmark,

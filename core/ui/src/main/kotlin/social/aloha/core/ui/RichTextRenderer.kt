@@ -115,6 +115,9 @@ public sealed interface RichLinkTarget {
 
     public data class Web(val url: String) : RichLinkTarget
 
+    /** The place [id] a post was tagged with, called [name]. */
+    public data class Place(val id: String, val name: String) : RichLinkTarget
+
     public companion object {
         private const val MENTION = "aloha:mention"
         private const val HASHTAG = "aloha:tag"

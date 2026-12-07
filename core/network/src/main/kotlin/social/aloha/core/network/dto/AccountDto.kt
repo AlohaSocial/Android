@@ -10,7 +10,9 @@ import kotlinx.serialization.Serializable
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import social.aloha.core.model.Account
 import social.aloha.core.model.AccountField
+import social.aloha.core.model.AccountRole
 import social.aloha.core.model.AccountSource
+import social.aloha.core.model.AccountVerification
 import social.aloha.core.model.Visibility
 import social.aloha.core.network.decoding.FlexibleIdSerializer
 import social.aloha.core.network.decoding.LenientBoolSerializer
@@ -58,7 +60,26 @@ internal data class AccountDto(
     @Serializable(with = LenientBoolSerializer::class) val memorial: Boolean = false,
     @SerialName("hide_collections") @Serializable(with = OptionalBoolSerializer::class)
     val hideCollections: Boolean? = null,
+    val pronouns: String? = null,
+    @SerialName("support_link") @Serializable(with = LenientUrlSerializer::class) val supportLink: String? = null,
+    @Serializable(with = VerificationOrNull::class) val verification: VerificationDto? = null,
+    @Serializable(with = LenientBoolSerializer::class) val group: Boolean = false,
+    @Serializable(with = LossyListSerializer::class) val roles: List<AccountRoleDto> = emptyList(),
 )
+
+@Serializable
+internal data class VerificationDto(
+    val by: String = "",
+    @SerialName("created_at") @Serializable(with = LenientInstantSerializer::class) val createdAt: Instant? = null,
+)
+
+@Serializable
+internal data class AccountRoleDto(
+    @Serializable(with = FlexibleIdSerializer::class) val id: String,
+    val name: String = "",
+)
+
+internal object VerificationOrNull : KSerializer<VerificationDto?> by OrNullSerializer(VerificationDto.serializer())
 
 @Serializable
 internal data class AccountFieldDto(
@@ -84,41 +105,43 @@ internal object AccountOrNull : KSerializer<AccountDto?> by OrNullSerializer(Acc
 
 internal object AccountSourceOrNull : KSerializer<AccountSourceDto?> by OrNullSerializer(AccountSourceDto.serializer())
 
-internal fun AccountDto.toDomain(): Account {
-    val name = username.orEmpty()
-    return Account(
-        id = id,
-        username = name,
-        acct = acct ?: name,
-        displayName = displayName.orEmpty(),
-        note = note.orEmpty(),
-        url = url,
-        uri = uri,
-        avatar = avatar,
-        avatarStatic = avatarStatic,
-        avatarSmall = avatarSmall,
-        avatarDefault = avatarDefault == true,
-        header = header.takeUnless(::isPlaceholderHeader),
-        headerStatic = headerStatic.takeUnless(::isPlaceholderHeader),
-        locked = locked,
-        bot = bot,
-        discoverable = discoverable,
-        indexable = indexable,
-        suspended = suspended,
-        limited = limited,
-        createdAt = createdAt,
-        followersCount = followersCount,
-        followingCount = followingCount,
-        statusesCount = statusesCount,
-        lastStatusAt = lastStatusAt,
-        fields = fields.map { it.toDomain() },
-        emojis = emojis.map { it.toDomain() },
-        source = source?.toDomain(),
-        moved = moved?.toDomain(),
-        memorial = memorial,
-        hideCollections = hideCollections,
-    )
-}
+internal fun AccountDto.toDomain(): Account = Account(
+    id = id,
+    username = username.orEmpty(),
+    acct = acct ?: username.orEmpty(),
+    displayName = displayName.orEmpty(),
+    note = note.orEmpty(),
+    url = url,
+    uri = uri,
+    avatar = avatar,
+    avatarStatic = avatarStatic,
+    avatarSmall = avatarSmall,
+    avatarDefault = avatarDefault == true,
+    header = header.takeUnless(::isPlaceholderHeader),
+    headerStatic = headerStatic.takeUnless(::isPlaceholderHeader),
+    locked = locked,
+    bot = bot,
+    discoverable = discoverable,
+    indexable = indexable,
+    suspended = suspended,
+    limited = limited,
+    createdAt = createdAt,
+    followersCount = followersCount,
+    followingCount = followingCount,
+    statusesCount = statusesCount,
+    lastStatusAt = lastStatusAt,
+    fields = fields.map { it.toDomain() },
+    emojis = emojis.map { it.toDomain() },
+    source = source?.toDomain(),
+    moved = moved?.toDomain(),
+    memorial = memorial,
+    hideCollections = hideCollections,
+    pronouns = pronouns.orEmpty().trim(),
+    supportLink = supportLink?.takeIf { it.startsWith("https://") },
+    verification = verification?.takeIf { it.by.isNotBlank() }?.let { AccountVerification(it.by, it.createdAt) },
+    group = group,
+    roles = roles.filter { it.name.isNotBlank() }.map { AccountRole(it.id, it.name) },
+)
 
 /**
  * Whether [header] stands in for "no header", so that the profile draws its own empty banner and the

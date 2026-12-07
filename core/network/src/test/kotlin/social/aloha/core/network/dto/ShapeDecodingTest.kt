@@ -3,13 +3,19 @@
 
 package social.aloha.core.network.dto
 
+import java.io.File
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import social.aloha.core.model.ImportJob
+import social.aloha.core.model.ImportKind
+import social.aloha.core.model.ImportStatus
+import social.aloha.core.model.MigrationAnnouncement
 import social.aloha.core.model.MigrationEntry
 import social.aloha.core.model.MigrationLine
+import social.aloha.core.model.MigrationListKind
 import social.aloha.core.model.NamedCount
 import social.aloha.core.network.AlohaJson
 import social.aloha.core.network.ApiRequest
@@ -17,6 +23,7 @@ import social.aloha.core.network.endpoints.AuthorizedAppEndpoints
 import social.aloha.core.network.endpoints.ChannelEndpoints
 import social.aloha.core.network.endpoints.DiscoveryEndpoints
 import social.aloha.core.network.endpoints.GifEndpoints
+import social.aloha.core.network.endpoints.ImportEndpoints
 import social.aloha.core.network.endpoints.MigrationEndpoints
 import social.aloha.core.network.endpoints.ProfileEndpoints
 import social.aloha.core.network.endpoints.SafetyEndpoints
@@ -54,6 +61,15 @@ class ShapeDecodingTest {
         assertEquals(listOf(4, 0), graph.suggestions.map { it.count })
         assertEquals(1, graph.suggestions.first().via.size)
         assertEquals(10, graph.asked)
+    }
+
+    @Test
+    fun `Aloha Social counts a follow graph suggestion as followed_by, and names its via by handle`() {
+        val body = """{"suggestions": [{"account": $ACCOUNT, "followed_by": 3, "via": ["ana@example.social"]}],
+            "asked": 7, "needs": 0}"""
+        val suggestion = DiscoveryEndpoints.followGraph().value(body).suggestions.single()
+        assertEquals(3, suggestion.count)
+        assertEquals(emptyList<Any>(), suggestion.via)
     }
 
     @Test
@@ -105,6 +121,32 @@ class ShapeDecodingTest {
             report.lines,
         )
         assertEquals(listOf("one"), report.log)
+    }
+
+    @Test
+    fun `the move announcement reads the address the server sends as url`() {
+        val announcement = MigrationEndpoints.announcement().value(
+            """{"handle": "@bob@x.example", "url": "https://x.example/@bob", "text": "I've moved"}""",
+        )
+        assertEquals(MigrationAnnouncement("@bob@x.example", "https://x.example/@bob"), announcement)
+    }
+
+    @Test
+    fun `imports read their kind, status and counts, an unknown kind kept as unknown`() {
+        val jobs = ImportEndpoints.all().value(
+            """{"imports": [{"id": 7, "kind": "domain_blocks", "status": "running", "total": "10", "done": 4,
+            "skipped": 1, "failed": 0, "report": {}}, {"id": 8, "kind": "tapes", "status": "done"}]}""",
+        )
+        assertEquals(ImportJob("7", ImportKind.DomainBlocks, ImportStatus.Running, 10, 4, 1, 0), jobs[0])
+        assertEquals(ImportKind.Unknown, jobs[1].kind)
+        assertFalse(jobs[1].status.active)
+    }
+
+    @Test
+    fun `a queued upload answers with its import`() {
+        val job = ImportEndpoints.list(MigrationListKind.Bookmarks, File("b.csv"), "b.csv")
+            .value("""{"import": {"id": 3, "kind": "bookmarks", "status": "queued"}}""")
+        assertEquals(ImportJob("3", ImportKind.Bookmarks, ImportStatus.Queued), job)
     }
 
     @Test

@@ -55,6 +55,7 @@ import social.aloha.core.model.Status
 import social.aloha.core.model.VideoSource
 import social.aloha.core.model.VideoSources
 import social.aloha.core.navigation.MediaViewerKey
+import social.aloha.core.sync.SaveToNextcloud
 import social.aloha.core.ui.StatusNavigation
 import social.aloha.core.ui.copyLink
 import social.aloha.core.ui.openInBrowser
@@ -73,6 +74,7 @@ internal class MediaViewerViewModel @AssistedInject constructor(
     private val accounts: AccountRepository,
     private val statuses: StatusRepository,
     private val interactions: StatusInteractions,
+    private val nextcloud: SaveToNextcloud,
 ) : ViewModel() {
     @AssistedFactory
     interface Factory {
@@ -90,6 +92,13 @@ internal class MediaViewerViewModel @AssistedInject constructor(
                 stored?.let { state.value = ViewedPost(reader, it.displayed, it) }
             }
         }
+    }
+
+    /** Whether [attachment]'s original was fetched and is on its way into the reader's Nextcloud Files. */
+    suspend fun saveToNextcloud(attachment: MediaAttachment): Boolean {
+        val reader = state.value?.reader ?: return false
+        val url = attachment.url ?: attachment.remoteUrl ?: return false
+        return nextcloud.save(reader, url)
     }
 
     /** Boosts, favourites or bookmarks the post, or takes it back. */
@@ -126,6 +135,8 @@ public fun MediaViewerRoute(
     val scope = rememberCoroutineScope()
     val saving = stringResource(R.string.viewer_saving)
     val copied = stringResource(R.string.viewer_copied)
+    val savingToNextcloud = stringResource(R.string.viewer_saving_nextcloud)
+    val notSavedToNextcloud = stringResource(R.string.viewer_save_nextcloud_failed)
     var pending by remember { mutableStateOf<MediaAttachment?>(null) }
     val askStorage = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         pending?.takeIf { granted }?.let {
@@ -151,6 +162,15 @@ public fun MediaViewerRoute(
 
             override fun onShare(attachment: MediaAttachment) {
                 attachment.url?.let { shareLink(context, it) }
+            }
+
+            override val nextcloud: Boolean get() = post?.reader?.nextcloudConnected == true
+
+            override fun onSaveToNextcloud(attachment: MediaAttachment) {
+                scope.launch {
+                    val saved = viewModel.saveToNextcloud(attachment)
+                    snackbars.showSnackbar(if (saved) savingToNextcloud else notSavedToNextcloud)
+                }
             }
 
             override fun onCopy(attachment: MediaAttachment) {

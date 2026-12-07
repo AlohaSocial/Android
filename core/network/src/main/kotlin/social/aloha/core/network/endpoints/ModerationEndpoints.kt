@@ -7,8 +7,10 @@ import social.aloha.core.model.AdminLink
 import social.aloha.core.model.AdminReport
 import social.aloha.core.model.AdminTag
 import social.aloha.core.model.ModeratorRole
+import social.aloha.core.model.ReportCategory
 import social.aloha.core.model.Status
 import social.aloha.core.network.ApiRequest
+import social.aloha.core.network.Body
 import social.aloha.core.network.Endpoint
 import social.aloha.core.network.HttpMethod
 import social.aloha.core.network.QueryItem
@@ -17,6 +19,7 @@ import social.aloha.core.network.dto.AdminReportDto
 import social.aloha.core.network.dto.AdminTagDto
 import social.aloha.core.network.dto.RoleHolderDto
 import social.aloha.core.network.dto.StatusDto
+import social.aloha.core.network.dto.TagDecisionDto
 import social.aloha.core.network.dto.toDomain
 import social.aloha.core.network.listRequest
 import social.aloha.core.network.request
@@ -55,6 +58,24 @@ public object ModerationEndpoints {
     public fun assignReportToSelf(id: String): ApiRequest<AdminReport> = reportAction(id, "assign_to_self")
 
     public fun unassignReport(id: String): ApiRequest<AdminReport> = reportAction(id, "unassign")
+
+    /** Files the report under [category]. */
+    public fun recategoriseReport(id: String, category: ReportCategory): ApiRequest<AdminReport> = reportRequest(
+        Endpoint(
+            "api/v1/admin/reports/$id",
+            HttpMethod.PUT,
+            body = Body.Form(listOf(QueryItem("category", category.wire))),
+        ),
+    )
+
+    /**
+     * The hashtags kept off the trending lists, newest decision first. An approval changes nothing, since
+     * everything nobody objected to trends already, so only the rejected ones are answered.
+     */
+    public fun hiddenTags(): ApiRequest<List<String>> =
+        listRequest(Endpoint("api/v1/admin/tags"), TagDecisionDto.serializer()) { decision ->
+            decision.ref.takeUnless { decision.approved }
+        }
 
     /** What may trend, from the moderator's side of the same readers the public routes use. */
     public fun trendingTags(limit: Int = Paging.DEFAULT_LIMIT): ApiRequest<List<AdminTag>> =

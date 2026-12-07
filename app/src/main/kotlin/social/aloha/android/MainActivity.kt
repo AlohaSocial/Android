@@ -4,6 +4,7 @@
 package social.aloha.android
 
 import android.app.KeyguardManager
+import android.app.assist.AssistContent
 import android.content.Intent
 import android.content.res.Configuration
 import android.hardware.biometrics.BiometricManager
@@ -32,6 +33,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.content.getSystemService
+import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -40,7 +42,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import social.aloha.core.data.AccountRepository
 import social.aloha.core.data.AppLockSettings
 import social.aloha.core.data.ServerCounts
 import social.aloha.core.datastore.ReadingPreferences
@@ -48,9 +52,11 @@ import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.designsystem.ThemeSettings
 import social.aloha.core.model.ReadingStyle
 import social.aloha.core.sync.DeviceConditions
+import social.aloha.core.sync.DraftSync
 import social.aloha.core.sync.SyncEngine
 import social.aloha.core.ui.LocalOnMobileData
 import social.aloha.core.ui.LocalReadingStyle
+import social.aloha.core.ui.ShownLink
 import social.aloha.feature.video.PictureInPicturePlayer
 import social.aloha.feature.video.VideoPlayback
 import social.aloha.feature.video.pictureInPictureParams
@@ -60,6 +66,8 @@ open class MainActivity : ComponentActivity() {
     private val app: AppViewModel by viewModels()
 
     @Inject lateinit var sync: SyncEngine
+
+    @Inject lateinit var drafts: DraftSync
 
     @Inject lateinit var counts: ServerCounts
 
@@ -72,6 +80,10 @@ open class MainActivity : ComponentActivity() {
     @Inject lateinit var lock: AppLock
 
     @Inject lateinit var lockSettings: AppLockSettings
+
+    @Inject lateinit var shortcuts: AccountShortcuts
+
+    @Inject lateinit var accounts: AccountRepository
 
     // the screen lock's own confirmation, where Android 8 and 9 have no prompt that offers it
     private val confirmCredential = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -141,7 +153,10 @@ open class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        if (started == 0) lock.onBack()
+        if (started == 0) {
+            lock.onBack()
+            drafts.onForeground()
+        }
         started++
         sync.setForeground(true)
     }
@@ -154,6 +169,7 @@ open class MainActivity : ComponentActivity() {
         if (started == 0 && !isChangingConfigurations) {
             sync.setForeground(false)
             lock.onAway()
+            lifecycleScope.launch { shortcuts.followLauncher(accounts.accounts.first()) }
         }
     }
 
@@ -226,6 +242,22 @@ open class MainActivity : ComponentActivity() {
             R.string.keys_compose to KeyEvent.KEYCODE_N,
         ).map { (label, key) -> KeyboardShortcutInfo(getString(label), key, 0) }
         data += KeyboardShortcutGroup(getString(R.string.keys_timeline), keys)
+        val app = KeyboardShortcutInfo(getString(R.string.keys_palette), KeyEvent.KEYCODE_K, KeyEvent.META_CTRL_ON)
+        data += KeyboardShortcutGroup(getString(R.string.keys_app), listOf(app))
+    }
+
+    override fun onKeyShortcut(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode != KeyEvent.KEYCODE_K || !(event.isCtrlPressed || event.isMetaPressed)) {
+            return super.onKeyShortcut(keyCode, event)
+        }
+        app.paletteRequests.tryEmit(Unit)
+        return true
+    }
+
+    override fun onProvideAssistContent(outContent: AssistContent) {
+        super.onProvideAssistContent(outContent)
+        if (lock.locked.value != false) return
+        ShownLink.current?.let { outContent.webUri = it.toUri() }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -240,11 +272,18 @@ open class MainActivity : ComponentActivity() {
     private fun deliver(intent: Intent) {
         when (val request = OutsideRequest.of(intent, packageName)) {
             is OutsideRequest.Link -> app.openExternal(request.address, request.handedOver)
+
             is OutsideRequest.Share -> app.share(request.content, request.accountId)
+
             is OutsideRequest.Draft -> app.openDraft(request.accountId, request.draftId)
+
             is OutsideRequest.Open -> app.openNotification(request.accountId, request.statusId, request.profileId)
-            is OutsideRequest.Compose -> app.openDraft(request.accountId, draftId = UUID.randomUUID().toString())
-            is OutsideRequest.Search -> app.openSearch(request.accountId)
+
+            is OutsideRequest.Compose ->
+                app.openDraft(request.accountId, UUID.randomUUID().toString(), request.story, request.camera)
+
+            is OutsideRequest.Search -> app.openSearch(request.accountId, request.query)
+
             null -> Unit
         }
     }

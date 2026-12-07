@@ -4,19 +4,23 @@
 package social.aloha.core.network.endpoints
 
 import social.aloha.core.model.DeliveryReport
+import social.aloha.core.model.EventImport
 import social.aloha.core.model.GifLibrary
 import social.aloha.core.model.QuoteApprovalPolicy
 import social.aloha.core.model.Reaction
+import social.aloha.core.model.ReplyPolicy
 import social.aloha.core.model.Status
 import social.aloha.core.model.StatusPlace
 import social.aloha.core.model.TeamAccount
 import social.aloha.core.network.ApiRequest
+import social.aloha.core.network.Authentication
 import social.aloha.core.network.Body
 import social.aloha.core.network.Endpoint
 import social.aloha.core.network.HttpMethod
 import social.aloha.core.network.QueryItem
 import social.aloha.core.network.decoding.ListOrMemberSerializer
 import social.aloha.core.network.dto.DeliveryReportDto
+import social.aloha.core.network.dto.EventImportDto
 import social.aloha.core.network.dto.GifLibraryDto
 import social.aloha.core.network.dto.ReactionDto
 import social.aloha.core.network.dto.StatusDto
@@ -67,14 +71,28 @@ public object StatusExtraEndpoints {
     ): ApiRequest<List<Status>> =
         statusList(Endpoint("api/v1/statuses/$id/quotes", query = Paging.pageItems(limit, anchor)))
 
-    public fun setQuotePolicy(id: String, policy: QuoteApprovalPolicy): ApiRequest<Status> = request(
+    public fun interactionPolicy(
+        id: String,
+        quote: QuoteApprovalPolicy? = null,
+        reply: ReplyPolicy? = null,
+    ): ApiRequest<Status> = request(
         Endpoint(
             "api/v1/statuses/$id/interaction_policy",
             HttpMethod.PUT,
-            body = Body.Form(listOf(QueryItem("quote_approval_policy", policy.wire))),
+            body = Body.Form(queryOf("quote_approval_policy", quote?.wire) + queryOf("reply_policy", reply?.wire)),
         ),
         StatusDto.serializer(),
     ) { it.toDomain() }
+
+    /** Puts the event of post [id] into the reader's first writable Nextcloud calendar; the session's alone. */
+    public fun importEvent(id: String): ApiRequest<EventImport> = request(
+        Endpoint(
+            "api/v1/statuses/$id/calendar/import",
+            HttpMethod.POST,
+            authentication = Authentication.NextcloudSession,
+        ),
+        EventImportDto.serializer(),
+    ) { EventImport(it.already, it.calendar) }
 
     /** Withdraws a quote already made; the quoting post stays, shown as withdrawn on its own server. */
     public fun revokeQuote(id: String, quotingId: String): ApiRequest<Unit> =

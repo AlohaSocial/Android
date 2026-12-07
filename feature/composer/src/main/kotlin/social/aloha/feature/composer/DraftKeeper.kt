@@ -13,17 +13,21 @@ import social.aloha.core.data.compose.DraftPost
 import social.aloha.core.data.compose.DraftSegment
 import social.aloha.core.data.compose.Outbox
 import social.aloha.core.data.compose.OutboxEntry
+import social.aloha.core.data.compose.SyncedDrafts
 import social.aloha.core.model.OutboxState
+import social.aloha.core.model.ReplyPolicy
 import social.aloha.core.sync.PostQueue
 import social.aloha.core.sync.UploadState
 
 /**
  * The post being written as a draft in the [Outbox]: kept a moment after each change, and when the
  * composer closes with something written, so leaving never loses it; forgotten once posted or
- * discarded. Writing on leaving runs in [scope], which outlives the composer.
+ * discarded. Writing on leaving runs in [scope], which outlives the composer. While the composer is open,
+ * draft sync leaves the draft alone.
  */
 internal class DraftKeeper(
     private val outbox: Outbox,
+    private val synced: SyncedDrafts,
     private val postQueue: PostQueue,
     private val scope: CoroutineScope,
     /** The draft's id, given with the composer's key so that a restored composer finds it again. */
@@ -43,6 +47,10 @@ internal class DraftKeeper(
 
     /** What a review hold kept from going is the draft now, and its files stay for it. */
     private var kept = false
+
+    init {
+        synced.hold(id)
+    }
 
     /**
      * Takes the draft back from the outbox for editing, as it was before, with why it was refused;
@@ -78,11 +86,17 @@ internal class DraftKeeper(
 
     /** The composer closes: [post] is kept, when there is one; whether its files must stay for it. */
     fun leave(accountId: String?, post: DraftPost?): Boolean {
-        if (queued || kept) return true
-        if (finished || editing) return false
-        if (accountId == null || post == null) return false
+        val handedOn = queued || kept
+        val keeps = !handedOn && !finished && !editing
+        if (!keeps || accountId == null || post == null) {
+            synced.release(id)
+            return handedOn
+        }
         finished = true
-        scope.launch { outbox.saveDraft(id, accountId, post) }
+        scope.launch {
+            outbox.saveDraft(id, accountId, post)
+            synced.release(id)
+        }
         return true
     }
 
@@ -124,6 +138,7 @@ internal fun ComposerUiState.draft(
     visibility = visibility,
     language = language,
     quotePolicy = quotePolicy.wire,
+    replyPolicy = replyPolicy.takeIf { replyPolicies && it != ReplyPolicy.Everyone }?.wire,
     quotedId = quote?.statusId,
     mediaSensitive = mediaSensitive,
     poll = poll?.let { DraftPoll(it.choices, it.seconds, it.multiple, it.hideTotals) },
@@ -131,6 +146,8 @@ internal fun ComposerUiState.draft(
     replaces = replaces,
     mediaAsPosted = mediaAsPosted,
     event = event,
+    place = place,
+    elsewhere = elsewhere,
 )
 
 /**
@@ -147,6 +164,9 @@ internal fun ComposerUiState.restored(draft: DraftPost, entry: OutboxEntry?, edi
     editing = editing,
     replaces = draft.replaces,
     mediaAsPosted = draft.mediaAsPosted,
+    place = draft.place,
+    replyPolicy = ReplyPolicy.parse(draft.replyPolicy) ?: ReplyPolicy.Everyone,
+    elsewhere = draft.elsewhere,
 ).withEvent(draft.event)
 
 /**

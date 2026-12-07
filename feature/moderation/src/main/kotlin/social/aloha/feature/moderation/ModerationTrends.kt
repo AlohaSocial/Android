@@ -85,6 +85,17 @@ internal fun Trends(state: ModerationState, actions: ModerationActions) {
         rows(state.posts, state.failed, R.string.moderation_trends_none) { post ->
             Post(post) { approve -> actions.onReview(TrendKind.Statuses, post.id, approve) }
         }
+        item { Heading(stringResource(R.string.moderation_trends_hidden)) }
+        rows(state.hiddenTags, state.failed, R.string.moderation_trends_hidden_none) { tag ->
+            ListItem(
+                trailingContent = {
+                    TextButton(onClick = { actions.onReview(TrendKind.Tags, tag, true) }) {
+                        Text(stringResource(R.string.moderation_trends_let_trend))
+                    }
+                },
+            ) { Text("#$tag") }
+            HorizontalDivider()
+        }
     }
 }
 

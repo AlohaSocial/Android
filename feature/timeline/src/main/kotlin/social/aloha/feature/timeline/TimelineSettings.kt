@@ -120,6 +120,19 @@ internal object TimelineSettingsSection : SettingsSection {
     override val order: Int = 100
     override val title: Int = R.string.timeline_settings_title
     override val icon: ImageVector = AlohaIcons.Timeline
+    override val searchTerms: List<Int> = listOf(
+        R.string.timeline_settings_account,
+        R.string.timeline_show_boosts,
+        R.string.timeline_show_replies,
+        R.string.timeline_settings_title_next,
+        R.string.timeline_settings_title_next_summary,
+        R.string.timeline_settings_restore,
+        R.string.timeline_settings_restore_summary,
+        R.string.timeline_settings_pill,
+        R.string.timeline_settings_pill_summary,
+        R.string.timeline_settings_swipe_end,
+        R.string.timeline_settings_swipe_start,
+    )
 
     @Composable
     override fun Content() {

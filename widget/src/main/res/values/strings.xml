@@ -15,7 +15,7 @@
     <!-- Name of the widget with the newest posts of a timeline -->
     <string name="widget_latest_name">Latest posts</string>
     <!-- Description of that widget in the widget picker -->
-    <string name="widget_latest_description">The newest posts of My Feed, Local or Global</string>
+    <string name="widget_latest_description">The newest posts of My Feed, Local, Global or one of your lists</string>
     <!-- Name of the widget that starts a new post -->
     <string name="widget_compose_name">New post</string>
     <!-- Description of that widget in the widget picker -->
@@ -60,4 +60,30 @@
     <string name="widget_locked">Locked. Open Aloha Social to see posts.</string>
     <!-- What a screen reader says for a widget: %1$s is what it shows or does (“3 unread activities”, “New post”), %2$s the account it is for (@alice@example.social) -->
     <string name="widget_for_account">%1$s, %2$s</string>
+    <!-- Read aloud for the button on a widget’s post that favourites it -->
+    <string name="widget_favourite">Favourite</string>
+    <!-- Read aloud for the button on a widget’s post the reader favourited, which takes the favourite back -->
+    <string name="widget_unfavourite">Remove favourite</string>
+    <!-- Read aloud for the button on a widget’s post that bookmarks it -->
+    <string name="widget_bookmark">Bookmark</string>
+    <!-- Read aloud for the button on a widget’s post the reader bookmarked, which takes the bookmark back -->
+    <string name="widget_unbookmark">Remove bookmark</string>
+    <!-- Heading above the reader’s lists when setting up the Latest posts widget, each one a timeline to show -->
+    <string name="widget_configure_lists">Lists</string>
+    <!-- Name of the widget with the newest direct messages, in the system’s widget picker -->
+    <string name="widget_messages_name">Direct messages</string>
+    <!-- Description of the direct messages widget, in the system’s widget picker -->
+    <string name="widget_messages_description">Your newest direct conversations</string>
+    <!-- Title on the direct messages widget -->
+    <string name="widget_messages_title">Direct messages</string>
+    <!-- On the direct messages widget when there are none, or they could not be loaded -->
+    <string name="widget_messages_empty">No direct messages to show.</string>
+    <!-- Name of the widget that shows the newest picture of a timeline, in the system’s widget picker -->
+    <string name="widget_photo_name">Photo frame</string>
+    <!-- Description of the photo frame widget, in the system’s widget picker -->
+    <string name="widget_photo_description">The newest picture of My Feed, Local, Global or one of your lists</string>
+    <!-- On the photo frame widget while the timeline it shows has no picture the app has loaded -->
+    <string name="widget_photo_empty">Open Aloha Social to load pictures.</string>
+    <!-- Read aloud for the photo frame’s picture when its author gave it no description -->
+    <string name="widget_photo_undescribed">Picture without a description</string>
 </resources>

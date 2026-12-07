@@ -120,4 +120,48 @@
     <string name="focus_title">Focus mode</string>
     <!-- Under that switch: what it changes -->
     <string name="focus_summary">Hides numbers and trends, folds boosts and gathers notifications into a digest. Off, each goes back to what it was, unless you changed it meanwhile.</string>
+    <!-- Opens the web page itself, from the posts that share its link -->
+    <string name="link_open">Open the link</string>
+    <!-- Quick Settings tile that opens a new post -->
+    <string name="tile_new_post">New post</string>
+    <!-- Quick Settings tile that opens a new short, a short vertical video, with the camera recording -->
+    <string name="tile_new_short">New short</string>
+    <!-- Quick Settings tile that opens a new story with the camera taking a picture -->
+    <string name="tile_story_camera">Story camera</string>
+    <!-- The assistant’s name for opening a new post, e.g. “Hey Google, new post in Aloha Social” -->
+    <string name="assistant_compose">New post</string>
+    <!-- The assistant’s name for opening the notifications and mentions -->
+    <string name="assistant_notifications">Notifications</string>
+    <!-- The assistant’s name for opening search -->
+    <string name="assistant_search">Search</string>
+    <!-- What a person may say to the assistant to open a new post; each item one way of saying it -->
+    <string-array name="assistant_compose_names">
+        <item>new post</item>
+        <item>post</item>
+        <item>write a post</item>
+    </string-array>
+    <!-- What a person may say to the assistant to open notifications or mentions; each item one way of saying it -->
+    <string-array name="assistant_notifications_names">
+        <item>notifications</item>
+        <item>mentions</item>
+        <item>my mentions</item>
+    </string-array>
+    <!-- What a person may say to the assistant to open search; each item one way of saying it -->
+    <string-array name="assistant_search_names">
+        <item>search</item>
+    </string-array>
+    <!-- Label of the command palette’s field, opened with Ctrl+K, that finds a place to go or a thing to do -->
+    <string name="palette_title">Go to or do…</string>
+    <!-- Command palette entry that opens a new post -->
+    <string name="palette_new_post">New post</string>
+    <!-- Command palette entry that opens search -->
+    <string name="palette_search">Search</string>
+    <!-- Command palette entry that opens the settings -->
+    <string name="palette_settings">Settings</string>
+    <!-- Command palette entry that switches to another signed-in account; %s is its handle -->
+    <string name="palette_switch">Switch to %s</string>
+    <!-- Keyboard shortcuts helper: the group of shortcuts that work anywhere in the app -->
+    <string name="keys_app">App</string>
+    <!-- Keyboard shortcuts helper: Ctrl+K opens the command palette -->
+    <string name="keys_palette">Command palette</string>
 </resources>

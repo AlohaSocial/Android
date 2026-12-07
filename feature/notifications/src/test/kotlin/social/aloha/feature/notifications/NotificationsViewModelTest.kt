@@ -6,7 +6,6 @@ package social.aloha.feature.notifications
 import android.content.Context
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.test.core.app.ApplicationProvider
-import java.io.Closeable
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -45,6 +44,7 @@ import social.aloha.core.datastore.AppPreferences
 import social.aloha.core.datastore.NotificationPreferences
 import social.aloha.core.model.NotificationKind
 import social.aloha.core.model.ServerCapabilities
+import social.aloha.core.network.streaming.StreamSocket
 import social.aloha.core.testing.InMemoryDataStore
 import social.aloha.core.testing.MainDispatcherRule
 import social.aloha.core.testing.SignedInFixture
@@ -130,7 +130,7 @@ class NotificationsViewModelTest {
                 NotificationFiltering(fixture.clients),
                 unread,
                 UserStream(fixture.accounts, { _, _, _ ->
-                    Closeable {}
+                    StreamSocket {}
                 }, fixture.statuses, fixture.filters, TimelineSignals()),
                 SyncSettings(
                     AccountSettingsStore(InMemoryDataStore(emptyMap())),

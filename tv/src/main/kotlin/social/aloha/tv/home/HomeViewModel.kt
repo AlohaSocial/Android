@@ -38,6 +38,7 @@ import social.aloha.core.model.SignedInAccount
 import social.aloha.core.model.Status
 import social.aloha.core.model.TimelineKey
 import social.aloha.core.model.TimelineSource
+import social.aloha.core.network.endpoints.AccountEndpoints
 
 /** The home screen's shelves, in the order they are shown. */
 internal enum class ShelfKind { ContinueWatching, HomeVideo, Shorts, Following, FederatedVideo, Trending }
@@ -195,7 +196,8 @@ internal class HomeViewModel @Inject constructor(
         if (loadingPeople.value || (now.following.isNotEmpty() && now.followingNext == null)) return
         loadingPeople.value = true
         people = viewModelScope.launch {
-            val page = profiles.people(reader, reader.serverAccountId, followers = false, next = now.followingNext)
+            val following = AccountEndpoints.following(reader.serverAccountId)
+            val page = profiles.people(reader, following, now.followingNext)
             if (page is Answer.Got) {
                 val people = page.value.accounts.map { it.toPerson() }
                 publish(reader) { it.copy(following = it.following + people, followingNext = page.value.next) }

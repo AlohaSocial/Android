@@ -128,4 +128,4 @@ internal object DataStoreModule {
 /** The device's preferences file, which [AppPreferences] and [ModePreferences] share. */
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
-internal annotation class AppStore
+public annotation class AppStore

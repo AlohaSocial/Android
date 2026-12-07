@@ -73,11 +73,14 @@ import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.HistoryToggleOff
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Luggage
 import androidx.compose.material.icons.outlined.Mail
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Newspaper
@@ -117,6 +120,7 @@ import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.outlined.Watch
 import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material.icons.outlined.ZoomOut
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -175,6 +179,7 @@ public object AlohaIcons {
     public val Bot: ImageVector = Icons.Outlined.SmartToy
     public val Filtered: ImageVector = Icons.Outlined.FilterAlt
     public val Share: ImageVector = Icons.Outlined.Share
+    public val ShareImage: ImageVector = Icons.Outlined.Image
     public val CopyLink: ImageVector = Icons.Outlined.Link
     public val OpenInBrowser: ImageVector = Icons.Outlined.OpenInBrowser
     public val NewWindow: ImageVector = Icons.AutoMirrored.Outlined.OpenInNew
@@ -218,6 +223,8 @@ public object AlohaIcons {
     public val Check: ImageVector = Icons.Filled.Check
     public val Back: ImageVector = Icons.AutoMirrored.Outlined.ArrowBack
     public val Close: ImageVector = Icons.Outlined.Close
+    public val Watch: ImageVector = Icons.Outlined.Watch
+    public val Tip: ImageVector = Icons.Outlined.Lightbulb
     public val Search: ImageVector = Icons.Outlined.Search
     public val Recent: ImageVector = Icons.Outlined.History
     public val Hashtag: ImageVector = Icons.Outlined.Tag
@@ -256,6 +263,7 @@ public object AlohaIcons {
     public val Folder: ImageVector = Icons.Outlined.Folder
     public val File: ImageVector = Icons.AutoMirrored.Outlined.InsertDriveFile
     public val Upload: ImageVector = Icons.Outlined.Upload
+    public val Move: ImageVector = Icons.Outlined.Luggage
     public val Retry: ImageVector = Icons.Outlined.Refresh
     public val TextCard: ImageVector = Icons.Outlined.TextFields
     public val Trim: ImageVector = Icons.Outlined.ContentCut

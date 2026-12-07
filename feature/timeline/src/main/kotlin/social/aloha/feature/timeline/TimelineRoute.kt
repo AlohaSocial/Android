@@ -153,6 +153,8 @@ private fun titleOf(feed: TimelineFeed): String = when (feed) {
 
     is TimelineFeed.List -> feed.title
 
+    is TimelineFeed.Titled -> feed.title
+
     // Home's own bar names a pinned feed; its page has none
     is TimelineFeed.Pinned -> ""
 }
@@ -223,6 +225,27 @@ internal fun modeTitle(mode: FeedMode): Int = when (mode) {
     FeedMode.Shorts -> R.string.timeline_title_shorts
     FeedMode.News -> R.string.timeline_title_news
     FeedMode.Audio -> R.string.timeline_title_audio
+}
+
+/** The posts of [source] under [title], read like home, with a way back and the [toolbar] given. */
+@Composable
+public fun TitledTimelineRoute(
+    source: TimelineSource,
+    title: String,
+    navigation: StatusNavigation,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    toolbar: @Composable () -> Unit = {},
+) {
+    TimelineRoute(
+        navigation,
+        modifier,
+        feed = TimelineFeed.Titled(source, title),
+        navigationIcon = {
+            IconButton(onClick = onBack) { Icon(AlohaIcons.Back, stringResource(R.string.timeline_back)) }
+        },
+        toolbar = toolbar,
+    )
 }
 
 /**

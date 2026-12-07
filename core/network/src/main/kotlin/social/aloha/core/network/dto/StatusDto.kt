@@ -7,7 +7,10 @@ import java.time.Instant
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import social.aloha.core.model.AllowedInteractions
+import social.aloha.core.model.ReplyApproval
 import social.aloha.core.model.Status
+import social.aloha.core.model.TaggedPerson
 import social.aloha.core.model.Visibility
 import social.aloha.core.network.decoding.FlexibleIdSerializer
 import social.aloha.core.network.decoding.LenientBoolSerializer
@@ -18,6 +21,7 @@ import social.aloha.core.network.decoding.LenientUrlSerializer
 import social.aloha.core.network.decoding.LossyListSerializer
 import social.aloha.core.network.decoding.OptionalBoolSerializer
 import social.aloha.core.network.decoding.OptionalIdSerializer
+import social.aloha.core.network.decoding.OptionalIntSerializer
 import social.aloha.core.network.decoding.OrNullSerializer
 
 /**
@@ -68,8 +72,19 @@ internal data class StatusDto(
     val quoteApproval: QuoteApprovalDto? = null,
     @SerialName("dislikes_count") @Serializable(with = LenientIntSerializer::class) val dislikesCount: Int = 0,
     @Serializable(with = LenientBoolSerializer::class) val disliked: Boolean = false,
+    @SerialName("quotes_count") @Serializable(with = OptionalIntSerializer::class) val quotesCount: Int? = null,
+    @SerialName("reply_policy") val replyPolicy: String? = null,
+    @SerialName("hidden_by_author") val hiddenByAuthor: Boolean? = null,
+    @SerialName("can_hide") val canHide: Boolean? = null,
+    @SerialName("ai_generated") val aiGenerated: Boolean? = null,
+    @SerialName("reply_approval") val replyApproval: ReplyApprovalDto? = null,
+    @SerialName("interaction_policy") val allowed: AllowedInteractionsDto? = null,
     @Serializable(with = OptionalBoolSerializer::class) val archived: Boolean? = null,
+    @SerialName("view_count") @Serializable(with = OptionalIntSerializer::class) val viewCount: Int? = null,
+    val delivery: String? = null,
     @Serializable(with = StatusPlaceOrNull::class) val place: StatusPlaceDto? = null,
+    @SerialName("tagged_people") @Serializable(with = TaggedPeopleSerializer::class)
+    val taggedPeople: List<TaggedPerson> = emptyList(),
     @Serializable(with = StatusEventOrNull::class) val event: StatusEventDto? = null,
     @Serializable(with = StatusArticleOrNull::class) val article: StatusArticleDto? = null,
     @Serializable(with = VideoDetailsOrNull::class) val video: VideoDetailsDto? = null,
@@ -121,8 +136,18 @@ internal fun StatusDto.toDomain(): Status = Status(
     quoteApproval = quoteApproval?.currentUser,
     dislikesCount = dislikesCount,
     disliked = disliked,
+    quotesCount = quotesCount,
+    replyPolicy = replyPolicy,
+    hiddenByAuthor = hiddenByAuthor,
+    canHide = canHide,
+    aiGenerated = aiGenerated,
+    replyApproval = ReplyApproval.of(replyApproval?.state),
+    allowed = allowed?.let { AllowedInteractions(it.reply ?: true, it.boost ?: true, it.like ?: true) },
     archived = archived,
+    viewCount = viewCount,
+    deliveryHeld = delivery == "held",
     place = place?.toDomain(),
+    taggedPeople = taggedPeople,
     event = event?.toDomain(),
     article = article?.toDomain(),
     video = video?.toDomain(),

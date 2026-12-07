@@ -5,8 +5,10 @@ package social.aloha.feature.profile
 
 import android.app.Application
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -34,6 +36,7 @@ import social.aloha.core.model.MediaCollection
 import social.aloha.core.model.ProfileHighlights
 import social.aloha.core.model.ReadingStyle
 import social.aloha.core.model.Story
+import social.aloha.core.model.TaggedPerson
 import social.aloha.core.navigation.PeopleKind
 import social.aloha.core.testing.StatusSamples
 import social.aloha.core.ui.LocalReadingStyle
@@ -78,7 +81,7 @@ class ProfileScreenshotTest {
         override fun onListed(listId: String, add: Boolean) = Unit
         override fun onEditProfile() = Unit
         override fun onReport() = Unit
-        override fun onPeople(followers: Boolean) = Unit
+        override fun onPeople(kind: PeopleKind) = Unit
         override fun onFeaturedTag(name: String) = Unit
         override fun onOpenInBrowser(url: String) = Unit
         override fun onCollection(collection: MediaCollection) = Unit
@@ -336,5 +339,18 @@ class ProfileScreenshotTest {
         }
         compose.waitForIdle()
         captureScreenRoboImage("src/test/screenshots/profile-qr.png")
+    }
+
+    @Test
+    fun tagPeople() = capture("profile-tag-people") {
+        val state = TagPeopleUiState(
+            tagged = listOf(
+                TaggedPerson("1", "ana@cloud.example", "Ana"),
+                TaggedPerson("2", "ben@social.example", "Ben Okafor"),
+            ),
+            known = true,
+        )
+        val actions = TagPeopleActions({}, {}, {}, {}, {})
+        TagPeopleScreen(state, actions, remember { SnackbarHostState() })
     }
 }

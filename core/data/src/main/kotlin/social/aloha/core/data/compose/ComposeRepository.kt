@@ -29,6 +29,7 @@ import social.aloha.core.model.MediaAttachment
 import social.aloha.core.model.Preferences
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.model.Status
+import social.aloha.core.model.StatusPlace
 import social.aloha.core.model.TimelineKey
 import social.aloha.core.network.endpoints.AccountEndpoints
 import social.aloha.core.network.endpoints.ComposeEndpoints
@@ -36,6 +37,7 @@ import social.aloha.core.network.endpoints.CountRefresh
 import social.aloha.core.network.endpoints.GifEndpoints
 import social.aloha.core.network.endpoints.InstanceEndpoints
 import social.aloha.core.network.endpoints.MediaEndpoints
+import social.aloha.core.network.endpoints.PlaceEndpoints
 import social.aloha.core.network.endpoints.SearchEndpoints
 import social.aloha.core.network.endpoints.StatusEndpoints
 import social.aloha.core.network.endpoints.StatusPost
@@ -90,6 +92,10 @@ public class ComposeRepository @Inject constructor(
     public suspend fun hashtags(reader: SignedInAccount, query: String): Answer<List<String>> =
         clients.answer(reader, SearchEndpoints.search(query, type = "hashtags", limit = COMPLETIONS))
             .map { results -> results.hashtags.map { it.name } }
+
+    /** Places the server keeps whose name matches [query]. */
+    public suspend fun places(reader: SignedInAccount, query: String): Answer<List<StatusPlace>> =
+        clients.answer(reader, PlaceEndpoints.search(query))
 
     /** The server's custom emoji, fetched at most once a day per server; none when it cannot say. */
     public suspend fun emojis(reader: SignedInAccount): List<CustomEmoji> = emojiLock.withLock {

@@ -60,12 +60,24 @@ public data class ModeratorRole(val permissions: Long = 0) {
 
     val trends: Boolean get() = has(MANAGE_TAXONOMIES)
 
-    val any: Boolean get() = reports || accounts || trends
+    /** Which servers this one blocks or allows. */
+    val federation: Boolean get() = has(MANAGE_FEDERATION)
+
+    /** Which addresses and email domains are shut out. */
+    val blocks: Boolean get() = has(MANAGE_BLOCKS)
+
+    /** The server's activity: its numbers over time, the servers it hears from, who keeps posting. */
+    val dashboard: Boolean get() = has(VIEW_DASHBOARD)
+
+    val any: Boolean get() = reports || accounts || trends || federation || blocks || dashboard
 
     public companion object {
         /** Mastodon's `UserRole` flags: an administrator holds every permission. */
         public const val ADMINISTRATOR: Long = 1L shl 0
+        public const val VIEW_DASHBOARD: Long = 1L shl 3
         public const val MANAGE_REPORTS: Long = 1L shl 4
+        public const val MANAGE_FEDERATION: Long = 1L shl 5
+        public const val MANAGE_BLOCKS: Long = 1L shl 7
         public const val MANAGE_TAXONOMIES: Long = 1L shl 8
         public const val MANAGE_USERS: Long = 1L shl 10
     }
@@ -112,6 +124,20 @@ public enum class AdminAccountAction(override val wire: String) : WireValue {
 
     /** Nothing of the account is delivered or shown. */
     Suspend("suspend"),
+}
+
+/** What a report is filed under; a moderator may file it under another. */
+public enum class ReportCategory(override val wire: String) : WireValue {
+    Spam("spam"),
+    Legal("legal"),
+    Violation("violation"),
+    Other("other"),
+    ;
+
+    public companion object {
+        /** The category [wire] names, null for one this app has no name for. */
+        public fun of(wire: String): ReportCategory? = entries.firstOrNull { it.wire == wire }
+    }
 }
 
 /** A report as a moderator sees it: Mastodon's `Admin::Report`. */
@@ -168,3 +194,35 @@ public data class PublicDomainBlock(
 ) {
     val id: String get() = digest.ifEmpty { domain }
 }
+
+/** The lists of servers and addresses an administrator shuts out, or lets in. */
+public enum class ServerRuleList { DomainBlocks, DomainAllows, IpBlocks, EmailDomainBlocks }
+
+/** One entry of a [ServerRuleList]: the domain or address it holds, and its severity or comment. */
+public data class ServerRule(val id: String, val value: String, val detail: String = "")
+
+/**
+ * One of the server's numbers over a window, a value a day: Mastodon's `Admin::Measure`.
+ *
+ * @property previousTotal the same span ending where this one starts.
+ */
+public data class AdminMeasure(val key: String, val total: Long, val previousTotal: Long, val daily: List<Long>)
+
+/** A ranked list behind one of the server's numbers: Mastodon's `Admin::Dimension`. */
+public data class AdminDimension(val key: String, val entries: List<AdminDimensionEntry>)
+
+/** One line of an [AdminDimension]: what it is, as a person reads it, and its value. */
+public data class AdminDimensionEntry(val label: String, val value: String)
+
+/**
+ * The local accounts that joined in the month starting [period], and the share of them that posted in
+ * that month and each one since, from 0 to 1.
+ */
+public data class AdminCohort(val period: Instant, val rates: List<Double>)
+
+/** The server's activity for its administrator: its numbers, the lists behind them, who keeps posting. */
+public data class ServerActivity(
+    val measures: List<AdminMeasure>,
+    val dimensions: List<AdminDimension>,
+    val cohorts: List<AdminCohort>,
+)

@@ -87,6 +87,8 @@ class FiltersScreenTest {
         }
 
         override fun onFailureShown() = Unit
+
+        override fun onRemovePost(id: String) = Unit
     }
 
     @Test

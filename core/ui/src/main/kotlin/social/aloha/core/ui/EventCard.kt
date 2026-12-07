@@ -49,7 +49,13 @@ import social.aloha.core.model.StatusEvent
  * to its own page.
  */
 @Composable
-internal fun EventCard(event: StatusEvent, url: String?, now: Instant, actions: StatusActions) {
+internal fun EventCard(
+    event: StatusEvent,
+    url: String?,
+    now: Instant,
+    actions: StatusActions,
+    onNextcloud: (() -> Unit)? = null,
+) {
     Surface(
         shape = MaterialTheme.shapes.medium,
         border = BorderStroke(Dp.Hairline, MaterialTheme.colorScheme.outline),
@@ -68,7 +74,7 @@ internal fun EventCard(event: StatusEvent, url: String?, now: Instant, actions: 
                 EventLine(AlohaIcons.Event, time)
             }
             if (event.location.isNotEmpty()) EventLine(AlohaIcons.Place, event.location)
-            EventButtons(event, url, offersCalendar(event, now), actions)
+            EventButtons(event, url, offersCalendar(event, now), actions, onNextcloud)
         }
     }
 }
@@ -89,7 +95,13 @@ private fun EventState(text: String, cancelled: Boolean) {
  * page where it has a web one.
  */
 @Composable
-private fun EventButtons(event: StatusEvent, url: String?, calendar: Boolean, actions: StatusActions) {
+private fun EventButtons(
+    event: StatusEvent,
+    url: String?,
+    calendar: Boolean,
+    actions: StatusActions,
+    onNextcloud: (() -> Unit)?,
+) {
     val page = url?.takeIf { isEventPage(it) }
     val takePart = signUpPage(event).takeIf { calendar }
     if (!calendar && page == null) return
@@ -104,6 +116,9 @@ private fun EventButtons(event: StatusEvent, url: String?, calendar: Boolean, ac
             TextButton(onClick = { addToCalendar(context, event, url) }) {
                 Text(stringResource(R.string.status_event_add_to_calendar))
             }
+            onNextcloud?.let {
+                TextButton(onClick = it) { Text(stringResource(R.string.status_event_add_to_nextcloud)) }
+            }
         }
         page?.let {
             TextButton(onClick = { actions.onLink(RichLinkTarget.Web(it)) }) {
@@ -112,6 +127,10 @@ private fun EventButtons(event: StatusEvent, url: String?, calendar: Boolean, ac
         }
     }
 }
+
+/** Puts [row]'s event into Nextcloud Calendar, where the reader's server offers it; null elsewhere. */
+internal fun nextcloudImport(row: StatusRowUi, actions: StatusActions): (() -> Unit)? =
+    { actions.onMenu(row, StatusMenuItem.ImportEvent) }.takeIf { StatusMenuItem.ImportEvent in actions.menu }
 
 /** Where an event stands at [now]: still to come, going on, begun with no end given, or over. */
 internal enum class EventPhase { Upcoming, Ongoing, Started, Ended }

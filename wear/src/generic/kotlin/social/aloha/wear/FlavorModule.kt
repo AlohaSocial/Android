@@ -9,6 +9,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import social.aloha.core.model.HandedOverAccount
 import social.aloha.wear.auth.PhoneAccounts
+import social.aloha.wear.social.QuickReplies
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -20,4 +21,8 @@ internal object FlavorModule {
 
         override suspend fun account(refused: String?): HandedOverAccount? = null
     }
+
+    /** Nor does it hear the phone's quick replies: it offers its own. */
+    @Provides
+    fun quickReplies(): QuickReplies = QuickReplies { null }
 }
