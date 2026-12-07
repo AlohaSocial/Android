@@ -12,6 +12,10 @@ appId: social.aloha.android
 - tapOn: "Add your account"
 - tapOn: "Your server"
 - inputText: ${SERVER}
+# the server's card and the keyboard push the button below the fold on a short screen
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Continue"
 - tapOn: "Continue"
 - tapOn: "Sign in"
 # a browser that has never run asks its first questions before it shows the page
