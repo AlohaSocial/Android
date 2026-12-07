@@ -137,6 +137,30 @@ class NextcloudFilesTest {
     }
 
     @Test
+    fun `a text file is written with its type, read back, and deleted, one already gone counting as deleted`() {
+        connected()
+        val path = "/remote.php/dav/files/alice/Aloha%20Social/Drafts/A.json"
+        dav.handler = { request ->
+            when (request.method) {
+                "PUT" -> mockwebserver3.MockResponse.Builder().code(201).addHeader("ETag", "\"e7\"").build()
+                "GET" -> mockwebserver3.MockResponse.Builder().code(200).body("{}").build()
+                else -> null
+            }.takeIf { request.url.encodedPath == path }
+        }
+        val written = runBlocking { files.write(account, "Aloha Social/Drafts/A.json", "{}", "application/json") }
+        assertEquals(ApiResult.Success("e7"), written)
+        val put = dav.asked.single { it.method == "PUT" }
+        assertEquals("application/json; charset=utf-8", put.headers["Content-Type"])
+        assertEquals(BASIC, put.headers["Authorization"])
+        assertEquals(ApiResult.Success("{}"), runBlocking { files.read(account, "Aloha Social/Drafts/A.json") })
+        assertEquals(ApiResult.Success(Unit), runBlocking { files.delete(account, "Aloha Social/Drafts/A.json") })
+        assertEquals(
+            ApiResult.Failure(ApiError.UnsafePath("../A.json")),
+            runBlocking { files.read(account, "../A.json") },
+        )
+    }
+
+    @Test
     fun `a user id that would climb out of the files root is not taken`() {
         connected()
         dav.answer("GET", "/ocs/v2.php/cloud/user", 200, """{"ocs":{"data":{"id":".."}}}""")

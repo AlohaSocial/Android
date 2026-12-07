@@ -34,6 +34,9 @@ internal object DatabaseModule {
     @Provides
     fun outboxDao(database: OutboxDatabase): OutboxDao = database.outboxDao()
 
+    @Provides
+    fun syncedDraftDao(database: OutboxDatabase): SyncedDraftDao = database.syncedDraftDao()
+
     // disposable: a schema change drops the cache instead of migrating it
     @Provides
     @Singleton

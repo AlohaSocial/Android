@@ -9,8 +9,10 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import dagger.multibindings.Multibinds
+import social.aloha.core.data.AccountRemovalListener
 import social.aloha.core.sync.AndroidDeviceConditions
 import social.aloha.core.sync.DeviceConditions
+import social.aloha.core.sync.DraftSync
 import social.aloha.core.sync.NotificationRaiser
 import social.aloha.core.sync.PollListener
 
@@ -27,4 +29,8 @@ internal abstract class SyncModule {
     @Binds
     @IntoSet
     abstract fun raiser(raiser: NotificationRaiser): PollListener
+
+    @Binds
+    @IntoSet
+    abstract fun draftSync(sync: DraftSync): AccountRemovalListener
 }

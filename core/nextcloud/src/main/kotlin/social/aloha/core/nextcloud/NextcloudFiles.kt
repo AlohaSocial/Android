@@ -18,6 +18,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import social.aloha.core.datastore.TokenVault
@@ -118,6 +119,48 @@ public class NextcloudFiles @Inject constructor(
             made
         }
 
+    /** The text of the file at [path], a path from the root of [account]'s files. */
+    public suspend fun read(account: SignedInAccount, path: String): ApiResult<String> =
+        withFile(account, path) { session, url ->
+            exchange.exchange(session.request(url).get().build(), "GET file") { response ->
+                if (response.isSuccessful) {
+                    ApiResult.Success(withContext(io) { response.body.string() })
+                } else {
+                    exchange.failure(response)
+                }
+            }
+        }
+
+    /**
+     * Writes [text] as the file at [path], a path from the root of [account]'s files, replacing what is
+     * there; the file's new etag, when the server gives one.
+     */
+    public suspend fun write(account: SignedInAccount, path: String, text: String, type: String): ApiResult<String?> =
+        withFile(account, path) { session, url ->
+            val request = session.request(url).put(text.toRequestBody(type.toMediaType())).build()
+            exchange.exchange(request, "PUT file") { response ->
+                if (response.isSuccessful) {
+                    ApiResult.Success(response.header("ETag")?.removePrefix("W/")?.removeSurrounding("\""))
+                } else {
+                    exchange.failure(response)
+                }
+            }
+        }
+
+    /** Deletes the file at [path], a path from the root of [account]'s files; one already gone is deleted. */
+    public suspend fun delete(account: SignedInAccount, path: String): ApiResult<Unit> =
+        withFile(account, path) { session, url ->
+            exchange.exchange(session.request(url).delete().build(), "DELETE file") { response ->
+                if (response.isSuccessful ||
+                    response.code == GONE
+                ) {
+                    ApiResult.Success(Unit)
+                } else {
+                    exchange.failure(response)
+                }
+            }
+        }
+
     /**
      * Fetches the public file at [url] into [into], sending no credential with it; a file larger than
      * [limit] bytes is a failure, stopped once it gets there.
@@ -175,6 +218,15 @@ public class NextcloudFiles @Inject constructor(
         return session.then { block(it) }
     }
 
+    private suspend fun <T> withFile(
+        account: SignedInAccount,
+        path: String,
+        block: suspend (DavSession, HttpUrl) -> ApiResult<T>,
+    ): ApiResult<T> = withSession(account) { session ->
+        val url = DavPaths.file(session.filesRoot, path)
+        if (url == null) ApiResult.Failure(ApiError.UnsafePath(path)) else block(session, url)
+    }
+
     /** Asks the Nextcloud whose user [authorization] is, once per password. */
     private suspend fun lookUp(root: HttpUrl, authorization: String): ApiResult<DavSession> {
         val request = Request.Builder()
@@ -204,6 +256,7 @@ public class NextcloudFiles @Inject constructor(
 
     private companion object {
         const val ALREADY_THERE = 405
+        const val GONE = 404
 
         /** Only what a listing shows. */
         val PROPFIND = """

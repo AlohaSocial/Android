@@ -52,6 +52,7 @@ import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.designsystem.ThemeSettings
 import social.aloha.core.model.ReadingStyle
 import social.aloha.core.sync.DeviceConditions
+import social.aloha.core.sync.DraftSync
 import social.aloha.core.sync.SyncEngine
 import social.aloha.core.ui.LocalOnMobileData
 import social.aloha.core.ui.LocalReadingStyle
@@ -65,6 +66,8 @@ open class MainActivity : ComponentActivity() {
     private val app: AppViewModel by viewModels()
 
     @Inject lateinit var sync: SyncEngine
+
+    @Inject lateinit var drafts: DraftSync
 
     @Inject lateinit var counts: ServerCounts
 
@@ -150,7 +153,10 @@ open class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        if (started == 0) lock.onBack()
+        if (started == 0) {
+            lock.onBack()
+            drafts.onForeground()
+        }
         started++
         sync.setForeground(true)
     }

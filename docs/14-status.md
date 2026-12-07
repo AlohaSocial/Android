@@ -21,7 +21,7 @@ Phase 23, what Aloha Social serves that the app did not use yet, and what the Ap
 | 23c: Backup to Nextcloud, shared mute and block lists | ⚠️ | Waiting for the server |
 | 23d: Reply approval, filtering one post, account extras, new notification types, live streams, held delivery and views | ✅ | On the branch |
 | 23e: Event calendar, Talk calls, saving originals into Files | ✅ | On the branch |
-| 23e: Draft sync through Nextcloud | ⬜ | Its own pull request: the merge deletes drafts across devices |
+| 23e: Draft sync through Nextcloud | ✅ | Its own pull request: `Aloha Social/Drafts` in the account’s Nextcloud, in the Apple app’s file format, merged three-way against a ledger kept on the device |
 | 23f: Share as an image, your year, home cards, thread as article, alt-text coverage | ✅ | On the branch |
 | 23f: Text in pictures | ⚠️ | Needs a decision on an on-device text model |
 | 23g: Widgets, Quick Settings tiles, App Actions, poll countdown, alternate icons | ✅ | On the branch |

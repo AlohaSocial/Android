@@ -47,6 +47,7 @@ import social.aloha.core.data.compose.DraftPost
 import social.aloha.core.data.compose.MediaRepository
 import social.aloha.core.data.compose.Outbox
 import social.aloha.core.data.compose.PostSender
+import social.aloha.core.data.compose.SyncedDrafts
 import social.aloha.core.data.di.ApplicationScope
 import social.aloha.core.data.stories.Stories
 import social.aloha.core.data.timeline.StatusInteractions
@@ -86,6 +87,7 @@ internal class ComposerViewModel @AssistedInject constructor(
     private val compose: ComposeRepository,
     sender: PostSender,
     private val outbox: Outbox,
+    synced: SyncedDrafts,
     queue: PostQueue,
     interactions: StatusInteractions,
     @ApplicationScope appScope: CoroutineScope,
@@ -160,7 +162,7 @@ internal class ComposerViewModel @AssistedInject constructor(
     }
 
     /** The post kept as a draft while it is written, and when the composer closes. */
-    val drafts = DraftKeeper(outbox, queue, appScope, key.draftId, editing = key.editId != null)
+    val drafts = DraftKeeper(outbox, synced, queue, appScope, key.draftId, editing = key.editId != null)
     private val opener = PostOpener(compose, interactions, drafts)
 
     /** The writer's own post being edited, by its id. */

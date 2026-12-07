@@ -52,6 +52,11 @@ public data class DraftPost(
     val event: StatusEvent? = null,
     /** The place the opening post is tagged with; one without an id is made by the server from its name. */
     val place: StatusPlace? = null,
+    /**
+     * What another device's copy of the draft holds that this app does not show, as the JSON object it
+     * came in, written back with the draft so that editing it here loses none of it.
+     */
+    val elsewhere: String? = null,
 ) {
     /**
      * Segment [index] as the server takes it, answering [inReplyToId]; the poll, event and time go with

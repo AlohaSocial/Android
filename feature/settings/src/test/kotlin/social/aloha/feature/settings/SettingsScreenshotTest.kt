@@ -51,6 +51,8 @@ import social.aloha.core.model.StatisticsActivity
 import social.aloha.core.model.StatisticsWindow
 import social.aloha.core.model.VideoChannel
 import social.aloha.core.model.WeeklyRecap
+import social.aloha.core.sync.DraftSyncProblem
+import social.aloha.core.sync.DraftSyncState
 
 /** The settings list and a section at each width, each also run through the Accessibility Test Framework checks. */
 @RunWith(RobolectricTestRunner::class)
@@ -370,6 +372,12 @@ class SettingsScreenshotTest {
     @Config(fontScale = 2f)
     fun nextcloudConnectedLargeFont() = capture("settings-nextcloud-connected-font200") {
         NextcloudRows(NextcloudUiState(available = true, connected = true), {}, {}, {})
+    }
+
+    @Test
+    fun nextcloudDraftsPartly() = capture("settings-nextcloud-drafts-partly") {
+        val drafts = DraftSyncState(problem = DraftSyncProblem.Partly)
+        NextcloudRows(NextcloudUiState(available = true, connected = true, drafts = drafts), {}, {}, {})
     }
 
     @Test

@@ -40,9 +40,13 @@ internal class RefreshWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
     private val engine: SyncEngine,
+    private val drafts: DraftSync,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        withTimeoutOrNull(BUDGET) { engine.refreshInBackground() }
+        withTimeoutOrNull(BUDGET) {
+            engine.refreshInBackground()
+            drafts.syncAll()
+        }
         return Result.success()
     }
 
