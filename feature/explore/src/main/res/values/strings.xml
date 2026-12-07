@@ -146,4 +146,35 @@
     <string name="context_people">Who to follow</string>
     <!-- Heading of the person’s own lists in the column beside the feed -->
     <string name="context_lists">Your lists</string>
+    <!-- Heading above people Bluesky suggests following -->
+    <string name="explore_bluesky_suggested">Suggested on Bluesky</string>
+    <!-- Heading above topics trending on Bluesky -->
+    <string name="explore_bluesky_trending">Trending on Bluesky</string>
+    <!-- Field for a Bluesky starter pack's bsky.app address -->
+    <string name="explore_bluesky_pack_field">Bluesky starter pack address</string>
+    <!-- Button that opens the Bluesky starter pack whose address was typed -->
+    <string name="explore_bluesky_pack_open">Open</string>
+    <!-- Shown when a Bluesky starter pack could not be read -->
+    <string name="explore_bluesky_pack_failed">That starter pack couldn’t be read.</string>
+    <!-- Who made a Bluesky starter pack: %1$s is their name -->
+    <string name="explore_bluesky_pack_by">By %1$s</string>
+    <!-- Heading above a Bluesky starter pack's feeds -->
+    <string name="explore_bluesky_pack_feeds">Feeds</string>
+    <!-- Heading above a Bluesky starter pack's people -->
+    <string name="explore_bluesky_pack_people">People</string>
+    <!-- How many joined Bluesky through a starter pack -->
+    <plurals name="explore_bluesky_pack_joined">
+        <item quantity="one">%d person joined through it</item>
+        <item quantity="other">%d people joined through it</item>
+    </plurals>
+    <!-- After following a Bluesky starter pack: how many were followed -->
+    <plurals name="explore_bluesky_pack_followed">
+        <item quantity="one">Followed %d account</item>
+        <item quantity="other">Followed %d accounts</item>
+    </plurals>
+    <!-- After following a Bluesky starter pack: how many could not be followed -->
+    <plurals name="explore_bluesky_pack_some_failed">
+        <item quantity="one">%d account couldn’t be followed</item>
+        <item quantity="other">%d accounts couldn’t be followed</item>
+    </plurals>
 </resources>

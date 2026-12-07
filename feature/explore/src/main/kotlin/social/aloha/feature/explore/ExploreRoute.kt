@@ -28,6 +28,7 @@ import social.aloha.core.model.Account
 import social.aloha.core.model.StarterPack
 import social.aloha.core.network.endpoints.DirectoryOrder
 import social.aloha.core.ui.EmptyState
+import social.aloha.core.ui.RichLinkTarget
 import social.aloha.core.ui.RichTextColors
 import social.aloha.core.ui.Skeleton
 import social.aloha.core.ui.StatusActions
@@ -58,11 +59,17 @@ public fun ExploreRoute(
     val open by rememberUpdatedState(onOpen)
     // a trending post is read here and acted on in its thread
     val rowActions = rememberThreadRoutedActions(navigation)
-    val actions = remember(viewModel) {
+    val discovery = hiltViewModel<BlueskyDiscoveryViewModel, BlueskyDiscoveryViewModel.Factory>(
+        key = "bluesky-$readerId",
+    ) { it.create(readerId) }
+    val actions = remember(viewModel, discovery) {
         object : ExploreActions {
             override fun onTab(tab: ExploreTab) = viewModel.onTab(tab)
 
-            override fun onRetry() = viewModel.onRetry()
+            override fun onRetry() {
+                viewModel.onRetry()
+                discovery.onRetry()
+            }
 
             override fun onPeriod(period: String) = viewModel.onPeriod(period)
 
@@ -89,7 +96,8 @@ public fun ExploreRoute(
             override fun onOpen(destination: ExploreDestination) = open(destination)
         }
     }
-    ExploreScreen(state, mapper, actions, rowActions, modifier)
+    val bluesky by discovery.uiState.collectAsStateWithLifecycle()
+    ExploreScreen(state, mapper, actions, rowActions, modifier, BlueskyParts(bluesky, discovery))
 }
 
 /** A screen Explore opens beyond its own tabs. */
@@ -99,6 +107,12 @@ public sealed interface ExploreDestination {
 
     /** The posts that share the web address [url], a trending link titled [title]. */
     public data class LinkPosts(val url: String, val title: String) : ExploreDestination
+
+    /** A Bluesky feed by its `at://` [uri], read as a timeline under [title]. */
+    public data class BlueskyFeed(val uri: String, val title: String) : ExploreDestination
+
+    /** A search for [query]. */
+    public data class Search(val query: String) : ExploreDestination
 }
 
 /** What Explore asks for. */
@@ -139,6 +153,7 @@ internal fun ExploreScreen(
     actions: ExploreActions,
     rowActions: StatusActions,
     modifier: Modifier = Modifier,
+    bluesky: BlueskyParts = BlueskyParts.None,
 ) {
     val snackbars = remember { SnackbarHostState() }
     val followFailed = stringResource(R.string.explore_follow_all_failed)
@@ -153,16 +168,30 @@ internal fun ExploreScreen(
         }
     }
     Box(modifier.fillMaxSize()) {
-        Pager(state, mapper, actions, rowActions)
+        Pager(state, mapper, actions, rowActions, bluesky)
         // an open sheet is a window above this one, so it shows what is said itself
         if (state.sheet == null) SnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter))
     }
     state.sheet?.let { StarterPackSheet(it, state, mapper, actions, rowActions, snackbars) }
+    bluesky.state.pack?.let { pack ->
+        BlueskyPackSheet(
+            pack,
+            bluesky.actions,
+            onPerson = { rowActions.onLink(RichLinkTarget.Mention(null, it)) },
+            onFeed = { uri, title -> actions.onOpen(ExploreDestination.BlueskyFeed(uri, title)) },
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Pager(state: ExploreUiState, mapper: StatusRowMapper, actions: ExploreActions, rowActions: StatusActions) {
+private fun Pager(
+    state: ExploreUiState,
+    mapper: StatusRowMapper,
+    actions: ExploreActions,
+    rowActions: StatusActions,
+    bluesky: BlueskyParts,
+) {
     TabPager(
         ExploreTab.entries.filter { state.trends || !it.trending },
         state.tab,
@@ -176,7 +205,7 @@ private fun Pager(state: ExploreUiState, mapper: StatusRowMapper, actions: Explo
             }
 
             ExploreTab.Hashtags -> Loading(state.hashtags, actions::onRetry) {
-                HashtagsTab(it, state, actions, rowActions)
+                HashtagsTab(it, state, actions, rowActions, bluesky.state)
             }
 
             ExploreTab.News -> Loading(state.news, actions::onRetry) {
@@ -192,7 +221,7 @@ private fun Pager(state: ExploreUiState, mapper: StatusRowMapper, actions: Explo
             }
 
             ExploreTab.People -> Loading(state.people, actions::onRetry) {
-                PeopleTab(it, state, mapper, actions, rowActions)
+                PeopleTab(it, state, mapper, actions, rowActions, bluesky)
             }
 
             ExploreTab.Directory -> DirectoryTab(state.directory, mapper, actions, rowActions)

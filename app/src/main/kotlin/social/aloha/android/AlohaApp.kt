@@ -756,6 +756,12 @@ fun AlohaApp(
 
                                                         is ExploreDestination.LinkPosts ->
                                                             LinkKey(key.readerId, destination.url, destination.title)
+
+                                                        is ExploreDestination.BlueskyFeed ->
+                                                            BlueskyFeedKey(destination.uri, destination.title)
+
+                                                        is ExploreDestination.Search ->
+                                                            SearchKey(key.readerId, destination.query)
                                                     },
                                                 )
                                             },
