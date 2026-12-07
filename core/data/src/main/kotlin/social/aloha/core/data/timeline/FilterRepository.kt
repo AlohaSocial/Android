@@ -87,8 +87,8 @@ public class FilterRepository @Inject constructor(private val dao: FilterDao, pr
  * last written, at most [CachePolicy.MAXIMUM_DELETIONS_PER_SWEEP] at a time, so a sweep never stalls
  * a launch. Timeline windows are capped when they are written, so they need no sweep.
  *
- * ponytail: runs once per launch from the app's maintenance, off the main thread; it moves to a
- * charging-only periodic WorkManager job when `:core:sync` brings WorkManager in.
+ * ponytail: runs once per launch from the app's maintenance, off the main thread; a charging-only
+ * periodic WorkManager job in `:core:sync` if a bounded sweep ever shows at launch.
  */
 @Singleton
 public class CacheSweeper @Inject constructor(
