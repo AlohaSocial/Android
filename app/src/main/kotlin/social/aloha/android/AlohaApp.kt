@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
@@ -45,10 +46,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -455,15 +460,8 @@ fun AlohaApp(
         }
     }
     val adaptive = currentWindowAdaptiveInfoV2()
-    // a rail on medium widths, the full drawer with labels once there is room for it
-    val suiteType = if (adaptive.windowSizeClass.isWidthAtLeastBreakpoint(
-            WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND,
-        )
-    ) {
-        NavigationSuiteType.NavigationDrawer
-    } else {
-        NavigationSuiteScaffoldDefaults.navigationSuiteType(adaptive)
-    }
+    val height = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val suiteType = suiteTypeFor(adaptive, height, destinationsFor(NavigationSuiteType.NavigationDrawer, modes).size)
     val panes = rememberListDetailSceneStrategy<NavKey>()
     val reselections = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
     Box(Modifier.fillMaxSize()) {
@@ -1098,19 +1096,6 @@ private fun AccountPlace.key(readerId: String, serverAccountId: String): NavKey 
 /** Opens [key] unless it is already on screen: a second copy would make back seem to do nothing. */
 internal fun MutableList<NavKey>.push(key: NavKey) {
     if (lastOrNull() != key) add(key)
-}
-
-/** The system bar edge [type] takes up: the bottom for a bar, the start for a rail or drawer. */
-@Composable
-private fun suiteInsets(type: NavigationSuiteType): WindowInsets = when (type) {
-    NavigationSuiteType.NavigationBar,
-    NavigationSuiteType.ShortNavigationBarCompact,
-    NavigationSuiteType.ShortNavigationBarMedium,
-    -> WindowInsets.systemBars.only(WindowInsetsSides.Bottom)
-
-    NavigationSuiteType.None -> WindowInsets(0)
-
-    else -> WindowInsets.systemBars.only(WindowInsetsSides.Start)
 }
 
 /** Opens [destination] once it is asked for from outside the app, and says it was taken. */

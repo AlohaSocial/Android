@@ -94,7 +94,7 @@ Unidirectional. A repository in `:core:data` exposes a `Flow` over Room and Data
 
 Navigation 3 (`androidx.navigation3`) in `AlohaApp.kt`: one back stack of serializable keys from `:core:navigation` (`HomeKey`, the modes, `NotificationsKey`, `ProfileKey` at the top; some three dozen detail keys such as `ThreadKey`). Choosing a destination in the navigation clears the stack and pushes its key.
 
-- `NavigationSuiteScaffold` turns the destinations into a bar, rail or drawer by window size.
+- `NavigationSuiteScaffold` turns the destinations into a bar, rail or drawer by window size: the drawer from 1200 dp wide, below that Material's choice, but the bar where a window is too short for the rail to hold every destination, as it does not scroll.
 - `NavDisplay` uses the list-detail scene strategy from the Material 3 adaptive library: top-level screens are list panes, and threads, profiles, hashtags and settings sections are detail panes, so a wide window shows both side by side and a phone one at a time.
 - Each entry keeps its own saved state and `ViewModelStore`.
 
