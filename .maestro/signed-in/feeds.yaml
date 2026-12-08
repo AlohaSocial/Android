@@ -5,10 +5,10 @@
 # Back returns to Home.
 appId: social.aloha.android
 ---
-# the feed name is also the navigation item's, so the first match, the top bar's title, is meant
+# by its tag: the feed name is also the navigation item's, and a narrow pane beside the drawer leaves
+# the title only its icons
 - tapOn:
-    text: "My Feed"
-    index: 0
+    id: "feed-switcher"
 - assertVisible: "Edit feeds"
 - tapOn: "Edit feeds"
 - assertVisible: "Add a feed"

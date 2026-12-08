@@ -100,7 +100,7 @@ The QA build is the generic debug build with `-Paloha.qa=true`: application ID `
 - Every dependency and plugin is in `gradle/libs.versions.toml`, verified against Maven Central or Google Maven before it is added.
 - Gradle dependency verification checks the checksum and signature of every artifact (`gradle/verification-metadata.xml`); after a dependency change, regenerate it with the `verification-metadata` workflow.
 - `gradle/security-floors.settings.gradle.kts` raises vulnerable versions of the build tools' own transitive dependencies to a fixed floor.
-- Renovate proposes updates weekly, grouping the toolchain and the Compose BOM.
+- Renovate proposes updates weekly, the Compose BOM monthly. AGP, Kotlin and KSP come as one pull request labelled `toolchain`, which runs `ui.yml` (the release builds' smoke flows and the startup Macrobenchmark) before it merges.
 
 ## Strings and locales
 

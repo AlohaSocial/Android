@@ -12,6 +12,10 @@ appId: social.aloha.android
 - tapOn: "Add your account"
 - tapOn: "Your server"
 - inputText: ${SERVER}
+# the server's card and the keyboard push the button below the fold on a short screen
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Continue"
 - tapOn: "Continue"
 - tapOn: "Sign in"
 # a browser that has never run asks its first questions before it shows the page
@@ -26,10 +30,19 @@ appId: social.aloha.android
 - extendedWaitUntil:
     visible: "Authorize"
     timeout: 30000
-- tapOn: "Authorize"
-- extendedWaitUntil:
-    visible: "Make it yours"
-    timeout: 30000
+# a slow emulator may take the tap for a long press, which opens the link's menu instead
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          when:
+            visible: "Copy link address"
+          commands:
+            - back
+      - tapOn: "Authorize"
+      - extendedWaitUntil:
+          visible: "Make it yours"
+          timeout: 30000
 - tapOn: "Done"
 # Home, with the mock's timeline under it
 - extendedWaitUntil:

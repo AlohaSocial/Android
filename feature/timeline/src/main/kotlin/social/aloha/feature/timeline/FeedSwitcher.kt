@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
@@ -61,6 +62,7 @@ internal fun FeedSwitcher(
         Row(
             Modifier
                 .minimumInteractiveComponentSize()
+                .testTag(FEED_SWITCHER)
                 .clip(MaterialTheme.shapes.small)
                 .combinedClickable(
                     role = Role.Button,
@@ -168,3 +170,6 @@ internal fun ShowOptions(
         }
     }
 }
+
+/** The test tag of Home's feed switcher, which the UI flows find it by whatever width leaves of its name. */
+internal const val FEED_SWITCHER = "feed-switcher"
