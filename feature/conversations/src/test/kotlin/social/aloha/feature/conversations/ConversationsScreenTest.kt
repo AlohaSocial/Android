@@ -10,7 +10,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
@@ -23,6 +22,7 @@ import org.robolectric.annotation.GraphicsMode
 import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.model.Conversation
 import social.aloha.core.testing.StatusSamples
+import social.aloha.core.testing.checkAccessibility
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -77,7 +77,7 @@ class ConversationsScreenTest {
     fun conversations() {
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme { ConversationsScreen(state, actions, {}, now = StatusSamples.NOW) } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/conversations.png")
     }
 
@@ -86,7 +86,7 @@ class ConversationsScreenTest {
     fun conversationsLargeFont() {
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme { ConversationsScreen(state, actions, {}, now = StatusSamples.NOW) } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/conversations-font200.png")
     }
 
@@ -95,7 +95,7 @@ class ConversationsScreenTest {
         val mutuals = NewMessageUiState(mutuals = listOf(StatusSamples.bob), loading = false)
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme { NewMessageScreen(mutuals, {}, { asked += "to:${it.acct}" }, {}) } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/new-message.png")
         compose.onNodeWithText("People you follow who follow you back").assertExists()
         compose.onNodeWithText("Bob").performClick()

@@ -33,6 +33,8 @@ class ScreenshotConventionPlugin : Plugin<Project> {
                 add("testImplementation", libs.library("compose-ui-test-junit4"))
                 // the Accessibility Test Framework checks every screenshot test can run
                 add("testImplementation", libs.library("compose-ui-test-junit4-accessibility"))
+                // checkAccessibility, which names what the framework cannot see on Robolectric
+                add("testImplementation", project(":core:testing"))
                 for (alias in listOf("atf-protobuf-javalite", "atf-jsoup")) {
                     val pinned = libs.library(alias).get()
                     constraints.add("testImplementation", "${pinned.module}:${pinned.version}")

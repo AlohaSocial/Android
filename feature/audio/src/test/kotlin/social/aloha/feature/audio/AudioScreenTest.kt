@@ -11,7 +11,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
@@ -23,6 +22,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.model.TimelineSource
+import social.aloha.core.testing.checkAccessibility
 import social.aloha.core.ui.SeenBy
 
 @RunWith(RobolectricTestRunner::class)
@@ -65,7 +65,7 @@ class AudioScreenTest {
     fun audio() {
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme { AudioScreen(state, actions, accountButton = {}) } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/audio.png")
     }
 
@@ -74,7 +74,7 @@ class AudioScreenTest {
     fun audioLargeFont() {
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme { AudioScreen(state, actions, accountButton = {}) } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/audio-font200.png")
     }
 
@@ -88,7 +88,7 @@ class AudioScreenTest {
         compose.enableAccessibilityChecks()
         val together = state.copy(posts = listOf(both, held), sources = emptyList())
         compose.setContent { AlohaTheme { AudioScreen(together, actions, {}) } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onNodeWithContentDescription("Seen by @alice@two.example").assertIsDisplayed()
         compose.onRoot().captureRoboImage("src/test/screenshots/audio-together.png")
     }
@@ -99,7 +99,7 @@ class AudioScreenTest {
         compose.setContent {
             AlohaTheme { MiniPlayer(NowPlaying(waves, playing = false), { asked += "open:${it.statusId}" }, {}, {}) }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onNodeWithContentDescription("Resume Waves at the point").performClick()
         compose.onNodeWithText("Waves at the point").performClick()
         assertEquals(listOf("open:2"), asked)

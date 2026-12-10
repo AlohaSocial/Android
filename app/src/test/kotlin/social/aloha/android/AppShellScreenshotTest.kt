@@ -11,7 +11,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -25,6 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.designsystem.ThemeMode
 import social.aloha.core.designsystem.ThemeSettings
+import social.aloha.core.testing.checkAccessibility
 import social.aloha.feature.timeline.TimelineFeed
 
 /** The empty shell on a phone (navigation bar) and a tablet (navigation rail), and the accounts sheet. */
@@ -87,7 +87,7 @@ class AppShellScreenshotTest {
         var asked = 0
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme(ThemeSettings(mode = ThemeMode.Light)) { LockScreen(onUnlock = { asked++ }) } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/locked.png")
         // the prompt comes at once, and again from the button
         compose.onNodeWithText("Unlock").performClick()
@@ -102,7 +102,7 @@ class AppShellScreenshotTest {
             }
         }
         select?.let { compose.onNodeWithText(it).performClick() }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 }

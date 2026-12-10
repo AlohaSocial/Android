@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.test.core.app.ApplicationProvider
 import androidx.tv.material3.Surface
@@ -23,6 +22,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import social.aloha.core.testing.checkAccessibility
 import social.aloha.tv.account.AccountScreen
 import social.aloha.tv.browse.SearchScreen
 import social.aloha.tv.browse.SearchUiState
@@ -50,7 +50,7 @@ class TvScreenshotTest {
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.enableAccessibilityChecks()
         compose.setContent { TvTheme { Surface(Modifier.fillMaxSize()) { content() } } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 

@@ -15,7 +15,6 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
@@ -33,6 +32,7 @@ import social.aloha.core.designsystem.ThemeSettings
 import social.aloha.core.model.AccountList
 import social.aloha.core.model.PinnedFeed
 import social.aloha.core.model.TimelineSource
+import social.aloha.core.testing.checkAccessibility
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -138,7 +138,7 @@ class EditFeedsTest {
     private fun capture(name: String, settings: ThemeSettings = ThemeSettings(mode = ThemeMode.Light)) {
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme(settings) { EditFeedsScreen(state, actions, onBack = {}) } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 

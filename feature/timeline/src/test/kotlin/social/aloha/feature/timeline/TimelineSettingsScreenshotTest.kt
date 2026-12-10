@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
@@ -28,6 +27,7 @@ import social.aloha.core.designsystem.ThemeSettings
 import social.aloha.core.model.FeedMode
 import social.aloha.core.model.ModeChoices
 import social.aloha.core.model.SwipeAction
+import social.aloha.core.testing.checkAccessibility
 import social.aloha.core.ui.readingColumn
 
 /** The timeline's settings rows at each width and at 200 % font, each also run through the ATF checks. */
@@ -59,7 +59,7 @@ class TimelineSettingsScreenshotTest {
                 }
             }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 
@@ -93,7 +93,7 @@ class TimelineSettingsScreenshotTest {
                 }
             }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/modes-settings.png")
     }
 
@@ -112,7 +112,7 @@ class TimelineSettingsScreenshotTest {
                 }
             }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/modes-offer.png")
     }
 }

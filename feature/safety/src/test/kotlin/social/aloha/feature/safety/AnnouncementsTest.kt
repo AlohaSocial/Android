@@ -9,7 +9,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.time.Instant
@@ -25,6 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.model.Announcement
 import social.aloha.core.model.AnnouncementReaction
+import social.aloha.core.testing.checkAccessibility
 import social.aloha.core.ui.fullDate
 
 @RunWith(RobolectricTestRunner::class)
@@ -69,7 +69,7 @@ class AnnouncementsTest {
         compose.setContent {
             AlohaTheme { AnnouncementsScreen(state, { id, name, add -> asked += "$id:$name:$add" }, {}, {}) }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onNodeWithText("New").assertExists()
         compose.onNodeWithText(fullDate(Instant.parse("2026-10-01T09:00:00Z"))).assertExists()
         compose.onRoot().captureRoboImage("src/test/screenshots/announcements.png")

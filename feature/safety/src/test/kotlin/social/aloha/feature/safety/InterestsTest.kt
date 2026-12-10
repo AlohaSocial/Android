@@ -11,7 +11,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -48,6 +47,7 @@ import social.aloha.core.model.InterestTag
 import social.aloha.core.model.InterestsState
 import social.aloha.core.testing.MainDispatcherRule
 import social.aloha.core.testing.SignedInFixture
+import social.aloha.core.testing.checkAccessibility
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -98,7 +98,7 @@ class InterestsTest {
     fun `the interests the server learnt are shown as it decides them, and learning is paused`() {
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme { InterestsScreen(state, actions, {}) } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/interests.png")
         compose.onNodeWithText("#surf").assertExists()
         compose.onNodeWithText("#reef").assertExists()

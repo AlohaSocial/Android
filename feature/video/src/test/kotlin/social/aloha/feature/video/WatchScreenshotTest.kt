@@ -17,7 +17,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -40,6 +39,7 @@ import social.aloha.core.model.VideoChapter
 import social.aloha.core.model.VideoDetails
 import social.aloha.core.model.VideoSource
 import social.aloha.core.testing.StatusSamples
+import social.aloha.core.testing.checkAccessibility
 import social.aloha.core.ui.RichTextColors
 import social.aloha.core.ui.RoutedStatusActions
 import social.aloha.core.ui.StatusNavigation
@@ -106,7 +106,7 @@ class WatchScreenshotTest {
     ) {
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme(settings) { Surface { content() } } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 

@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.MaterialTheme
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -21,6 +20,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import social.aloha.core.model.NotificationKind
 import social.aloha.core.model.Visibility
+import social.aloha.core.testing.checkAccessibility
 
 /** The watch's timeline, notifications and a post on a large round watch; home on a square one; 200 % font. */
 @RunWith(RobolectricTestRunner::class)
@@ -47,7 +47,7 @@ class SocialScreenshotTest {
             // no clock: it would put the minute the test ran into every image
             MaterialTheme { AppScaffold(timeText = {}) { content() } }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 

@@ -11,7 +11,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
@@ -24,6 +23,7 @@ import org.robolectric.annotation.GraphicsMode
 import social.aloha.core.data.tags.TagGroup
 import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.model.Tag
+import social.aloha.core.testing.checkAccessibility
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -68,7 +68,7 @@ class HashtagsScreenTest {
     fun hashtags() {
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme { HashtagsScreen(state, actions, {}, {}) } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/hashtags.png")
     }
 
@@ -77,7 +77,7 @@ class HashtagsScreenTest {
     fun hashtagsLargeFont() {
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme { HashtagsScreen(state, actions, {}, {}) } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/hashtags-font200.png")
     }
 }

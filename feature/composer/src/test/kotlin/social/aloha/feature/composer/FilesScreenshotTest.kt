@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.time.Instant
@@ -27,6 +26,7 @@ import social.aloha.core.designsystem.ThemeSettings
 import social.aloha.core.nextcloud.NextcloudFile
 import social.aloha.core.sync.FilesUpload
 import social.aloha.core.sync.FilesUploadState
+import social.aloha.core.testing.checkAccessibility
 
 /** The Files browser in its states, each also run through the Accessibility Test Framework checks. */
 @RunWith(RobolectricTestRunner::class)
@@ -63,7 +63,7 @@ class FilesScreenshotTest {
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme(ThemeSettings(mode = ThemeMode.Light)) { content() } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 

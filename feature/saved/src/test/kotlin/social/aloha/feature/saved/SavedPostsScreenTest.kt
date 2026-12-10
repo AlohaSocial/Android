@@ -15,7 +15,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
@@ -28,6 +27,7 @@ import org.robolectric.annotation.GraphicsMode
 import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.html.RichTextCache
 import social.aloha.core.testing.StatusSamples
+import social.aloha.core.testing.checkAccessibility
 import social.aloha.core.ui.RichLinkTarget
 import social.aloha.core.ui.RichTextColors
 import social.aloha.core.ui.StatusActions
@@ -74,7 +74,7 @@ class SavedPostsScreenTest {
     fun `an archived post is put back on the profile from the archive`() {
         compose.enableAccessibilityChecks()
         show(SavedKind.Archived)
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/saved-archived.png")
         compose.onNodeWithText("Put back on profile").performClick()
         assertEquals(listOf("unarchive:${StatusSamples.post().id}"), asked)
@@ -85,7 +85,7 @@ class SavedPostsScreenTest {
     fun `an archived post is put back on the profile from the archive, at twice the font size`() {
         compose.enableAccessibilityChecks()
         show(SavedKind.Archived)
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/saved-archived-font200.png")
         compose.onNodeWithText("Put back on profile").performClick()
         assertEquals(listOf("unarchive:${StatusSamples.post().id}"), asked)
@@ -102,7 +102,7 @@ class SavedPostsScreenTest {
     fun `the Saved tab switches between the liked posts and the bookmarks`() {
         compose.enableAccessibilityChecks()
         show(SavedKind.Favourites)
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/saved-favorites.png")
         compose.onNodeWithText("Favorites").assertIsSelected()
         compose.onNodeWithText("Bookmarks").performClick()

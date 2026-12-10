@@ -26,8 +26,9 @@ A pull request merges only when every CI job is green:
 - `alohaArchitectureCheck`, which runs `alohaStringsCheck` too: every string has
   a translator comment on the line above it and is defined in one module only;
 - `alohaUnitTests` and `alohaScreenshotTests`: every module's unit tests and
-  Roborazzi comparison, with the Accessibility Test Framework checking each
-  screenshot test's screen;
+  Roborazzi comparison, with `checkAccessibility` on each screenshot test's
+  screen: the Accessibility Test Framework, and a name for every action, which
+  the framework cannot see on Robolectric;
 - every variant assembles, and the release APKs stay within 2 % of
   `config/size-baseline.json` (`scripts/check-apk-size.sh`); a pull request that
   grows the app on purpose moves the baseline to CI's measurement;
