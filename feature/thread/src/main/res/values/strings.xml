@@ -78,9 +78,9 @@
     <!-- Stands for the description of an attachment that has none, in a post's edit history -->
     <string name="thread_history_no_description">no description</string>
     <!-- Strip shown when the conversation could not be loaded while offline -->
-    <string name="thread_offline">You\'re offline. Showing what is saved on this device.</string>
+    <string name="thread_offline">You’re offline. Showing what is saved on this device.</string>
     <!-- Strip shown when the conversation could not be loaded -->
-    <string name="thread_error">Couldn\'t load the conversation. Pull down to try again.</string>
+    <string name="thread_error">Couldn’t load the conversation. Pull down to try again.</string>
     <!-- Shown when the post was deleted or is not visible to this account -->
     <string name="thread_gone">This post is no longer available.</string>
     <!-- Read aloud on a reply: how deep it sits under the post the thread is about, 1 for a direct reply -->
@@ -98,7 +98,7 @@
     <!-- Shown when one of a post's lists is empty -->
     <string name="thread_list_empty">Nothing here yet.</string>
     <!-- Shown when one of a post's lists could not be loaded -->
-    <string name="thread_list_error">Couldn\'t load this list.</string>
+    <string name="thread_list_error">Couldn’t load this list.</string>
     <!-- Button that loads a list again after it failed -->
     <string name="thread_retry">Try again</string>
     <!-- Read aloud for one reaction in the list: %1$s the emoji or its name, %2$d how many reacted -->

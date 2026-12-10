@@ -13,14 +13,14 @@
     <!-- Hint under the server field -->
     <string name="signin_server_supporting">A Nextcloud with Aloha Social, or any Mastodon server</string>
     <!-- Error under the server field when the text cannot be a server address -->
-    <string name="signin_server_invalid">That doesn\'t look like a server address. Try something like cloud.example.com.</string>
+    <string name="signin_server_invalid">That doesn’t look like a server address. Try something like cloud.example.com.</string>
     <!-- Shown under the server field when the address starts with http://; the app only connects over https -->
-    <string name="signin_server_not_secure">Aloha Social only connects over a secure connection (https://), and this address doesn\'t use one.</string>
+    <string name="signin_server_not_secure">Aloha Social only connects over a secure connection (https://), and this address doesn’t use one.</string>
     <!-- Button that starts looking for the server -->
     <string name="signin_continue">Continue</string>
-    <!-- Status while the app looks for the server\'s API; announced by screen readers -->
+    <!-- Status while the app looks for the server’s API; announced by screen readers -->
     <string name="signin_probing">Looking for your server…</string>
-    <!-- Heading above the list of the server\'s rules on the server card -->
+    <!-- Heading above the list of the server’s rules on the server card -->
     <string name="signin_rules">Server rules</string>
     <!-- Number of people on a server, shown on the server card; %s is the number, already formatted -->
     <plurals name="signin_user_count">
@@ -29,11 +29,11 @@
     </plurals>
     <!-- Label shown on the server card for an Aloha Social server -->
     <string name="signin_aloha_social">Aloha Social</string>
-    <!-- Button that opens the server\'s sign-in page in the browser -->
+    <!-- Button that opens the server’s sign-in page in the browser -->
     <string name="signin_sign_in">Sign in</string>
-    <!-- Button under Sign in that opens the server\'s page for creating an account in the browser -->
+    <!-- Button under Sign in that opens the server’s page for creating an account in the browser -->
     <string name="signin_create_account">Create an account</string>
-    <!-- Note under Create an account where the server\'s administrator approves every new account -->
+    <!-- Note under Create an account where the server’s administrator approves every new account -->
     <string name="signin_approval">An administrator approves new accounts first.</string>
     <!-- Note under Create an account on an Aloha Social server whose administrator approves every new account; "Log in" is the button in the welcome email -->
     <string name="signin_approval_then_email">An administrator approves new accounts first. The Log in button in the welcome email then finishes signing in here.</string>
@@ -42,26 +42,26 @@
     <!-- Status while the browser is open for signing in; announced by screen readers -->
     <string name="signin_waiting">Waiting for your server…</string>
     <!-- Explanation while the browser is open for signing in -->
-    <string name="signin_waiting_detail">Finish in the browser and you\'ll come straight back here.</string>
+    <string name="signin_waiting_detail">Finish in the browser and you’ll come straight back here.</string>
     <!-- Button that opens the browser again when a person closed it too early -->
     <string name="signin_open_browser_again">Open the browser again</string>
     <!-- Status while the account is being set up after signing in -->
     <string name="signin_finishing">Setting up your account…</string>
     <!-- Failure: none of the addresses the app tried answered like a Mastodon API -->
-    <string name="signin_failure_nothing_answered">Couldn\'t find a Mastodon API there. If this is a Nextcloud, its administrator may still need to add the web-server rules.</string>
-    <!-- Failure: the person or the server refused the sign-in; %s is the server\'s own reason -->
+    <string name="signin_failure_nothing_answered">Couldn’t find a Mastodon API there. If this is a Nextcloud, its administrator may still need to add the web-server rules.</string>
+    <!-- Failure: the person or the server refused the sign-in; %s is the server’s own reason -->
     <string name="signin_failure_refused">Signing in was refused: %s</string>
     <!-- Failure: the person or the server refused the sign-in and gave no reason -->
     <string name="signin_failure_refused_no_reason">Signing in was refused.</string>
     <!-- Failure: the server could not be reached -->
-    <string name="signin_failure_offline">Couldn\'t reach your server. Check your connection and try again.</string>
-    <!-- Failure: the server answered with a problem; %s is the server\'s own words -->
+    <string name="signin_failure_offline">Couldn’t reach your server. Check your connection and try again.</string>
+    <!-- Failure: the server answered with a problem; %s is the server’s own words -->
     <string name="signin_failure_server">Your server had a problem: %s</string>
     <!-- Failure: the server answered with a problem and gave no detail -->
     <string name="signin_failure_server_no_detail">Your server had a problem. Try again in a moment.</string>
     <!-- Heading above the list of addresses the app tried -->
     <string name="signin_attempted">What was tried</string>
-    <!-- Reason an address was tried: the server\'s own OAuth discovery document named it -->
+    <!-- Reason an address was tried: the server’s own OAuth discovery document named it -->
     <string name="signin_attempt_discovery">named by the server</string>
     <!-- Reason an address was tried: the root of the domain -->
     <string name="signin_attempt_domain_root">the domain root</string>
@@ -98,9 +98,9 @@
     <!-- Button that uses the API address typed by hand -->
     <string name="signin_use_api_address">Use this address</string>
     <!-- Heading when a server presents a certificate the phone does not trust -->
-    <string name="signin_certificate_title">This server\'s certificate isn\'t trusted</string>
+    <string name="signin_certificate_title">This server’s certificate isn’t trusted</string>
     <!-- Explanation of an untrusted certificate; %s is the server name -->
-    <string name="signin_certificate_detail">%s presented a certificate your phone doesn\'t trust. Only trust it if you know this server uses its own certificate, and the fingerprint below matches what its administrator gave you.</string>
+    <string name="signin_certificate_detail">%s presented a certificate your phone doesn’t trust. Only trust it if you know this server uses its own certificate, and the fingerprint below matches what its administrator gave you.</string>
     <!-- Label for the certificate owner -->
     <string name="signin_certificate_subject">Issued to</string>
     <!-- Label for the certificate issuer -->
@@ -112,7 +112,7 @@
     <!-- Button that trusts the certificate for this server only -->
     <string name="signin_certificate_trust">Trust for this server</string>
     <!-- Button that refuses the certificate -->
-    <string name="signin_certificate_cancel">Don\'t trust</string>
+    <string name="signin_certificate_cancel">Don’t trust</string>
     <!-- Title of the screen that asks a person to accept the terms before adding an account -->
     <string name="terms_title">Before you start</string>
     <!-- Button that accepts the terms -->

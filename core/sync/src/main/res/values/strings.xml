@@ -27,7 +27,7 @@
     <!-- Title of the notification shown while queued posts go out -->
     <string name="outbox_sending">Sending your posts</string>
     <!-- Title of the notification when the server refused a queued post -->
-    <string name="outbox_refused">A post couldn\'t be sent</string>
+    <string name="outbox_refused">A post couldn’t be sent</string>
     <!-- Body of that notification when the server gave no reason -->
     <string name="outbox_refused_unknown">The server refused it. Tap to fix it.</string>
     <!-- Title of the notification when the server holds a queued post until a moderator has looked at it -->
@@ -44,7 +44,7 @@
     <!-- A message that a post waits for a moderator, when that post was written to replace one of the writer's own posts, which is not deleted: %1$s is that message -->
     <string name="held_keeps_original">%1$s Your original post stays up; delete it yourself once the new one is approved.</string>
     <!-- Why the server holds a post: the account has published nothing on this server yet -->
-    <string name="held_reason_first_post">A new account\'s first post is always looked at first.</string>
+    <string name="held_reason_first_post">A new account’s first post is always looked at first.</string>
     <!-- Why the server holds a post: it carries more links than usual -->
     <string name="held_reason_links">It carries more links than posts here usually do.</string>
     <!-- Why the server holds a post: it mentions accounts that have nothing to do with the writer -->
@@ -97,7 +97,7 @@
     <!-- %s is who edited a post the person interacted with -->
     <string name="notifications_update">%s edited a post</string>
     <!-- The server's moderators took an action on the person's account -->
-    <string name="notifications_moderation">Your server\'s moderators took action on your account</string>
+    <string name="notifications_moderation">Your server’s moderators took action on your account</string>
     <!-- Some follow relationships were cut because a server was blocked -->
     <string name="notifications_severed">Some of your follows were removed because a server was blocked</string>
     <!-- For server administrators: %s signed up -->

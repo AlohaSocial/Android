@@ -57,7 +57,7 @@
     <!-- Title of the dialog confirming a block; %s is the handle -->
     <string name="profile_block_title">Block %s?</string>
     <!-- Body of the dialog confirming a block -->
-    <string name="profile_block_body">They can\'t follow you or see your posts, and you won\'t see theirs.</string>
+    <string name="profile_block_body">They can’t follow you or see your posts, and you won’t see theirs.</string>
     <!-- Button that confirms a block -->
     <string name="profile_block_confirm">Block</string>
     <!-- Button that cancels a dialog -->
@@ -127,11 +127,11 @@
     <!-- Shown when a profile tab has nothing -->
     <string name="profile_empty">Nothing here yet.</string>
     <!-- Shown when the profile does not exist or is not visible to this account -->
-    <string name="profile_gone">This profile isn\'t available.</string>
+    <string name="profile_gone">This profile isn’t available.</string>
     <!-- Strip shown when the profile could not be refreshed while offline -->
-    <string name="profile_offline">You\'re offline. Showing what is saved on this device.</string>
+    <string name="profile_offline">You’re offline. Showing what is saved on this device.</string>
     <!-- Strip shown when the profile could not be loaded -->
-    <string name="profile_error">Couldn\'t load this profile. Pull down to try again.</string>
+    <string name="profile_error">Couldn’t load this profile. Pull down to try again.</string>
     <!-- Strip shown while the reader's server is still fetching a remote account's posts from that account's server -->
     <string name="profile_sync_pending">Still loading their posts from their server…</string>
     <!-- Strip shown when the reader's server could not fetch a remote account's posts from that account's server -->
@@ -145,7 +145,7 @@
     <!-- Title of the list of accounts an account follows -->
     <string name="profile_following_title">Following</string>
     <!-- Shown when a list of accounts could not be loaded -->
-    <string name="profile_people_error">Couldn\'t load this list.</string>
+    <string name="profile_people_error">Couldn’t load this list.</string>
     <!-- Shown instead of an empty followers list when the account keeps its followers to itself -->
     <string name="profile_followers_hidden">This account hides who follows it.</string>
     <!-- Shown instead of an empty following list when the account keeps whom it follows to itself -->
@@ -219,7 +219,7 @@
     <!-- Title of the profile editor -->
     <string name="profile_edit_title">Edit profile</string>
     <!-- Shown when one's own profile could not be loaded for editing -->
-    <string name="profile_edit_failed">Your profile couldn\'t be loaded.</string>
+    <string name="profile_edit_failed">Your profile couldn’t be loaded.</string>
     <!-- Label of the display name field -->
     <string name="profile_edit_name">Display name</string>
     <!-- Label of the bio field -->
@@ -261,9 +261,9 @@
     <!-- Snackbar when the server keeps the name and picture itself, for a person signed in through a directory -->
     <string name="profile_edit_managed">Your server manages your name and picture.</string>
     <!-- Snackbar when the server refused the changes without saying why -->
-    <string name="profile_edit_refused">The server didn\'t take these changes.</string>
+    <string name="profile_edit_refused">The server didn’t take these changes.</string>
     <!-- Snackbar when the server could not be reached -->
-    <string name="profile_edit_unreached">Your profile couldn\'t be saved. Try again in a moment.</string>
+    <string name="profile_edit_unreached">Your profile couldn’t be saved. Try again in a moment.</string>
     <!-- Menu item that opens a report about the account -->
     <string name="profile_report">Report</string>
     <!-- Title of the report screen; the placeholder is the account, like @alice@example.social -->
@@ -275,7 +275,7 @@
     <!-- Report category: illegal content -->
     <string name="profile_report_legal">It is illegal</string>
     <!-- Report category: it breaks the server's rules -->
-    <string name="profile_report_violation">It breaks the server\'s rules</string>
+    <string name="profile_report_violation">It breaks the server’s rules</string>
     <!-- Report category: something else -->
     <string name="profile_report_other">Something else</string>
     <!-- Heading above the server's rules, to pick which were broken -->
@@ -283,11 +283,11 @@
     <!-- Label of the report's comment field, for the moderators -->
     <string name="profile_report_comment">Anything the moderators should know</string>
     <!-- Checkbox: a copy of the report goes to the moderators of the account's own server -->
-    <string name="profile_report_forward">Send a copy to their server\'s moderators too</string>
+    <string name="profile_report_forward">Send a copy to their server’s moderators too</string>
     <!-- Button that sends the report -->
     <string name="profile_report_send">Send report</string>
     <!-- Shown when the report could not be sent -->
-    <string name="profile_report_failed">That didn\'t go through. Try again in a moment.</string>
+    <string name="profile_report_failed">That didn’t go through. Try again in a moment.</string>
     <!-- Heading once the report is sent -->
     <string name="profile_report_sent">Thanks, your report is on its way</string>
     <!-- Body once the report is sent; the placeholder is the account -->

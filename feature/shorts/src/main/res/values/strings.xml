@@ -38,7 +38,7 @@
     <!-- The paused short's position, read aloud on its slider -->
     <string name="shorts_position">Position in the short</string>
     <!-- Opens the profile of who posted the short: %s is their name -->
-    <string name="shorts_profile">View %s\'s profile</string>
+    <string name="shorts_profile">View %s’s profile</string>
     <!-- Opens the short's post with its replies -->
     <string name="shorts_open">Open post</string>
     <!-- Reports the short -->

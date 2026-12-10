@@ -178,9 +178,9 @@
     <!-- Said by a screen reader on the compose button while a draft waits -->
     <string name="timeline_compose_draft">A draft is waiting</string>
     <!-- Strip over the timeline when the server cannot be reached; the cached posts stay -->
-    <string name="timeline_offline">You\'re offline. These are the posts saved on this device.</string>
+    <string name="timeline_offline">You’re offline. These are the posts saved on this device.</string>
     <!-- Strip over the timeline when the server answered with an error -->
-    <string name="timeline_error">Couldn\'t refresh. Pull down to try again.</string>
+    <string name="timeline_error">Couldn’t refresh. Pull down to try again.</string>
     <!-- Strip over the timeline when the server asks the app to slow down -->
     <string name="timeline_rate_limited">Your server asked the app to slow down. Try again in a moment.</string>
     <!-- A row standing for posts not loaded yet between two parts of the timeline -->
@@ -194,7 +194,7 @@
     <!-- Text of the empty home timeline -->
     <string name="timeline_empty_home">Follow people and their posts show up here.</string>
     <!-- Button in the empty home timeline that switches to the reader's server's public posts -->
-    <string name="timeline_empty_explore">See what\'s happening on this server</string>
+    <string name="timeline_empty_explore">See what’s happening on this server</string>
     <!-- Text of an empty public timeline -->
     <string name="timeline_empty_public">No posts here yet.</string>
     <!-- Title of the settings section that turns the News and Audio modes on -->
