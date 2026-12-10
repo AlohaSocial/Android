@@ -93,7 +93,7 @@
     <!-- Privacy statement, third paragraph -->
     <string name="privacy_notifications">Notifications come through the push app you choose, which learns that a notification is waiting but not what it says, or from asking your server now and then. Translate sends a post\'s text to your server, which hands it to its translation service; where this device translates, the text stays on it.</string>
     <!-- Privacy statement, paragraph on Android's own backup, which the person turns on or off in Android's settings -->
-    <string name="privacy_backup">Android’s backup, where you turn it on, keeps the list of your accounts and your settings, your recent searches and the address your push app gives this device among them. Your sign-in, your drafts and the posts not sent yet stay on this device, so a restored phone asks you to sign in again.</string>
+    <string name="privacy_backup">Android’s backup, where you turn it on, keeps the list of your accounts and your settings, your recent searches and the address your push app gives this device among them. Your sign-in, your drafts and the posts not sent yet stay out of the backup, so a restored phone asks you to sign in again.</string>
     <!-- Privacy statement, fourth paragraph -->
     <string name="privacy_posts">What you post, and whom you follow, your server keeps; its own privacy policy and rules apply there.</string>
     <!-- Settings section: how the app looks -->
