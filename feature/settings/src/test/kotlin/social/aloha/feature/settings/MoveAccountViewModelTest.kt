@@ -107,7 +107,7 @@ class MoveAccountViewModelTest {
         assertEquals(listOf("https://old.example/users/ada"), state.aliases)
         assertTrue(state.webPage.endsWith("/migration"))
         viewModel.onLookUp(" ada@old.example ")
-        val found = withTimeout(WAIT_MILLIS) { viewModel.uiState.first { it.candidate != null } }
+        val found = withTimeout(WAIT_MILLIS) { viewModel.uiState.first { it.candidate != null && !it.busy } }
         assertTrue(checkNotNull(found.candidate).following.readable)
         assertFalse(checkNotNull(found.candidate).posts.readable)
         viewModel.onMoveIn(follows = true, posts = false)
