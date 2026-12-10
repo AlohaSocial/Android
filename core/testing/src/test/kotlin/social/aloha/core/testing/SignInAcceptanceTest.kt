@@ -267,6 +267,21 @@ class SignInAcceptanceTest(private val configuration: MockServerConfiguration) {
     }
 
     @Test
+    fun `a moderator's callback is the console's to finish, not a sign-in's`() = runBlocking {
+        val server = finder.found(mock.origin.toString())
+        val authorize = (coordinator.beginAuthorization(server) as Authorization.Started).url.toHttpUrl()
+        val state = authorize.queryParameter("state") ?: error("state")
+        val account = (
+            coordinator.complete("alohasocial://oauth-callback/?code=mock-code&state=$state") as SignInResult.SignedIn
+            ).account
+        val moderation = (coordinator.beginModeration(account) as Authorization.Started).url.toHttpUrl()
+        val callback = "alohasocial://oauth-callback/?code=mock-code&state=${moderation.queryParameter("state")}"
+
+        assertEquals(SignInResult.NotForUs, coordinator.complete(callback))
+        assertTrue(coordinator.complete(callback, moderation = true) is SignInResult.SignedIn)
+    }
+
+    @Test
     fun `deleting on the server sends the typed handle with the app password, as an OCS request`() = runBlocking {
         val server = finder.found(mock.origin.toString())
         val authorize = (coordinator.beginAuthorization(server) as Authorization.Started).url.toHttpUrl()
