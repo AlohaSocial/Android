@@ -106,9 +106,9 @@
     <!-- Explains the rules at the top of the screen -->
     <string name="policy_intro">Decide what happens to activities from people you may not know. Filtered ones wait under filtered senders.</string>
     <!-- A rule: notifications from accounts the person does not follow -->
-    <string name="policy_not_following">From people you don\'t follow</string>
+    <string name="policy_not_following">From people you don’t follow</string>
     <!-- A rule: notifications from accounts that do not follow the person -->
-    <string name="policy_not_followers">From people who don\'t follow you</string>
+    <string name="policy_not_followers">From people who don’t follow you</string>
     <!-- A rule: notifications from accounts created recently -->
     <string name="policy_new_accounts">From new accounts</string>
     <!-- A rule: private mentions the person did not start -->
@@ -223,7 +223,7 @@
     <!-- Row opening the system settings, where each kind of notification of each account can be turned off -->
     <string name="settings_notification_kinds">Kinds of notifications</string>
     <!-- Explains that row -->
-    <string name="settings_notification_kinds_summary">Mentions, follows, likes and more, for each account, in your phone\'s settings.</string>
+    <string name="settings_notification_kinds_summary">Mentions, follows, likes and more, for each account, in your phone’s settings.</string>
     <!-- Heading of the choice of the app that delivers notifications the moment they happen -->
     <string name="settings_push">Instant notifications</string>
     <!-- Choice: no push distributor, the app checks on its own -->
