@@ -47,6 +47,16 @@ class AppShellScreenshotTest {
     @Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)
     fun shellOnPhoneDark() = capture("shell-phone-dark", ThemeMode.Dark)
 
+    /** At 200 % font the bar's labels shrink to fit their items, none cut off. */
+    @Test
+    @Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, fontScale = 2f)
+    fun shellOnPhoneLargeFont() = capture("shell-phone-large-font")
+
+    /** Below 100 % font the labels keep the size the reader chose. */
+    @Test
+    @Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, fontScale = 0.85f)
+    fun shellOnPhoneSmallFont() = capture("shell-phone-small-font")
+
     /** Every destination's selected icon differs in shape, not only colour; Shorts is the one that did not. */
     @Test
     @Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)

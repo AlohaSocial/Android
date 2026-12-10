@@ -6,11 +6,18 @@ package social.aloha.android
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
@@ -45,5 +52,24 @@ private fun suiteInsetsSide(type: NavigationSuiteType): WindowInsetsSides = when
     else -> WindowInsetsSides.Start
 }
 
+/**
+ * A destination's [label] on one line, as large as the reader's font size within its item allows but never smaller
+ * than at 100 %, and cut short with an ellipsis only where even that does not fit. Below 100 % it keeps the size the
+ * reader chose.
+ */
+@Composable
+internal fun DestinationLabel(label: String) {
+    val size = LocalTextStyle.current.fontSize
+    val smallest = size / maxOf(LocalDensity.current.fontScale, 1f)
+    Text(
+        label,
+        modifier = Modifier.padding(horizontal = LABEL_GAP),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(minFontSize = smallest, maxFontSize = size),
+    )
+}
+
+private val LABEL_GAP = 4.dp
 private val RAIL_ITEM = 64.dp
 private val RAIL_ROOM = 64.dp

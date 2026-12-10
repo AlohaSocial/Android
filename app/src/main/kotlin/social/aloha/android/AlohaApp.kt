@@ -497,7 +497,7 @@ fun AlohaApp(
                                 contentDescription = null,
                             )
                         },
-                        label = { Text(stringResource(destination.label), maxLines = 1) },
+                        label = { DestinationLabel(stringResource(destination.label)) },
                     )
                 }
             },
