@@ -21,7 +21,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -45,6 +44,7 @@ import social.aloha.core.model.Tag
 import social.aloha.core.model.TagHistory
 import social.aloha.core.network.endpoints.DirectoryOrder
 import social.aloha.core.testing.StatusSamples
+import social.aloha.core.testing.checkAccessibility
 import social.aloha.core.ui.RichLinkTarget
 import social.aloha.core.ui.RichTextColors
 import social.aloha.core.ui.StatusActions
@@ -272,7 +272,7 @@ class ExploreScreenTest {
     private fun captureSheet(name: String) {
         compose.enableAccessibilityChecks()
         show(opened)
-        compose.onAllNodes(isRoot()).onLast().tryPerformAccessibilityChecks()
+        compose.onAllNodes(isRoot()).onLast().checkAccessibility()
         captureScreenRoboImage("src/test/screenshots/$name.png")
     }
 
@@ -288,7 +288,7 @@ class ExploreScreenTest {
         compose.enableAccessibilityChecks()
         val tags = trending
         show(ExploreUiState(tab = ExploreTab.Hashtags, hashtags = Load.Loaded(tags), periods = true))
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onNodeWithText("Used 12 times").assertExists()
         compose.onRoot().captureRoboImage("src/test/screenshots/explore-hashtags.png")
         compose.onNodeWithText("#surf").performClick()
@@ -301,7 +301,7 @@ class ExploreScreenTest {
         compose.enableAccessibilityChecks()
         val tags = trending
         show(ExploreUiState(tab = ExploreTab.Hashtags, hashtags = Load.Loaded(tags), periods = true))
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onNodeWithText("Used 12 times").assertExists()
         compose.onRoot().captureRoboImage("src/test/screenshots/explore-hashtags-font200.png")
         compose.onNodeWithText("#surf").performClick()
@@ -340,7 +340,7 @@ class ExploreScreenTest {
     fun people() {
         compose.enableAccessibilityChecks()
         show(ExploreUiState(tab = ExploreTab.People, people = Load.Loaded(people)))
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/explore-people.png")
     }
 

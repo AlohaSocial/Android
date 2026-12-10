@@ -9,7 +9,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
@@ -20,6 +19,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import social.aloha.core.designsystem.AlohaTheme
+import social.aloha.core.testing.checkAccessibility
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -41,7 +41,7 @@ class BlockedScreenTest {
         compose.setContent {
             AlohaTheme { BlockedScreen(state, BlockedActions(onUnblock = { taken += it }), {}, {}) }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/blocked.png")
         compose.onNodeWithText("Unblock").performClick()
         assertEquals(listOf("7"), taken)
@@ -55,7 +55,7 @@ class BlockedScreenTest {
         compose.setContent {
             AlohaTheme { BlockedScreen(state, BlockedActions(onUnblock = { taken += it }), {}, {}) }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/blocked-font200.png")
         compose.onNodeWithText("Unblock").performClick()
         assertEquals(listOf("7"), taken)

@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
@@ -235,16 +236,15 @@ private fun PostButton(state: ComposerUiState, actions: ComposerActions) {
     Button(
         onClick = { if (confirm) asking = true else actions.onPost() },
         enabled = state.canPost,
-        modifier = Modifier.padding(end = AlohaSpacing.s),
+        modifier = Modifier.padding(end = AlohaSpacing.s).semantics {
+            if (state.posting) {
+                contentDescription = posting
+                liveRegion = LiveRegionMode.Polite
+            }
+        },
     ) {
         if (state.posting) {
-            CircularProgressIndicator(
-                Modifier.size(PROGRESS).semantics {
-                    contentDescription = posting
-                    liveRegion = LiveRegionMode.Polite
-                },
-                strokeWidth = 2.dp,
-            )
+            CircularProgressIndicator(Modifier.size(PROGRESS).clearAndSetSemantics {}, strokeWidth = 2.dp)
         } else {
             Text(stringResource(label))
         }

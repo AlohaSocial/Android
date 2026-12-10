@@ -15,7 +15,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.compose.ui.unit.LayoutDirection
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -38,6 +37,7 @@ import social.aloha.core.model.SensitiveMediaPolicy
 import social.aloha.core.model.Status
 import social.aloha.core.model.StatusEvent
 import social.aloha.core.testing.StatusSamples
+import social.aloha.core.testing.checkAccessibility
 
 /**
  * Every state of a row, in light, dark, high contrast, black, 200 % font and right to left, each also
@@ -106,7 +106,7 @@ class StatusCardScreenshotTest {
             CompositionLocalProvider(LocalLayoutDirection provides direction) { AlohaTheme(settings) { content() } }
         }
         before()
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 

@@ -9,7 +9,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.compose.ui.unit.LayoutDirection
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -24,6 +23,7 @@ import social.aloha.core.data.TriedBecause
 import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.designsystem.ThemeMode
 import social.aloha.core.designsystem.ThemeSettings
+import social.aloha.core.testing.checkAccessibility
 
 /** Every sign-in step on a phone, the card also dark, on a tablet, at 200 % font and right to left. */
 @RunWith(RobolectricTestRunner::class)
@@ -155,7 +155,7 @@ class SignInScreenshotTest {
     fun terms() {
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme { TermsScreen(onAccept = {}, onDecline = {}) } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/signin-terms.png")
     }
 
@@ -163,7 +163,7 @@ class SignInScreenshotTest {
     fun welcome() {
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme { WelcomeScreen(onAddAccount = {}, onFindServer = {}) } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/signin-welcome.png")
     }
 
@@ -172,7 +172,7 @@ class SignInScreenshotTest {
     fun welcomeLargeFont() {
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme { WelcomeScreen(onAddAccount = {}, onFindServer = {}) } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/signin-welcome-font200.png")
     }
 
@@ -189,7 +189,7 @@ class SignInScreenshotTest {
                 AlohaTheme(ThemeSettings(mode = mode)) { SignInScreen(state, NoActions) }
             }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 

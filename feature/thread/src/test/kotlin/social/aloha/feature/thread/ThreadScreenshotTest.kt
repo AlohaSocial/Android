@@ -9,7 +9,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.compose.ui.text.AnnotatedString
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -35,6 +34,7 @@ import social.aloha.core.model.Reaction
 import social.aloha.core.model.ReadingStyle
 import social.aloha.core.navigation.StatusListKind
 import social.aloha.core.testing.StatusSamples
+import social.aloha.core.testing.checkAccessibility
 import social.aloha.core.ui.LocalReadingStyle
 import social.aloha.core.ui.RichLinkTarget
 import social.aloha.core.ui.RichTextColors
@@ -122,7 +122,7 @@ class ThreadScreenshotTest {
     ) {
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme(settings) { content() } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 

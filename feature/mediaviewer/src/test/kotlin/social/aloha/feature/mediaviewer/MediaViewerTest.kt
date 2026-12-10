@@ -15,7 +15,6 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
@@ -31,6 +30,7 @@ import social.aloha.core.designsystem.ThemeMode
 import social.aloha.core.designsystem.ThemeSettings
 import social.aloha.core.model.MediaAttachment
 import social.aloha.core.testing.StatusSamples
+import social.aloha.core.testing.checkAccessibility
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -139,7 +139,7 @@ class MediaViewerTest {
     fun viewer() {
         compose.enableAccessibilityChecks()
         show(start = 0)
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/media-viewer.png")
     }
 
@@ -148,7 +148,7 @@ class MediaViewerTest {
     fun viewerLargeFont() {
         compose.enableAccessibilityChecks()
         show(start = 0)
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/media-viewer-font200.png")
     }
 }

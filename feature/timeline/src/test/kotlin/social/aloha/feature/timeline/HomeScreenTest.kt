@@ -16,7 +16,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.compose.ui.unit.LayoutDirection
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -36,6 +35,7 @@ import social.aloha.core.html.RichTextCache
 import social.aloha.core.model.PinnedFeed
 import social.aloha.core.model.TimelineSource
 import social.aloha.core.testing.StatusSamples
+import social.aloha.core.testing.checkAccessibility
 import social.aloha.core.ui.RichTextColors
 import social.aloha.core.ui.StatusRowMapper
 
@@ -93,7 +93,7 @@ class HomeScreenTest {
         compose.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides direction) { AlohaTheme(settings) { Home(state) } }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 

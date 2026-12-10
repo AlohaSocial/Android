@@ -15,6 +15,9 @@ dependencies {
     // MainDispatcherRule: the test's Main, and the view models it stops when the test ends
     api(libs.androidx.lifecycle.viewmodel)
     api(libs.junit4)
+    // checkAccessibility, which every screenshot test runs
+    api(platform(libs.compose.bom))
+    api(libs.compose.ui.test.junit4)
     implementation(libs.kotlinx.coroutines.test)
     testImplementation(project(":core:network"))
     testImplementation(libs.kotlinx.coroutines.test)

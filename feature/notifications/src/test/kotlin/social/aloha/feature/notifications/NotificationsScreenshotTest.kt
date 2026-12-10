@@ -14,7 +14,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -46,6 +45,7 @@ import social.aloha.core.model.ReadingStyle
 import social.aloha.core.model.SeveranceEvent
 import social.aloha.core.model.Status
 import social.aloha.core.sync.Distributor
+import social.aloha.core.testing.checkAccessibility
 import social.aloha.core.ui.LocalReadingStyle
 import social.aloha.core.ui.SeenBy
 
@@ -74,7 +74,7 @@ class NotificationsScreenshotTest {
     ) {
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme(theme) { content() } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 

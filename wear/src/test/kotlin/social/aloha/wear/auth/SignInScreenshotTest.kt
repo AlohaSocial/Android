@@ -7,7 +7,6 @@ import android.app.Application
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.MaterialTheme
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -18,6 +17,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import social.aloha.core.testing.checkAccessibility
 
 /** The watch's sign-in on a large round watch, in each state, at 200 % font, and on a square watch. */
 @RunWith(RobolectricTestRunner::class)
@@ -35,7 +35,7 @@ class SignInScreenshotTest {
                 AppScaffold(timeText = {}) { SignInScreen(state, onEnterServer = {}, onUsePhone = {}, onSignOut = {}) }
             }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 

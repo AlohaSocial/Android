@@ -10,7 +10,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
@@ -24,6 +23,7 @@ import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.html.RichTextCache
 import social.aloha.core.model.Tag
 import social.aloha.core.testing.StatusSamples
+import social.aloha.core.testing.checkAccessibility
 import social.aloha.core.ui.RichLinkTarget
 import social.aloha.core.ui.RichTextColors
 import social.aloha.core.ui.StatusActions
@@ -115,7 +115,7 @@ class SearchScreenTest {
         compose.setContent {
             AlohaTheme { SearchScreen(found, actions, rows, now = StatusSamples.NOW, initiallyEditing = false) }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/search-results.png")
     }
 
@@ -126,7 +126,7 @@ class SearchScreenTest {
         compose.setContent {
             AlohaTheme { SearchScreen(found, actions, rows, now = StatusSamples.NOW, initiallyEditing = false) }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/search-results-font200.png")
     }
 

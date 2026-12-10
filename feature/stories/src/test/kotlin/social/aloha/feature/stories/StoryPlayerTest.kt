@@ -13,7 +13,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
@@ -28,6 +27,7 @@ import social.aloha.core.data.stories.StoryReel
 import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.model.Story
 import social.aloha.core.testing.StatusSamples
+import social.aloha.core.testing.checkAccessibility
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -98,7 +98,7 @@ class StoryPlayerTest {
         frame()
         compose.onNodeWithText("Sent to Bob").assertIsDisplayed()
         assertEquals("react:2 🔥", asked.last())
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/story-player.png")
     }
 
@@ -106,7 +106,7 @@ class StoryPlayerTest {
     fun `the reader's own say how many watched, and who`() {
         compose.mainClock.autoAdvance = false
         play(start = 0)
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/story-player-own.png")
         compose.onNodeWithText("Seen by 3").performClick()
         frame()

@@ -10,7 +10,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
@@ -23,6 +22,7 @@ import org.robolectric.annotation.GraphicsMode
 import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.model.AccountList
 import social.aloha.core.testing.StatusSamples
+import social.aloha.core.testing.checkAccessibility
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -75,7 +75,7 @@ class ListsScreenTest {
         compose.setContent {
             AlohaTheme { ListsScreen(ListsUiState(listOf(surf, design), loading = false), actions, {}) }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/lists.png")
     }
 
@@ -86,7 +86,7 @@ class ListsScreenTest {
         compose.setContent {
             AlohaTheme { ListsScreen(ListsUiState(listOf(surf, design), loading = false), actions, {}) }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/lists-font200.png")
     }
 
@@ -95,7 +95,7 @@ class ListsScreenTest {
         compose.enableAccessibilityChecks()
         val state = MembersUiState(members = listOf(StatusSamples.alice), loading = false, group = true)
         compose.setContent { AlohaTheme { MembersScreen("Design team", state, members, {}) } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onNodeWithText("Add people you follow").assertDoesNotExist()
         compose.onNodeWithContentDescription("Remove Alice Example").assertDoesNotExist()
         compose.onRoot().captureRoboImage("src/test/screenshots/list-members-group.png")

@@ -10,7 +10,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.time.Instant
@@ -26,6 +25,7 @@ import social.aloha.core.model.Filter
 import social.aloha.core.model.FilterAction
 import social.aloha.core.model.FilterContext
 import social.aloha.core.model.FilterKeyword
+import social.aloha.core.testing.checkAccessibility
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -105,7 +105,7 @@ class FiltersScreenTest {
                 )
             }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onNodeWithText("Hides · My Feed and lists, Public timelines · 2 keywords").assertExists()
         compose.onNodeWithText("Expired").assertExists()
         compose.onRoot().captureRoboImage("src/test/screenshots/filters.png")
@@ -129,7 +129,7 @@ class FiltersScreenTest {
                 )
             }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onNodeWithText("Hides · My Feed and lists, Public timelines · 2 keywords").assertExists()
         compose.onNodeWithText("Expired").assertExists()
         compose.onRoot().captureRoboImage("src/test/screenshots/filters-font200.png")
@@ -143,7 +143,7 @@ class FiltersScreenTest {
         val state = filters[0].editing()
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme { FilterEditScreen(state, actions, {}) } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/filter-edit.png")
         compose.onNodeWithText("Keyword or phrase").performTextInput("twist")
         compose.onNodeWithText("Add").performClick()

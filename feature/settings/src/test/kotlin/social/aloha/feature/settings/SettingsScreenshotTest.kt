@@ -7,10 +7,11 @@ import android.app.Application
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.time.Instant
@@ -53,6 +54,7 @@ import social.aloha.core.model.VideoChannel
 import social.aloha.core.model.WeeklyRecap
 import social.aloha.core.sync.DraftSyncProblem
 import social.aloha.core.sync.DraftSyncState
+import social.aloha.core.testing.checkAccessibility
 
 /** The settings list and a section at each width, each also run through the Accessibility Test Framework checks. */
 @RunWith(RobolectricTestRunner::class)
@@ -71,7 +73,7 @@ class SettingsScreenshotTest {
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme(ThemeSettings(mode = ThemeMode.Light)) { content() } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onAllNodes(isRoot()).onLast().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 

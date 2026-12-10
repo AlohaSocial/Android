@@ -11,7 +11,6 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.time.Instant
@@ -38,6 +37,7 @@ import social.aloha.core.model.ReportCategory
 import social.aloha.core.model.ServerActivity
 import social.aloha.core.network.endpoints.AdminAccountEndpoints.Standing
 import social.aloha.core.testing.StatusSamples
+import social.aloha.core.testing.checkAccessibility
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -76,7 +76,7 @@ class ModerationScreenTest {
                 ModerationScreen(state, ModerationActions(onActOnReport = { _, action -> acted += action }), {}, {})
             }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/moderation-reports.png")
         compose.onNodeWithText("Suspend").performClick()
         compose.onNodeWithText("Suspend @spam@bad.example?").assertExists()
@@ -90,7 +90,7 @@ class ModerationScreenTest {
     fun `a report is taken, resolved or acted on, at twice the font size`() {
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme { ModerationScreen(state, ModerationActions(), {}, {}) } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/moderation-reports-font200.png")
     }
 
@@ -100,10 +100,10 @@ class ModerationScreenTest {
         compose.setContent {
             AlohaTheme { ModerationScreen(state, ModerationActions(), {}, {}, initialTab = ModerationTab.Accounts) }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/moderation-accounts.png")
         compose.onNodeWithText("Trends").performClick()
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/moderation-trends.png")
     }
 
@@ -174,7 +174,7 @@ class ModerationScreenTest {
         )
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme { Activity(ActivityState(activity), {}) } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onNodeWithText("30 days before: 2").assertExists()
         compose.onRoot().captureRoboImage("src/test/screenshots/moderation-activity.png")
     }
@@ -188,7 +188,7 @@ class ModerationScreenTest {
                 ModerationScreen(state.copy(consent = true), ModerationActions(onAllow = { allowed = true }), {}, {})
             }
         }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/moderation-consent.png")
         compose.onNodeWithText("Allow moderation").performClick()
         assertEquals(true, allowed)

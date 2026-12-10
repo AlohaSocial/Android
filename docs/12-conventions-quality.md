@@ -23,7 +23,7 @@ Screens are tested as screenshots with Roborazzi on Robolectric (`aloha.screensh
 ./gradlew recordRoborazziDebug recordRoborazziGenericDebug
 ```
 
-Before capturing, the tests run the Accessibility Test Framework over the screen (`enableAccessibilityChecks()`, `tryPerformAccessibilityChecks()`), so a missing label, a small touch target or low contrast fails the test. Some tests render in the pseudolocales and right to left. `SemanticContrastTest` checks that boost, favourite and bookmark stay distinct.
+Before capturing, the tests run `checkAccessibility()` (`:core:testing`) over the screen, so an action without a name fails the test. It runs the Accessibility Test Framework too (`enableAccessibilityChecks()`), but on Robolectric the framework sees none of Compose's nodes: touch target size and contrast are not checked there. Some tests render in the pseudolocales and right to left. `SemanticContrastTest` checks that boost, favourite and bookmark stay distinct.
 
 `@AlohaPreviews` (light, dark, 200 % font, right to left, tablet) is the preview set for Android Studio.
 

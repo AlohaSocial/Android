@@ -21,7 +21,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -41,6 +40,7 @@ import social.aloha.core.media.ShortsPlayback
 import social.aloha.core.model.AttachmentKind
 import social.aloha.core.model.MediaAttachment
 import social.aloha.core.testing.StatusSamples
+import social.aloha.core.testing.checkAccessibility
 import social.aloha.core.ui.RichTextColors
 import social.aloha.core.ui.SeenBy
 import social.aloha.core.ui.StatusRowMapper
@@ -176,7 +176,7 @@ class ShortsScreenTest {
     fun heldShort() {
         compose.enableAccessibilityChecks()
         show { held() }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/shorts-page-held.png")
     }
 
@@ -184,7 +184,7 @@ class ShortsScreenTest {
     fun short() {
         compose.enableAccessibilityChecks()
         show()
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/shorts-page.png")
     }
 
@@ -193,7 +193,7 @@ class ShortsScreenTest {
     fun shortLargeFont() {
         compose.enableAccessibilityChecks()
         show()
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/shorts-page-font200.png")
     }
 

@@ -29,7 +29,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -68,6 +67,7 @@ import social.aloha.core.model.StatusPlace
 import social.aloha.core.model.Visibility
 import social.aloha.core.model.Writing
 import social.aloha.core.sync.UploadState
+import social.aloha.core.testing.checkAccessibility
 
 /** The composer in its states, each also run through the Accessibility Test Framework checks. */
 @RunWith(RobolectricTestRunner::class)
@@ -161,7 +161,7 @@ class ComposerScreenshotTest {
     ) {
         compose.enableAccessibilityChecks()
         compose.setContent { AlohaTheme(settings) { content() } }
-        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 
