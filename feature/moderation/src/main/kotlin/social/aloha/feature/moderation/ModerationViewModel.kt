@@ -100,7 +100,7 @@ internal class ModerationViewModel @AssistedInject constructor(
         viewModelScope.launch {
             inbox.callback.filterNotNull().collect { uri ->
                 if (!current.value.authorizing) return@collect
-                val result = coordinator.complete(uri)
+                val result = coordinator.complete(uri, moderation = true)
                 if (result == SignInResult.NotForUs) return@collect
                 inbox.consume(uri)
                 val granted = result is SignInResult.SignedIn

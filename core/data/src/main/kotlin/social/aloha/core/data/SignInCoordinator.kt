@@ -73,8 +73,8 @@ public class SignInCoordinator @Inject constructor(
     }
 
     /**
-     * A moderator's second authorisation of [account] for the admin scopes, finished by [complete] like a
-     * sign-in. A server refuses to authorise more than the app was registered with, so a registration made
+     * A moderator's second authorisation of [account] for the admin scopes, finished by [complete] with
+     * `moderation` set. A server refuses to authorise more than the app was registered with, so a registration made
      * for the ordinary scopes is replaced by one that also lists the admin scopes.
      */
     public suspend fun beginModeration(account: SignedInAccount): Authorization {
@@ -97,7 +97,8 @@ public class SignInCoordinator @Inject constructor(
             scope = OAuthIdentity.MODERATOR_SCOPES,
         )
         claiming.withLock {
-            vault.put(VaultKey.PendingAuthorization, json.encodeToString(PendingAuthorization.serializer(), pending))
+            val owned = pending.copy(moderation = true)
+            vault.put(VaultKey.PendingAuthorization, json.encodeToString(PendingAuthorization.serializer(), owned))
         }
         return Authorization.Started(url.toString())
     }
@@ -115,11 +116,13 @@ public class SignInCoordinator @Inject constructor(
     /**
      * Finishes the sign-in with the callback URI the browser handed back. Never retried automatically: the
      * pending authorization is claimed before anything is asked, so the same callback seen again, after
-     * the screen that took it went away mid-way, finds nothing to finish.
+     * the screen that took it went away mid-way, finds nothing to finish. A moderator's authorisation is
+     * finished only with [moderation] set, a sign-in's only without: the other's callback is [SignInResult.NotForUs]
+     * and stays waiting.
      */
-    public suspend fun complete(callbackUri: String): SignInResult {
+    public suspend fun complete(callbackUri: String, moderation: Boolean = false): SignInResult {
         val (pending, callback) = claiming.withLock {
-            val pending = pending() ?: return SignInResult.NotForUs
+            val pending = pending()?.takeIf { it.moderation == moderation } ?: return SignInResult.NotForUs
             val callback = OAuthCallback.parse(callbackUri, pending.state)
             if (callback != OAuthCallback.StateMismatch) cancel()
             pending to callback

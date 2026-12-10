@@ -84,6 +84,7 @@ public data class OAuthEndpoints(
  * @property authorizationUrl the page opened in the browser, so it can be opened again.
  * @property tokenEndpoint where the code is exchanged, fixed when the attempt began.
  * @property nodeInfo what the probe learned about the software, which capability detection needs.
+ * @property moderation a moderator's authorisation for the admin scopes, which only the console finishes.
  */
 @Serializable
 public data class PendingAuthorization(
@@ -95,6 +96,7 @@ public data class PendingAuthorization(
     val tokenEndpoint: String,
     val userinfoEndpoint: String,
     val nodeInfo: NodeInfo? = null,
+    val moderation: Boolean = false,
 ) {
     override fun toString(): String = "PendingAuthorization(apiBase=$apiBase)"
 }
