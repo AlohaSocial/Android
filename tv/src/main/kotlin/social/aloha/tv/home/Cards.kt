@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -41,7 +42,8 @@ private val AVATAR_SIZE = 64.dp
 
 /**
  * A video's card: its still, or the [player]'s muted preview while it is the one [previewing]; a covered
- * one says so in place of its still. Its title and author under it, and how far the reader got over it.
+ * one says so in place of its still. Its title and author under it, and how far the reader got over it. The card
+ * itself carries the title, the author and the cover's notice, which a screen reader reads once.
  */
 @Composable
 internal fun VideoCard(
@@ -57,12 +59,12 @@ internal fun VideoCard(
         stringResource(R.string.tv_sensitive).takeIf { card.covered },
     ).joinToString(", ")
     StandardCardContainer(
-        modifier = modifier.width(CARD_WIDTH).semantics(mergeDescendants = true) { contentDescription = described },
+        modifier = modifier.width(CARD_WIDTH),
         imageCard = { interaction ->
             Card(
                 onClick = onClick,
                 interactionSource = interaction,
-                modifier = Modifier.aspectRatio(WIDE).tap(onClick),
+                modifier = Modifier.aspectRatio(WIDE).tap(onClick).semantics { contentDescription = described },
             ) {
                 Box(Modifier.fillMaxSize()) {
                     Still(card)
@@ -77,7 +79,7 @@ internal fun VideoCard(
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier.padding(top = 8.dp).clearAndSetSemantics {},
             )
         },
         subtitle = {
@@ -86,6 +88,7 @@ internal fun VideoCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
+                modifier = Modifier.clearAndSetSemantics {},
             )
         },
     )
