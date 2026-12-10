@@ -106,7 +106,7 @@ class MergedTimelineViewModelTest {
     private val asked = CopyOnWriteArrayList<String>()
     private val firstServer = MockWebServer().apply { dispatcher = recording("first", first) }
     private val secondServer = MockWebServer().apply { dispatcher = recording("second", second) }
-    private lateinit var viewModel: MergedTimelineViewModel
+    private val viewModel by lazy { create(TimelineFeed.Pinned(TimelineSource.Home)) }
     private lateinit var secondHost: String
 
     private fun stamped(uri: String, minute: Int) = mapOf(
@@ -127,7 +127,6 @@ class MergedTimelineViewModelTest {
         signIn(firstServer, "6")
         signIn(secondServer, "7")
         secondHost = secondServer.url("/").host
-        viewModel = create(TimelineFeed.Pinned(TimelineSource.Home))
     }
 
     private fun create(feed: TimelineFeed) = main.keep(
