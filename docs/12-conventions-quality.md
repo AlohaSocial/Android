@@ -61,7 +61,7 @@ Every workflow starts with no permissions and grants each job what it needs, pin
 | `osv.yml` | Mondays, or by hand | OSV-Scanner over the dependencies | No |
 | `supply-chain.yml` | Push to `main` | Submits the Gradle dependency graph, so dependency alerts cover it | No |
 | `verification-metadata.yml` | By hand | Regenerates `gradle/verification-metadata.xml` and the keyring on Linux, for review | No |
-| `release-mapping.yml` | A release is published | Builds both release flavours from its tag, without the Gradle cache, and attaches their R8 mappings to the release | No |
+| `release.yml` | A release is published | Builds both release flavours from its tag, without the Gradle cache, and attaches the `generic` APK signed with the release key and both R8 mappings to the release; needs the release secrets, see [Release signing](#release-signing) | No |
 
 Every artifact is kept five days.
 
@@ -78,6 +78,21 @@ Every QA build is signed with that one key, so a tester's QA install updates fro
 keytool -genkeypair -keystore qa.p12 -storetype PKCS12 -alias qa -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Aloha Social QA, O=Aloha Social"
 base64 -w0 qa.p12 | gh secret set QA_KEYSTORE
 gh secret set QA_KEYSTORE_PASSWORD
+```
+
+### Release signing
+
+`release.yml` signs the `generic` release APK it attaches to each GitHub release, the APK F-Droid ships once its own build of the tag matches it ([12-store.md](12-store.md#f-droid)). It checks that the release's tag is `v` and `aloha.versionName`, and fails without these secrets of the `release` environment, naming them:
+
+- `RELEASE_KEYSTORE`: the release keystore, a PKCS12 file holding the key `release`, base64-encoded.
+- `RELEASE_KEYSTORE_PASSWORD`: the password of both the keystore and the key.
+
+The release key is the app's identity outside Play: Android installs an update only when it is signed with the same key, so F-Droid can never ship another release if it is lost, and anyone holding it can sign an update that installs over the app. It is not Play's upload key. It is made once, kept offline in the maintainers' password manager as well as in the environment. The `release` environment is set, in the repository's settings, to allow only `v*` tags and to ask a maintainer to approve each run. The job summary names the certificate's SHA-256, which fdroiddata's `AllowedAPKSigningKeys:` holds. It signs with `apksigner` from build-tools 34: F-Droid cannot copy a signature written by version 35 or later onto its own build.
+
+```sh
+keytool -genkeypair -keystore release.p12 -storetype PKCS12 -alias release -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Aloha Social, O=Aloha Social"
+base64 -w0 release.p12 | gh secret set RELEASE_KEYSTORE --env release
+gh secret set RELEASE_KEYSTORE_PASSWORD --env release
 ```
 
 The QA build is the generic debug build with `-Paloha.qa=true`: application ID `social.aloha.android.qa`, the name "Aloha Social QA" and its own sign-in callback, `alohasocial-qa://oauth-callback`, which the app registers with the server like any other redirect URI, so no server needs to know about it. Without the property, every build is unchanged.
@@ -117,7 +132,7 @@ Logging goes through Timber; detekt forbids `android.util.Log` and `println`. Ev
 - A line may carry ids, paths without their query, status codes, exception class names and durations. Never a token, password, post or message text, handle, display name or media address, and never an exception's message or the throwable itself, since either may quote a response or an address.
 - `DEBUG` is for the developer at the device: each request that succeeded, each poll that did. `INFO` is the lifecycle: a request or poll that failed, push registration, retries, an account asked to sign in again. `WARN` is a failure the app gets over without telling anyone: a stored value it could not read, a row lossy decoding dropped, a post it gave up on.
 - A caught failure shows on screen, logs a `WARN`, or carries a comment saying why silence is right.
-- `release-mapping.yml` attaches each flavour's R8 mapping to its GitHub release, so a trace from a shared report can go through `retrace`; Play gets the mapping with the app bundle.
+- `release.yml` attaches each flavour's R8 mapping to its GitHub release, so a trace from a shared report can go through `retrace`; Play gets the mapping with the app bundle.
 - No crash reporter or analytics library is included in either flavour.
 
 ## Code conventions
