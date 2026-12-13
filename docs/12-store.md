@@ -51,6 +51,7 @@ Each requirement, and where the app meets it:
 |---|---|
 | `INTERNET`, `ACCESS_NETWORK_STATE` | Reaching the server; checking whether a network is up and whether it is mobile data |
 | `POST_NOTIFICATIONS` | Notifications, asked once an account exists |
+| `POST_PROMOTED_NOTIFICATIONS` | The countdown of a poll the reader voted in or made, which Android 16 may show as a live update in the status bar until the poll closes |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` | Sending the outbox and uploads while the app is closed |
 | `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Audio and video that keep playing in the background |
 | `USE_BIOMETRIC` | The app lock |
@@ -82,6 +83,56 @@ Play takes codes up to 2,100,000,000, so slot 20 is the last. The table lives in
 
 ## F-Droid
 
-- `generic` is the F-Droid build: no Google library, no proprietary dependency.
-- Reproducible builds are what F-Droid checks, building from the tag and comparing with the signed APK; whether this build is byte for byte reproducible is checked when the first release is cut (two clean builds of the tag, compared).
-- Metadata: `fastlane/metadata/android/en-US` (title, short and full description, a changelog per `versionCode`, named after the phone app's code, e.g. `100000001.txt`). Screenshots and the icon go under `images/` when the release is cut.
+- `generic` is the F-Droid build: no Google library, no proprietary dependency. The app is MIT; the Gradle wrapper and the bundled picture classifier (EfficientNet-Lite0, `core/intelligence/src/main/assets`, by the TensorFlow Authors) are Apache-2.0, as `REUSE.toml` records.
+- Reproducible builds are what F-Droid checks, building from the tag and comparing with the signed APK published on the GitHub release; whether this build is byte for byte reproducible is checked when the first release is cut (two clean builds of the tag, compared). F-Droid's reviewers ask a new app for this even when it is published nowhere else, and an app F-Droid has once signed with its own key cannot move to the developer's.
+- Metadata: `fastlane/metadata/android/en-US` (title, short and full description, a changelog per `versionCode`, named after the phone app's code, e.g. `100000001.txt`). The icon is `images/icon.png` in every locale Fastlane holds, 512 px, drawn from `.idea/icon.svg` and under the Aloha Social marks' notice like every rendering of the logo. Phone screenshots go under `images/phoneScreenshots/` (`1.png`, `2.png`, …) when the release is cut, taken from the running app: the app lock blocks screen capture while it is on.
+- Every release is tagged `v` and its `aloha.versionName` (`v0.1.0`) on the commit that sets it. F-Droid finds new releases by those tags.
+
+### fdroiddata
+
+The build recipe lives in F-Droid's own repository, as `metadata/social.aloha.android.yml`, opened as a merge request titled "New app: Aloha Social" with fdroiddata's template filled in. Descriptions, changelogs and pictures stay here in `fastlane/`. F-Droid never runs Gradle to learn a version: it reads `gradle.properties` with a regular expression and adds the phone app's slot to the release counter.
+
+```yaml
+Categories:
+  - Social Network
+License: MIT
+AuthorName: Aloha Social contributors
+SourceCode: https://github.com/AlohaSocial/Android
+IssueTracker: https://github.com/AlohaSocial/Android/issues
+
+AutoName: Aloha Social
+
+RepoType: git
+Repo: https://github.com/AlohaSocial/Android.git
+Binaries: https://github.com/AlohaSocial/Android/releases/download/v%v/aloha-social-%v.apk
+
+Builds:
+  - versionName: 0.1.0
+    versionCode: 100000001
+    commit: <the full hash the v0.1.0 tag points to>
+    subdir: app
+    gradle:
+      - generic
+
+AllowedAPKSigningKeys: <SHA-256 of the release signing certificate>
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+UpdateCheckData: gradle.properties|aloha\.versionBase=(\d+)|.|aloha\.versionName=(.+)
+VercodeOperation:
+  - 100000000 + %c
+CurrentVersion: 0.1.0
+CurrentVersionCode: 100000001
+```
+
+`fdroid lint` and `fdroid build -v -l social.aloha.android` check the recipe before the merge request, or fdroiddata's CI does on a fork. `Binaries:` names the signed `generic` APK attached to each GitHub release (`%v` is the version name) and `AllowedAPKSigningKeys:` the SHA-256 of its certificate: F-Droid ships that APK once its own build of the tag matches it, and ships nothing for a release where it does not.
+
+The merge request's pipeline adds a code quality report that the description answers before a reviewer asks: that R8 shrinks the release, why each permission is there (the table above), and the APK's size per ABI. About 19 MB of the 32 MB `generic` APK are native libraries for four ABIs, mostly LiteRT's; one APK per ABI would need its own version code below the release counter, which the slots above do not have room for yet.
+
+F-Droid's issue bot lists every dependency the build resolves, taken from Gradle's verification metadata, so build tooling and the `gplay` flavour's ML Kit, Play services and data transport appear in it too. What answers it is `./gradlew :app:dependencies --configuration genericReleaseRuntimeClasspath`, which holds none of them, and `dexdump` of the `generic` APK, which carries none of their classes.
+
+The app declares no anti-feature: it talks only to the servers the reader signs in to (GIFs come from that server's `api/v1/gifs`, not from a GIF service), offers no default server, and opens joinmastodon.org's server list and Bluesky profile links only when tapped. Apps that reach a proprietary service on their own are listed with `NonFreeNet`: Mastodon's own app for loading its server list from joinmastodon.org, which this app only opens in the browser.
+
+Once listed, F-Droid's bot reads each new tag and opens the update itself (fdroiddata's "bot: Update …" merge requests), copying the last build block, so a release needs nothing in fdroiddata unless the build changes. F-Droid's build server installs the Android platform the build asks for; Mastodon's app needed a `prebuild` that pins `compileSdk` to minor API level 0, so this build's `37.1` is the first thing to look at should F-Droid's build fail at configuration.
+
+F-Droid's rules ask for an app maintained in public for some months before it is listed (the inclusion policy says three, the merge request template six), unless its authors already maintain apps on F-Droid or it has proven users, which the description then names. This repository has been public since 2026-09-29.
