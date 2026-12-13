@@ -62,9 +62,11 @@ Each requirement, and where the app meets it:
 
 ## Version codes
 
-The phone, TV and Wear OS apps are three artifacts under one application id, `social.aloha.android`, so Play lists them in one listing. Play needs a version code of its own for each of them. And where a device qualifies for two, it serves the one with the higher code. Every app's code therefore puts its form-factor slot in the leading digits and the release counter below:
+The phone, TV and Wear OS apps are three artifacts under one application id, `social.aloha.android`, so Play lists them in one listing. Play needs a version code of its own for each of them. And where a device qualifies for two, it serves the one with the higher code. Every app's code therefore puts its form-factor slot in the leading digits, the release counter below, and an ABI digit last:
 
-`versionCode = slot × 100,000,000 + aloha.versionBase`
+`versionCode = slot × 100,000,000 + aloha.versionBase × 10 + ABI digit`
+
+Every build has ABI digit 0 and carries every ABI. Building with `-Paloha.abi=<abi>` keeps only that ABI's native libraries and takes its digit: 1 `armeabi-v7a`, 2 `arm64-v8a`, 3 `x86`, 4 `x86_64`. F-Droid builds one `generic` APK per ABI, since the native libraries, mostly LiteRT's, are more than half of the 32 MB APK (an `arm64-v8a` one is 18 MB), and gives a device the installable APK with the highest code, so the digits run from the oldest ABI to the most capable and each of a release's APKs updates its all-ABI APK.
 
 | Slot | App | Devices |
 |---|---|---|
@@ -79,18 +81,18 @@ Play takes codes up to 2,100,000,000, so slot 20 is the last. The table lives in
 - Chromebooks run the phone app and need no slot of their own. Once the phone app no longer requires a touchscreen, a TV qualifies for it too, and still gets the TV app, whose slot is higher in every release.
 - Moving TV support into the phone app means the merged app takes slot 4, above both 1 and 2, so phones, Chromebooks and TVs all update to it; slots 1 and 2 are then retired.
 
-**Cutting a release:** raise `aloha.versionBase` in `gradle.properties` by one and set `aloha.versionName` (the name every app shows). Name the release's changelog after the phone app's code (`fastlane/metadata/android/en-US/changelogs/1000000NN.txt`). Then publish a GitHub release for the tag `v` and `aloha.versionName` on that commit: `release.yml` attaches the signed `generic` APK (`aloha-social-0.1.0.apk`) and the R8 mappings ([12-conventions-quality.md](12-conventions-quality.md#release-signing)). F-Droid builds only the `generic` phone app; the TV and Wear apps are on Play only.
+**Cutting a release:** raise `aloha.versionBase` in `gradle.properties` by one and set `aloha.versionName` (the name every app shows). Write the release's notes into `fastlane/metadata/android/en-US/changelogs/default.txt`, replacing the last release's: Play and F-Droid both read it when no changelog is named after a release's code, and with one code per ABI no single name would serve both. Then publish a GitHub release for the tag `v` and `aloha.versionName` on that commit: `release.yml` attaches the signed `generic` APK for every ABI (`aloha-social-0.1.0.apk`) and one per ABI, named after its code (`aloha-social-100000012.apk`), and the R8 mappings ([12-conventions-quality.md](12-conventions-quality.md#release-signing)). F-Droid builds only the `generic` phone app; the TV and Wear apps are on Play only.
 
 ## F-Droid
 
 - `generic` is the F-Droid build: no Google library, no proprietary dependency. The app is MIT; the Gradle wrapper and the bundled picture classifier (EfficientNet-Lite0, `core/intelligence/src/main/assets`, by the TensorFlow Authors) are Apache-2.0, as `REUSE.toml` records.
 - Reproducible builds are what F-Droid checks, building from the tag and comparing with the signed APK published on the GitHub release; whether this build is byte for byte reproducible is checked when the first release is cut (two clean builds of the tag, compared). F-Droid's reviewers ask a new app for this even when it is published nowhere else, and an app F-Droid has once signed with its own key cannot move to the developer's.
-- Metadata: `fastlane/metadata/android/en-US` (title, short and full description, a changelog per `versionCode`, named after the phone app's code, e.g. `100000001.txt`). The icon is `images/icon.png` in every locale Fastlane holds, 512 px, drawn from `.idea/icon.svg` and under the Aloha Social marks' notice like every rendering of the logo. Phone screenshots go under `images/phoneScreenshots/` (`1.png`, `2.png`, …) when the release is cut, taken from the running app: the app lock blocks screen capture while it is on.
+- Metadata: `fastlane/metadata/android/en-US` (title, short and full description, and the latest release's notes in `changelogs/default.txt`). The icon is `images/icon.png` in every locale Fastlane holds, 512 px, drawn from `.idea/icon.svg` and under the Aloha Social marks' notice like every rendering of the logo. Phone screenshots go under `images/phoneScreenshots/` (`1.png`, `2.png`, …) when the release is cut, taken from the running app: the app lock blocks screen capture while it is on.
 - Every release is tagged `v` and its `aloha.versionName` (`v0.1.0`) on the commit that sets it. F-Droid finds new releases by those tags.
 
 ### fdroiddata
 
-The build recipe lives in F-Droid's own repository, as `metadata/social.aloha.android.yml`, opened as a merge request titled "New app: Aloha Social" with fdroiddata's template filled in. Descriptions, changelogs and pictures stay here in `fastlane/`. F-Droid never runs Gradle to learn a version: it reads `gradle.properties` with a regular expression and adds the phone app's slot to the release counter.
+The build recipe lives in F-Droid's own repository, as `metadata/social.aloha.android.yml`, opened as a merge request titled "New app: Aloha Social" with fdroiddata's template filled in. Descriptions, changelogs and pictures stay here in `fastlane/`. F-Droid never runs Gradle to learn a version: it reads `gradle.properties` with a regular expression and works out each ABI's code from the release counter, one `VercodeOperation` per build block.
 
 ```yaml
 Categories:
@@ -104,15 +106,44 @@ AutoName: Aloha Social
 
 RepoType: git
 Repo: https://github.com/AlohaSocial/Android.git
-Binaries: https://github.com/AlohaSocial/Android/releases/download/v%v/aloha-social-%v.apk
+Binaries: https://github.com/AlohaSocial/Android/releases/download/v%v/aloha-social-%c.apk
 
 Builds:
   - versionName: 0.1.0
-    versionCode: 100000001
+    versionCode: 100000011
     commit: <the full hash the v0.1.0 tag points to>
     subdir: app
     gradle:
       - generic
+    gradleprops:
+      - aloha.abi=armeabi-v7a
+
+  - versionName: 0.1.0
+    versionCode: 100000012
+    commit: <the full hash the v0.1.0 tag points to>
+    subdir: app
+    gradle:
+      - generic
+    gradleprops:
+      - aloha.abi=arm64-v8a
+
+  - versionName: 0.1.0
+    versionCode: 100000013
+    commit: <the full hash the v0.1.0 tag points to>
+    subdir: app
+    gradle:
+      - generic
+    gradleprops:
+      - aloha.abi=x86
+
+  - versionName: 0.1.0
+    versionCode: 100000014
+    commit: <the full hash the v0.1.0 tag points to>
+    subdir: app
+    gradle:
+      - generic
+    gradleprops:
+      - aloha.abi=x86_64
 
 AllowedAPKSigningKeys: <SHA-256 of the release signing certificate>
 
@@ -120,14 +151,17 @@ AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
 UpdateCheckData: gradle.properties|aloha\.versionBase=(\d+)|.|aloha\.versionName=(.+)
 VercodeOperation:
-  - 100000000 + %c
+  - 100000000 + 10 * %c + 1
+  - 100000000 + 10 * %c + 2
+  - 100000000 + 10 * %c + 3
+  - 100000000 + 10 * %c + 4
 CurrentVersion: 0.1.0
-CurrentVersionCode: 100000001
+CurrentVersionCode: 100000014
 ```
 
-`fdroid lint` and `fdroid build -v -l social.aloha.android` check the recipe before the merge request, or fdroiddata's CI does on a fork. `Binaries:` names the signed `generic` APK attached to each GitHub release (`%v` is the version name) and `AllowedAPKSigningKeys:` the SHA-256 of its certificate: F-Droid ships that APK once its own build of the tag matches it, and ships nothing for a release where it does not.
+`fdroid lint` and `fdroid build -v -l social.aloha.android` check the recipe before the merge request, or fdroiddata's CI does on a fork. `Binaries:` names the signed `generic` APK per ABI attached to each GitHub release (`%v` is the version name, `%c` the APK's code) and `AllowedAPKSigningKeys:` the SHA-256 of its certificate: F-Droid ships that APK once its own build of the tag matches it, and ships nothing for a release where it does not.
 
-The merge request's pipeline adds a code quality report that the description answers before a reviewer asks: that R8 shrinks the release, why each permission is there (the table above), and the APK's size per ABI. About 19 MB of the 32 MB `generic` APK are native libraries for four ABIs, mostly LiteRT's; one APK per ABI would need its own version code below the release counter, which the slots above do not have room for yet.
+The merge request's pipeline adds a code quality report that the description answers before a reviewer asks: that R8 shrinks the release, why each permission is there (the table above), and the APK's size per ABI, which the four builds, one per ABI, answer.
 
 F-Droid's issue bot lists every dependency the build resolves, taken from Gradle's verification metadata, so build tooling and the `gplay` flavour's ML Kit, Play services and data transport appear in it too. What answers it is `./gradlew :app:dependencies --configuration genericReleaseRuntimeClasspath`, which holds none of them, and `dexdump` of the `generic` APK, which carries none of their classes.
 
