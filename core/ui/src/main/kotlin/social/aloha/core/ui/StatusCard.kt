@@ -4,6 +4,7 @@
 package social.aloha.core.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -172,6 +173,7 @@ public fun StatusCard(
     }
     val row = withMatchesPainted(translatedRow, warning != null)
     var pollChoice by rememberSaveable(row.rowId) { mutableStateOf(listOf<Int>()) }
+    var menuOpen by remember(row.rowId) { mutableStateOf(false) }
     val bodyShown = row.spoiler == null || hiding.spoilerRevealed
     val label = listOfNotNull(
         accessibilityLabel(row, now, bodyShown),
@@ -188,6 +190,8 @@ public fun StatusCard(
         translations::getLanguage,
         hiding.collapse,
         hiding.rehide(row),
+        menuOpen,
+        { menuOpen = it },
     )
     var askedAs by remember { mutableStateOf<AskedAs?>(null) }
     val customActions = customActions(row, actions, controls, now) + actAsActions(row) { askedAs = it }
@@ -197,6 +201,10 @@ public fun StatusCard(
         Column(
             modifier = modifier
                 .fillMaxWidth()
+                .presses(
+                    onOpen = { actions.onOpen(row.statusId) }.takeUnless { focused },
+                    onMenu = { menuOpen = true }.takeIf { showActions },
+                )
                 .opens(
                     label,
                     customActions,
@@ -274,11 +282,18 @@ private fun Modifier.opens(
     actions: List<CustomAccessibilityAction>,
     heading: Boolean,
     onOpen: (() -> Unit)?,
-): Modifier = (if (onOpen != null) clickable(onClick = onOpen) else this).clearAndSetSemantics {
+): Modifier = clearAndSetSemantics {
     contentDescription = label
     customActions = actions
     if (heading) heading()
     if (onOpen != null) onClick { onOpen().let { true } }
+}
+
+/** A tap does [onOpen]; a long press does [onMenu] where there is one, and nothing where the card opens nothing. */
+private fun Modifier.presses(onOpen: (() -> Unit)?, onMenu: (() -> Unit)?): Modifier = when {
+    onOpen == null -> this
+    onMenu == null -> clickable(onClick = onOpen)
+    else -> combinedClickable(onLongClick = onMenu, onClick = onOpen)
 }
 
 /** How a card is drawn, beyond the row it draws. */
@@ -303,7 +318,7 @@ private fun StatusContent(
     Column(verticalArrangement = Arrangement.spacedBy(AlohaSpacing.xs)) {
         row.spoiler?.let { Warning(it, row, flags.animateEmoji, controls) }
         val shown = row.spoiler == null || controls.spoilerRevealed
-        val actionRow = @Composable { if (flags.showActions) ActionRow(row, actions) }
+        val actionRow = @Composable { if (flags.showActions) ActionRow(row, actions, controls) }
         // where the pictures come first, the actions follow them and the words come last, as in a photo app
         val underPictures = flags.pictureFirst && shown && row.media.isNotEmpty()
         if (shown) {
@@ -370,7 +385,7 @@ private fun withMatchesPainted(row: StatusRowUi, filtered: Boolean): StatusRowUi
 /** The four actions and the menu. Counts sit beside their button; the row itself reads as one element. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ActionRow(row: StatusRowUi, actions: StatusActions) {
+private fun ActionRow(row: StatusRowUi, actions: StatusActions, controls: CardControls) {
     // the menu keeps its place at the end; the actions spread across what is left and wrap where their
     // counts do not fit (a deep reply at a large font), so no count is ever cut short
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -381,7 +396,7 @@ private fun ActionRow(row: StatusRowUi, actions: StatusActions) {
         ) {
             Actions(row, actions)
         }
-        StatusMenu(row, actions)
+        StatusMenu(row, actions, controls.menuOpen, controls.onMenuOpen)
     }
 }
 
@@ -502,24 +517,23 @@ private fun ActionButton(
 }
 
 @Composable
-private fun StatusMenu(row: StatusRowUi, actions: StatusActions) {
-    var open by remember { mutableStateOf(false) }
+private fun StatusMenu(row: StatusRowUi, actions: StatusActions, open: Boolean, onOpen: (Boolean) -> Unit) {
     Box {
         // in the muted colour of the actions beside it, not the stronger one a button gives by default
-        IconButton(onClick = { open = true }) {
+        IconButton(onClick = { onOpen(true) }) {
             Icon(
                 AlohaIcons.More,
                 stringResource(R.string.status_action_more),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenu(expanded = open, onDismissRequest = { onOpen(false) }) {
             menuItems(row, actions.menuFor(row)).forEach { (item, icon, text) ->
                 DropdownMenuItem(
                     text = { Text(stringResource(text)) },
                     leadingIcon = { Icon(icon, contentDescription = null) },
                     onClick = {
-                        open = false
+                        onOpen(false)
                         actions.onMenu(row, item)
                     },
                 )
