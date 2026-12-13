@@ -24,7 +24,7 @@ SPDX-FileCopyrightText = "2026 Aloha Social contributors"
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]
-path = [".idea/icon*.svg", ".idea/icon*.png", "app/src/test/screenshots/launcher-icon.png"]
+path = [".idea/icon*.svg", ".idea/icon*.png", "app/src/test/screenshots/launcher-icon.png", "fastlane/metadata/android/en-US/images/icon.png"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Aloha Social project"
 SPDX-License-Identifier = "LicenseRef-AlohaSocialTrademarks"
