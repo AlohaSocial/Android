@@ -6,12 +6,14 @@ package social.aloha.core.network.endpoints
 import kotlinx.serialization.Serializable
 import social.aloha.core.model.DirectMessagesFrom
 import social.aloha.core.model.NotificationDelivery
+import social.aloha.core.model.SocialBackup
 import social.aloha.core.network.ApiRequest
 import social.aloha.core.network.Body
 import social.aloha.core.network.Endpoint
 import social.aloha.core.network.HttpMethod
 import social.aloha.core.network.QueryItem
 import social.aloha.core.network.dto.NotificationDeliveryDto
+import social.aloha.core.network.dto.SocialBackupDto
 import social.aloha.core.network.dto.deliveryJson
 import social.aloha.core.network.dto.toDomain
 import social.aloha.core.network.request
@@ -31,6 +33,7 @@ public object ServerSwitchEndpoints {
     private const val DIRECT_MESSAGES = "api/v1/social/direct_messages"
     private const val FILES_COMMENTS = "api/v1/social/files_comments"
     private const val DELIVERY = "api/v1/social/notification_delivery"
+    private const val BACKUP = "api/v1/social/backup"
 
     /** Whether the server leaves out every post that says it was made with AI. */
     public fun aiContentHidden(): ApiRequest<Boolean> =
@@ -62,6 +65,29 @@ public object ServerSwitchEndpoints {
         ),
         EnabledSwitchDto.serializer(),
     ) { it.enabled }
+
+    /** The backup the server writes of the reader's account into their own Files. */
+    public fun backup(): ApiRequest<SocialBackup> =
+        request(Endpoint(BACKUP), SocialBackupDto.serializer()) { it.toDomain() }
+
+    /** Changes what is named, [enabled], [daily] or both; answers the whole backup state. */
+    public fun setBackup(enabled: Boolean? = null, daily: Boolean? = null): ApiRequest<SocialBackup> = request(
+        Endpoint(
+            BACKUP,
+            HttpMethod.PATCH,
+            body = Body.Form(
+                listOfNotNull(
+                    enabled?.let { QueryItem("enabled", if (it) "1" else "0") },
+                    daily?.let { QueryItem("frequency", if (it) "daily" else "weekly") },
+                ),
+            ),
+        ),
+        SocialBackupDto.serializer(),
+    ) { it.toDomain() }
+
+    /** Queues one backup now, whether or not backups are on; answers the state with it running. */
+    public fun runBackup(): ApiRequest<SocialBackup> =
+        request(Endpoint("$BACKUP/run", HttpMethod.POST), SocialBackupDto.serializer()) { it.toDomain() }
 
     /** When the server raises the reader's Nextcloud notifications. */
     public fun notificationDelivery(): ApiRequest<NotificationDelivery> =

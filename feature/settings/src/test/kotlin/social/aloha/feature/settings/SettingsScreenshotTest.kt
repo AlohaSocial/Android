@@ -39,14 +39,17 @@ import social.aloha.core.model.AnnualReport
 import social.aloha.core.model.AnnualReportData
 import social.aloha.core.model.Appearance
 import social.aloha.core.model.AuthorizedApp
+import social.aloha.core.model.DirectMessagesFrom
 import social.aloha.core.model.InstanceDocument
 import social.aloha.core.model.InstanceRule
 import social.aloha.core.model.MigrationListKind
 import social.aloha.core.model.NamedCount
+import social.aloha.core.model.NotificationDelivery
 import social.aloha.core.model.NumberMap
 import social.aloha.core.model.PublicDomainBlock
 import social.aloha.core.model.ReadingStyle
 import social.aloha.core.model.SensitiveMediaPolicy
+import social.aloha.core.model.SocialBackup
 import social.aloha.core.model.StatisticsAccount
 import social.aloha.core.model.StatisticsActivity
 import social.aloha.core.model.StatisticsWindow
@@ -221,6 +224,43 @@ class SettingsScreenshotTest {
             onBack = {},
         )
     }
+
+    @Test
+    fun backup() = capture("settings-on-server-backup") { Backup(SocialBackup(enabled = true, daily = true)) }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun backupLargeFont() = capture("settings-on-server-backup-font200") {
+        Backup(SocialBackup(lastError = "There is not enough space left in your Files.", running = true))
+    }
+
+    @Composable
+    private fun Backup(backup: SocialBackup) = OnServerRows(
+        OnServerState(
+            social = true,
+            backup = backup.copy(
+                folder = "Aloha Social Backup",
+                keep = 4,
+                lastBackupAt = Instant.parse("2026-12-12T08:00:00Z"),
+                nextBackupAt = Instant.parse("2026-12-14T08:00:00Z"),
+            ),
+        ),
+        object : OnServerActions {
+            override fun onDirectMessages(from: DirectMessagesFrom) = Unit
+
+            override fun onHideAi(hide: Boolean) = Unit
+
+            override fun onFilesComments(enabled: Boolean) = Unit
+
+            override fun onDelivery(delivery: NotificationDelivery) = Unit
+
+            override fun onBackup(enabled: Boolean) = Unit
+
+            override fun onBackupDaily(daily: Boolean) = Unit
+
+            override fun onRunBackup() = Unit
+        },
+    )
 
     @Test
     fun accountExport() = capture("settings-account-export") { AccountExport() }

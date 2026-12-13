@@ -22,6 +22,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,6 +38,8 @@ import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.designsystem.AlohaSpacing
 import social.aloha.core.model.DirectMessagesFrom
 import social.aloha.core.model.NotificationDelivery
+import social.aloha.core.model.SignedInAccount
+import social.aloha.core.model.SocialBackup
 import social.aloha.core.ui.ChoiceRows
 import social.aloha.core.ui.SettingsSection
 import social.aloha.core.ui.SwitchRow
@@ -44,7 +48,8 @@ import social.aloha.core.ui.SwitchRow
  * What the active account's server keeps for it: whether that server is Aloha Social, which keeps
  * these settings, null while that is read; who may send direct messages, null until read; whether it
  * hides posts made with AI; and whether replies to posts made from Files become comments on those files,
- * null where the server has no such switch; and when it raises Nextcloud notifications, null until read.
+ * null where the server has no such switch; when it raises Nextcloud notifications, null until read;
+ * and the backup it writes into the reader's Files, null where the server has none.
  */
 @Immutable
 internal data class OnServerState(
@@ -53,6 +58,7 @@ internal data class OnServerState(
     val aiHidden: Boolean = false,
     val filesComments: Boolean? = null,
     val delivery: NotificationDelivery? = null,
+    val backup: SocialBackup? = null,
     val failed: Boolean = false,
 )
 
@@ -65,6 +71,12 @@ internal interface OnServerActions {
     fun onFilesComments(enabled: Boolean)
 
     fun onDelivery(delivery: NotificationDelivery)
+
+    fun onBackup(enabled: Boolean)
+
+    fun onBackupDaily(daily: Boolean)
+
+    fun onRunBackup()
 }
 
 @HiltViewModel
@@ -94,8 +106,76 @@ internal class OnServerViewModel @Inject constructor(
                 (switches.delivery(reader) as? Answer.Got)?.let { got ->
                     loaded.update { it.copy(delivery = got.value) }
                 }
+                loadBackup(reader)
             }
         }
+    }
+
+    override fun onBackup(enabled: Boolean) = changeBackup { switches.setBackup(it, enabled = enabled) }
+
+    override fun onBackupDaily(daily: Boolean) = changeBackup { switches.setBackup(it, daily = daily) }
+
+    override fun onRunBackup() = changeBackup { switches.runBackup(it) }
+
+    /** Sends [change]; only the answer to the latest change is shown, so a slower earlier one cannot undo it. */
+    private fun changeBackup(change: suspend (SignedInAccount) -> Answer<SocialBackup>) {
+        val asked = ++backupChanges
+        loaded.update { it.copy(failed = false) }
+        viewModelScope.launch {
+            val reader = accounts.activeAccount.filterNotNull().first()
+            val answer = change(reader)
+            if (asked != backupChanges) return@launch
+            when (answer) {
+                is Answer.Got -> showBackup(answer.value)
+                is Answer.Missed -> loaded.update { it.copy(failed = true) }
+            }
+        }
+    }
+
+    /**
+     * Asks for the backup state until it arrives: after a failure that may pass, again, waiting twice as long
+     * each time, up to [BACKUP_POLL_MOST_MILLIS]. Any other failure, such as a server without the backup routes,
+     * shows no backup rows.
+     */
+    private suspend fun loadBackup(reader: SignedInAccount) {
+        var wait = backupPollMillis
+        var answer = switches.backup(reader)
+        while (answer is Answer.Missed && answer.error.isTransient) {
+            delay(wait)
+            wait = minOf(wait * 2, BACKUP_POLL_MOST_MILLIS)
+            answer = switches.backup(reader)
+        }
+        if (answer is Answer.Got) showBackup(answer.value)
+    }
+
+    /**
+     * Shows [backup], and while one is being written asks again until it is done: every [backupPollMillis],
+     * and after an ask that failed twice as long each time, up to [BACKUP_POLL_MOST_MILLIS].
+     */
+    private fun showBackup(backup: SocialBackup) {
+        loaded.update { it.copy(backup = backup) }
+        if (!backup.running || following?.isActive == true) return
+        following = viewModelScope.launch {
+            val reader = accounts.activeAccount.filterNotNull().first()
+            var wait = backupPollMillis
+            do {
+                delay(wait)
+                val now = (switches.backup(reader) as? Answer.Got)?.value
+                if (now != null) loaded.update { it.copy(backup = now) }
+                wait = if (now == null) minOf(wait * 2, BACKUP_POLL_MOST_MILLIS) else backupPollMillis
+            } while (now?.running != false)
+        }
+    }
+
+    private var following: Job? = null
+
+    private var backupChanges = 0
+
+    /** How long the section waits between asks while a backup is being written. */
+    internal var backupPollMillis: Long = 5_000L
+
+    private companion object {
+        const val BACKUP_POLL_MOST_MILLIS = 60_000L
     }
 
     override fun onHideAi(hide: Boolean) {
@@ -170,6 +250,9 @@ internal object OnServerSection : SettingsSection {
         R.string.on_server_delivery_add,
         R.string.on_server_quiet,
         R.string.on_server_pick_time,
+        R.string.on_server_backup,
+        R.string.on_server_backup_often,
+        R.string.on_server_backup_run,
     )
 
     @Composable
@@ -205,6 +288,9 @@ internal fun OnServerRows(state: OnServerState, actions: OnServerActions) {
                 )
             }
             state.delivery?.let { ServerDeliveryRows(it, actions::onDelivery) }
+            state.backup?.let {
+                ServerBackupRows(it, actions::onBackup, actions::onBackupDaily, actions::onRunBackup)
+            }
             if (state.failed) {
                 Text(
                     stringResource(R.string.on_server_failed),

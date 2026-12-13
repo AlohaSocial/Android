@@ -739,6 +739,31 @@
     <string name="on_server_pick_time">Pick a time</string>
     <!-- Confirms the picked time -->
     <string name="on_server_pick_ok">OK</string>
+    <!-- Switch: the server writes a backup of the account into the person's own Nextcloud Files on a schedule -->
+    <string name="on_server_backup">Back up to Nextcloud</string>
+    <!-- Summary under that switch. %1$s is the folder in the person's Files, %2$d how many backups are kept -->
+    <plurals name="on_server_backup_summary">
+        <item quantity="one">Your server writes a copy of your posts, follows and settings into “%1$s” in your own Files, and keeps the last %2$d backup.</item>
+        <item quantity="other">Your server writes a copy of your posts, follows and settings into “%1$s” in your own Files, and keeps the last %2$d backups.</item>
+    </plurals>
+    <!-- Heading of the choice how often the backup is written -->
+    <string name="on_server_backup_often">How often</string>
+    <!-- Backup frequency: once a day -->
+    <string name="on_server_backup_daily">Daily</string>
+    <!-- Backup frequency: once a week -->
+    <string name="on_server_backup_weekly">Weekly</string>
+    <!-- When the last backup that worked was written. %1$s is a date and time -->
+    <string name="on_server_backup_last">Last backup: %1$s</string>
+    <!-- No backup has been written yet -->
+    <string name="on_server_backup_never">No backup yet</string>
+    <!-- When the next scheduled backup is due. %1$s is a date and time -->
+    <string name="on_server_backup_next">Next backup: %1$s</string>
+    <!-- The last backup failed. %1$s is the server's own reason, already in the person's language -->
+    <string name="on_server_backup_failed">The last backup failed: %1$s</string>
+    <!-- Button: write one backup now -->
+    <string name="on_server_backup_run">Back up now</string>
+    <!-- Button label while a backup is being written -->
+    <string name="on_server_backup_running">Backing up…</string>
     <!-- Closes the time dialog without changing anything -->
     <string name="on_server_pick_cancel">Cancel</string>
     <!-- Toolbar button on the year in review: shows the year as full-screen cards, one after another -->
