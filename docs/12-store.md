@@ -79,7 +79,7 @@ Play takes codes up to 2,100,000,000, so slot 20 is the last. The table lives in
 - Chromebooks run the phone app and need no slot of their own. Once the phone app no longer requires a touchscreen, a TV qualifies for it too, and still gets the TV app, whose slot is higher in every release.
 - Moving TV support into the phone app means the merged app takes slot 4, above both 1 and 2, so phones, Chromebooks and TVs all update to it; slots 1 and 2 are then retired.
 
-**Cutting a release:** raise `aloha.versionBase` in `gradle.properties` by one and set `aloha.versionName` (the name every app shows). Name the release's changelog after the phone app's code (`fastlane/metadata/android/en-US/changelogs/1000000NN.txt`). F-Droid builds only the `generic` phone app; the TV and Wear apps are on Play only.
+**Cutting a release:** raise `aloha.versionBase` in `gradle.properties` by one and set `aloha.versionName` (the name every app shows). Name the release's changelog after the phone app's code (`fastlane/metadata/android/en-US/changelogs/1000000NN.txt`). Then publish a GitHub release for the tag `v` and `aloha.versionName` on that commit: `release.yml` attaches the signed `generic` APK (`aloha-social-0.1.0.apk`) and the R8 mappings ([12-conventions-quality.md](12-conventions-quality.md#release-signing)). F-Droid builds only the `generic` phone app; the TV and Wear apps are on Play only.
 
 ## F-Droid
 

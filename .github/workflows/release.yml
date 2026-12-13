@@ -1,0 +1,79 @@
+# SPDX-FileCopyrightText: 2026 Aloha Social contributors
+# SPDX-License-Identifier: MIT
+#
+# Builds each published release from its tag and attaches to it the generic
+# APK signed with the release key, which F-Droid ships once its own build of
+# the tag matches it (docs/12-store.md), and each flavor's R8 mapping, so a
+# stack trace in a shared diagnostics report can go through retrace. Play has
+# the mapping already: an app bundle carries it.
+name: release
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  release:
+    name: Attach the signed APK and the R8 mappings
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write # upload release assets
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-disabled: true # a release builds from nothing another run could have written
+      # apksigner from build-tools 35 and later writes signatures F-Droid cannot copy onto its own build
+      - name: Android platform 37
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37.1" "build-tools;37.0.0" "build-tools;34.0.0" > /dev/null
+      - name: Check the tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          name=$(sed -n 's/^aloha.versionName=//p' gradle.properties | tr -d '\r')
+          if [ "$TAG" != "v$name" ]; then
+            echo "::error::the release's tag is $TAG, but gradle.properties sets aloha.versionName=$name (tag v$name)"
+            exit 1
+          fi
+      - name: Assemble
+        run: ./gradlew assembleGenericRelease assembleGplayRelease
+      - name: Sign the generic APK
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$RELEASE_KEYSTORE" ] || [ -z "$RELEASE_KEYSTORE_PASSWORD" ]; then
+            echo "::error::set the release environment's RELEASE_KEYSTORE and RELEASE_KEYSTORE_PASSWORD secrets, see docs/12-conventions-quality.md"
+            exit 1
+          fi
+          apksigner="$ANDROID_HOME/build-tools/34.0.0/apksigner"
+          apk="aloha-social-${TAG#v}.apk"
+          cp app/build/outputs/apk/generic/release/app-generic-release-unsigned.apk "$apk"
+          printf '%s' "$RELEASE_KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.p12"
+          "$apksigner" sign --ks "$RUNNER_TEMP/release.p12" --ks-pass env:RELEASE_KEYSTORE_PASSWORD \
+            --ks-key-alias release "$apk"
+          rm "$RUNNER_TEMP/release.p12"
+          digest=$("$apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          echo "AllowedAPKSigningKeys: \`$digest\`" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          for flavor in generic gplay; do
+            cp "app/build/outputs/mapping/${flavor}Release/mapping.txt" "mapping-$flavor.txt"
+          done
+          gh release upload "$TAG" "aloha-social-${TAG#v}.apk" mapping-generic.txt mapping-gplay.txt --clobber
