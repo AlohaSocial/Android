@@ -134,7 +134,8 @@ internal fun contextText(context: StatusRowUi.ContextLine, now: Instant, spoken:
 
 /**
  * What a card's own controls hold, which a screen reader reaches through [customActions] as well:
- * whether the content warning is open, the poll options chosen before voting, and the translation shown.
+ * whether the content warning is open, the poll options chosen before voting, the translation shown, and
+ * whether the post's menu is open, which a long press on the card opens as its button does.
  */
 internal data class CardControls(
     val spoilerRevealed: Boolean = false,
@@ -146,6 +147,8 @@ internal data class CardControls(
     val onGetLanguage: () -> Unit = {},
     val collapse: Collapse = Collapse(),
     val onRehide: (() -> Unit)? = null,
+    val menuOpen: Boolean = false,
+    val onMenuOpen: (Boolean) -> Unit = {},
 )
 
 /**
