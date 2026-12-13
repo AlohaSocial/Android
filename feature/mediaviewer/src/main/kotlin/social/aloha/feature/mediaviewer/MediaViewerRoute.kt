@@ -7,6 +7,7 @@ import android.Manifest
 import android.app.DownloadManager
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -37,18 +38,28 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import coil3.SingletonImageLoader
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
+import coil3.toBitmap
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import social.aloha.core.data.AccountRepository
 import social.aloha.core.data.timeline.StatusInteractions
 import social.aloha.core.data.timeline.StatusRepository
 import social.aloha.core.data.timeline.Toggle
+import social.aloha.core.datastore.IntelligencePreferences
+import social.aloha.core.intelligence.Intelligence
 import social.aloha.core.model.MediaAttachment
 import social.aloha.core.model.SignedInAccount
 import social.aloha.core.model.Status
@@ -75,6 +86,8 @@ internal class MediaViewerViewModel @AssistedInject constructor(
     private val statuses: StatusRepository,
     private val interactions: StatusInteractions,
     private val nextcloud: SaveToNextcloud,
+    private val intelligence: Intelligence,
+    choices: IntelligencePreferences,
 ) : ViewModel() {
     @AssistedFactory
     interface Factory {
@@ -83,6 +96,10 @@ internal class MediaViewerViewModel @AssistedInject constructor(
 
     private val state = MutableStateFlow<ViewedPost?>(null)
     val post: StateFlow<ViewedPost?> = state.asStateFlow()
+
+    /** Whether the build reads the text in pictures and the reader turned it on. */
+    val readsText: StateFlow<Boolean> = choices.choices.map { intelligence.readsText && it.pictureText }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     init {
         viewModelScope.launch {
@@ -107,6 +124,9 @@ internal class MediaViewerViewModel @AssistedInject constructor(
         viewModelScope.launch { interactions.toggle(viewed.reader, viewed.stored, toggle) }
     }
 
+    /** The text in [picture], read on the device; empty when it holds none, null when it cannot be read. */
+    suspend fun readText(picture: Bitmap): String? = intelligence.readText(picture)
+
     fun sources(attachment: MediaAttachment): List<VideoSource> {
         val viewed = state.value ?: return emptyList()
         return VideoSources.ladder(viewed.status, attachment, viewed.reader.capabilities.apiBase)
@@ -128,6 +148,9 @@ public fun MediaViewerRoute(
     val viewModel =
         hiltViewModel<MediaViewerViewModel, MediaViewerViewModel.Factory>(key = key.toString()) { it.create(key) }
     val post by viewModel.post.collectAsStateWithLifecycle()
+    val readsText by viewModel.readsText.collectAsStateWithLifecycle()
+    var pictureText by remember { mutableStateOf<PictureText?>(null) }
+    var reading by remember { mutableStateOf<Any?>(null) }
     val context = LocalContext.current
     val nav by rememberUpdatedState(navigation)
     val close by rememberUpdatedState(onClose)
@@ -173,6 +196,26 @@ public fun MediaViewerRoute(
                 }
             }
 
+            override val readsText: Boolean get() = readsText
+
+            override fun onReadText(attachment: MediaAttachment) {
+                val url = attachment.url ?: attachment.remoteUrl
+                if (url == null) {
+                    reading = null
+                    pictureText = PictureText.Failed
+                    return
+                }
+                val request = Any()
+                reading = request
+                pictureText = PictureText.Reading
+                scope.launch {
+                    val text = picture(context, url)?.let { viewModel.readText(it) }
+                    if (reading === request) {
+                        pictureText = text?.let { PictureText.Read(it) } ?: PictureText.Failed
+                    }
+                }
+            }
+
             override fun onCopy(attachment: MediaAttachment) {
                 val url = attachment.url ?: return
                 copyLink(context, url)
@@ -209,6 +252,18 @@ public fun MediaViewerRoute(
         }
         SnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter))
     }
+    pictureText?.let {
+        PictureTextSheet(it) {
+            reading = null
+            pictureText = null
+        }
+    }
+}
+
+/** The picture at [url] as the app's image loader has it, decoded where software can read it. */
+private suspend fun picture(context: Context, url: String): Bitmap? {
+    val request = ImageRequest.Builder(context).data(url).allowHardware(false).build()
+    return (SingletonImageLoader.get(context).execute(request) as? SuccessResult)?.image?.toBitmap()
 }
 
 /** Saving to the shared pictures folder needs storage on Android 9 and older; later it needs nothing. */

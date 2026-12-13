@@ -43,8 +43,10 @@ import social.aloha.core.ui.SwitchRow
 /**
  * The on-device features, each with its own switch and off until it is turned on. Only a build that has
  * them lists the section; a device without the language model shows alt text alone.
+ *
+ * @param readsText whether the build reads the text in pictures; without it search leaves that switch out.
  */
-internal object IntelligenceSection : SettingsSection {
+internal class IntelligenceSection(readsText: Boolean) : SettingsSection {
     override val key: String = "intelligence"
     override val order: Int = 250
     override val title: Int = R.string.settings_intelligence_title
@@ -62,7 +64,15 @@ internal object IntelligenceSection : SettingsSection {
         R.string.settings_intelligence_model_pictures,
         R.string.settings_intelligence_model,
         R.string.settings_intelligence_models,
-    )
+    ) + if (readsText) {
+        listOf(
+            R.string.settings_intelligence_picture_text,
+            R.string.settings_intelligence_picture_text_summary,
+            R.string.settings_intelligence_model_text,
+        )
+    } else {
+        emptyList()
+    }
 
     @Composable
     override fun Content() {
@@ -75,6 +85,8 @@ internal object IntelligenceSection : SettingsSection {
 internal data class IntelligenceUi(
     val choices: IntelligenceChoices = IntelligenceChoices(),
     val pictures: Boolean = false,
+    /** Whether the build reads the text in pictures. */
+    val text: Boolean = false,
     /** Whether this device runs the model; null until a switch that needs it is on, as nothing asks before. */
     val model: ModelAvailability? = null,
     val hasModel: Boolean = false,
@@ -113,6 +125,7 @@ internal class IntelligenceViewModel @Inject constructor(
             IntelligenceUi(
                 choices,
                 intelligence.describesPictures,
+                intelligence.readsText,
                 model?.availability,
                 intelligence.hasModel,
                 model?.name,
@@ -147,6 +160,14 @@ internal fun IntelligenceContent(
                 stringResource(R.string.settings_intelligence_alt_text_summary),
             )
         }
+        if (state.text) {
+            SwitchRow(
+                stringResource(R.string.settings_intelligence_picture_text),
+                state.choices.pictureText,
+                { on -> onChange { it.copy(pictureText = on) } },
+                stringResource(R.string.settings_intelligence_picture_text_summary),
+            )
+        }
         if (state.hasModel) {
             val waiting = when (state.model) {
                 ModelAvailability.NotReady -> stringResource(R.string.settings_intelligence_downloading)
@@ -177,20 +198,22 @@ internal fun IntelligenceContent(
 }
 
 /**
- * Which models the features that are on use: the open picture reader with alt-text drafts, the device's
- * language model with rewriting or summaries. Nothing while every feature is off: the details apply only
- * once one is on.
+ * Which models the features that are on use: the open picture reader with alt-text drafts, the text reader
+ * with text in pictures, the device's language model with rewriting or summaries. Nothing while every feature
+ * is off: the details apply only once one is on.
  */
 @Composable
 private fun Models(state: IntelligenceUi) {
     val pictures = stringResource(R.string.settings_intelligence_model_pictures)
         .takeIf { state.pictures && state.choices.altText }
+    val text = stringResource(R.string.settings_intelligence_model_text)
+        .takeIf { state.text && state.choices.pictureText }
     val language = when {
         !state.hasModel || !(state.choices.rewrite || state.choices.summary) -> null
         state.modelName != null -> stringResource(R.string.settings_intelligence_model_named, state.modelName)
         else -> stringResource(R.string.settings_intelligence_model)
     }
-    val lines = listOfNotNull(pictures, language)
+    val lines = listOfNotNull(pictures, text, language)
     if (lines.isEmpty()) return
     ListItem(
         supportingContent = { Text(lines.joinToString("\n")) },

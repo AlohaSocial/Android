@@ -4,6 +4,7 @@
 package social.aloha.core.intelligence
 
 import android.app.Application
+import android.graphics.Bitmap
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
 import java.util.Optional
@@ -50,6 +51,20 @@ class IntelligenceTest {
         assertFalse(none.offered)
         assertEquals(ModelAvailability.NotEligible, none.availability())
         assertEquals(Drafted.Failed, none.describe(File("p.jpg")))
+    }
+
+    @Test
+    fun `text in pictures is offered only where the build's reader runs on the device`() {
+        fun reader(runs: Boolean) = object : TextReader {
+            override val available = runs
+
+            override suspend fun read(picture: Bitmap): String? = null
+        }
+        fun reads(text: TextReader?) =
+            Intelligence(context, Optional.empty(), Optional.empty(), text = Optional.ofNullable(text)).readsText
+        assertTrue(reads(reader(runs = true)))
+        assertFalse(reads(reader(runs = false)))
+        assertFalse(reads(null))
     }
 
     @Test

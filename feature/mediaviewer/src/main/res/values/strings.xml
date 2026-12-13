@@ -26,6 +26,24 @@
     <string name="viewer_copied">Link copied</string>
     <!-- Opens the picture in the browser -->
     <string name="viewer_open_in_browser">Open in browser</string>
+    <!-- Media viewer menu: reads the words in the photo on the device, to select, copy or translate them -->
+    <string name="viewer_read_text">Text in photo</string>
+    <!-- Media viewer, text in photo sheet: its heading -->
+    <string name="viewer_text_title">Text in this photo</string>
+    <!-- Media viewer, text in photo sheet: while the device reads the photo -->
+    <string name="viewer_text_reading">Reading the text…</string>
+    <!-- Media viewer, text in photo sheet: puts all of the text on the clipboard -->
+    <string name="viewer_text_copy">Copy all</string>
+    <!-- Media viewer, text in photo sheet: hands the text to the app the phone translates with -->
+    <string name="viewer_text_translate">Translate</string>
+    <!-- Media viewer, text in photo sheet: no app on the phone takes text to translate -->
+    <string name="viewer_text_no_translator">No app on this phone translates text.</string>
+    <!-- Media viewer, text in photo sheet: the photo holds no text the device could find -->
+    <string name="viewer_text_none">This photo has no text this phone can read.</string>
+    <!-- Media viewer, text in photo sheet: the photo could not be loaded or read -->
+    <string name="viewer_text_failed">This photo’s text couldn’t be read.</string>
+    <!-- Media viewer, text in photo sheet: closes the sheet -->
+    <string name="viewer_text_close">Close</string>
     <!-- Reports the post the picture is in -->
     <string name="viewer_report">Report</string>
     <!-- Zooms into the picture -->

@@ -15,6 +15,7 @@ public data class IntelligenceChoices(
     val altText: Boolean = false,
     val rewrite: Boolean = false,
     val summary: Boolean = false,
+    val pictureText: Boolean = false,
 )
 
 /** The on-device features' switches, one each and no master switch. */
@@ -27,15 +28,21 @@ public class IntelligencePreferences(private val store: DataStore<Preferences>) 
             it[ALT_TEXT] = now.altText
             it[REWRITE] = now.rewrite
             it[SUMMARY] = now.summary
+            it[PICTURE_TEXT] = now.pictureText
         }
     }
 
-    private fun Preferences.choices() =
-        IntelligenceChoices(this[ALT_TEXT] == true, this[REWRITE] == true, this[SUMMARY] == true)
+    private fun Preferences.choices() = IntelligenceChoices(
+        this[ALT_TEXT] == true,
+        this[REWRITE] == true,
+        this[SUMMARY] == true,
+        this[PICTURE_TEXT] == true,
+    )
 
     private companion object {
         val ALT_TEXT = booleanPreferencesKey("intelligence_alt_text")
         val REWRITE = booleanPreferencesKey("intelligence_rewrite")
         val SUMMARY = booleanPreferencesKey("intelligence_summary")
+        val PICTURE_TEXT = booleanPreferencesKey("intelligence_picture_text")
     }
 }

@@ -74,7 +74,7 @@ internal abstract class SettingsModule {
         @Provides
         @ElementsIntoSet
         fun intelligence(intelligence: Intelligence): Set<SettingsSection> =
-            if (intelligence.offered) setOf(IntelligenceSection) else emptySet()
+            if (intelligence.offered) setOf(IntelligenceSection(intelligence.readsText)) else emptySet()
 
         @Provides
         @ElementsIntoSet
