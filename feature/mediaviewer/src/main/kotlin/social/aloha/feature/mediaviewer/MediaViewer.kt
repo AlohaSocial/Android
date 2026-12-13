@@ -376,6 +376,8 @@ private fun More(attachment: MediaAttachment, actions: MediaViewerActions) {
                         actions.onSaveToNextcloud(attachment)
                     }
                     ).takeIf { actions.nextcloud },
+                (R.string.viewer_read_text to { actions.onReadText(attachment) })
+                    .takeIf { actions.readsText && attachment.type == AttachmentKind.Image },
                 R.string.viewer_copy to { actions.onCopy(attachment) },
                 R.string.viewer_open_in_browser to { actions.onOpenInBrowser(attachment) },
                 R.string.viewer_report to { actions.onReport() },

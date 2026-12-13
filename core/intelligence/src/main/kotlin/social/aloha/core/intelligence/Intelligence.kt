@@ -4,6 +4,7 @@
 package social.aloha.core.intelligence
 
 import android.content.Context
+import android.graphics.Bitmap
 import androidx.annotation.StringRes
 import dagger.Binds
 import dagger.BindsOptionalOf
@@ -67,6 +68,15 @@ public interface PictureReader {
     public suspend fun observe(file: File): Observations?
 }
 
+/** Reads the text in a picture on the device, where the build can. */
+public interface TextReader {
+    /** Whether this device can run the reader; where it cannot, the feature is not offered. */
+    public val available: Boolean get() = true
+
+    /** The text [picture] holds, line by line; empty when it holds none, null when it cannot be read. */
+    public suspend fun read(picture: Bitmap): String?
+}
+
 /** What a picture shows as far as the device can tell: deliberately coarse, and people only as a count. */
 public data class Observations(val subjects: List<String> = emptyList(), val people: Int = 0) {
     val isEmpty: Boolean get() = subjects.isEmpty() && people == 0
@@ -77,7 +87,8 @@ public class PrivacyNotice(@param:StringRes public val text: Int)
 
 /**
  * The on-device features: alt text drafted from what a picture shows, in every build; a draft rewritten
- * and a thread summarised, where the build has a language model. None sends what it reads anywhere.
+ * and a thread summarised, where the build has a language model; the text in a picture read, where the build
+ * has a text reader. None sends what it reads anywhere.
  */
 @Singleton
 public class Intelligence @Inject constructor(
@@ -85,9 +96,13 @@ public class Intelligence @Inject constructor(
     private val model: Optional<LanguageModel>,
     private val reader: Optional<PictureReader>,
     private val notice: Optional<PrivacyNotice> = Optional.empty(),
+    private val text: Optional<TextReader> = Optional.empty(),
 ) {
     /** Whether the build offers any of it: the settings section and the privacy note show only then. */
-    public val offered: Boolean get() = model.isPresent || reader.isPresent
+    public val offered: Boolean get() = model.isPresent || reader.isPresent || text.isPresent
+
+    /** Whether the build reads the text in pictures, on a device its reader runs on. */
+    public val readsText: Boolean get() = text.isPresent && text.get().available
 
     public val describesPictures: Boolean get() = reader.isPresent
 
@@ -126,6 +141,9 @@ public class Intelligence @Inject constructor(
         return Drafted.Text(AltText.assemble(seen, context.resources) + altTextMark)
     }
 
+    /** The text in [picture]; empty when it holds none, null when it cannot be read or the build reads none. */
+    public suspend fun readText(picture: Bitmap): String? = text.getOrNull()?.read(picture)
+
     /** [text] rewritten in [style], its mentions, hashtags and links unchanged, and only what [fits]. */
     public suspend fun rewrite(text: String, style: RewriteStyle, limit: Int, fits: (String) -> Boolean): Drafted {
         val model = model.getOrNull() ?: return Drafted.Failed
@@ -142,7 +160,10 @@ public class Intelligence @Inject constructor(
     }
 }
 
-/** Every build reads pictures with the open reader; it binds a [LanguageModel] and [PrivacyNotice] if it has one. */
+/**
+ * Every build reads pictures with the open reader; it binds a [LanguageModel], a [TextReader] and a
+ * [PrivacyNotice] if it has them.
+ */
 @Module
 @InstallIn(SingletonComponent::class)
 internal interface IntelligenceModule {
@@ -154,6 +175,9 @@ internal interface IntelligenceModule {
 
     @BindsOptionalOf
     fun notice(): PrivacyNotice
+
+    @BindsOptionalOf
+    fun text(): TextReader
 
     @Binds
     fun pictures(open: OnDevicePictures): PictureReader

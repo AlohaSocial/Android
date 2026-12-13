@@ -152,8 +152,15 @@ class SettingsScreenshotTest {
 
     @Test
     fun intelligence() = capture("settings-intelligence") {
-        val choices = IntelligenceChoices(altText = true, rewrite = true)
-        val waiting = IntelligenceUi(choices, true, ModelAvailability.NotReady, hasModel = true, modelName = "nano-v3")
+        val choices = IntelligenceChoices(altText = true, rewrite = true, pictureText = true)
+        val waiting = IntelligenceUi(
+            choices,
+            pictures = true,
+            text = true,
+            model = ModelAvailability.NotReady,
+            hasModel = true,
+            modelName = "nano-v3",
+        )
         IntelligenceContent(waiting, onChange = {})
     }
 

@@ -28,6 +28,7 @@ import social.aloha.core.data.di.ApplicationScope
 import social.aloha.core.intelligence.Drafted
 import social.aloha.core.intelligence.LanguageModel
 import social.aloha.core.intelligence.ModelAvailability
+import social.aloha.core.intelligence.TextReader
 import social.aloha.core.model.LogArea
 import timber.log.Timber
 
@@ -120,4 +121,7 @@ internal class GeminiNano @Inject constructor(
 internal interface OnDeviceModule {
     @Binds
     fun model(nano: GeminiNano): LanguageModel
+
+    @Binds
+    fun text(reader: MlKitTextReader): TextReader
 }

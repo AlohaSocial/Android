@@ -16,6 +16,11 @@ internal interface MediaViewerActions {
     val nextcloud: Boolean get() = false
 
     fun onSaveToNextcloud(attachment: MediaAttachment) {}
+
+    /** Whether the reader turned on reading the text in pictures, which [onReadText] does. */
+    val readsText: Boolean get() = false
+
+    fun onReadText(attachment: MediaAttachment) {}
     fun onCopy(attachment: MediaAttachment)
     fun onOpenInBrowser(attachment: MediaAttachment)
     fun onReport()

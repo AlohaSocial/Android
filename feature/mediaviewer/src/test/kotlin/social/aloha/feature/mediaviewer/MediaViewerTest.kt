@@ -73,6 +73,12 @@ class MediaViewerTest {
         override fun onToggle(toggle: Toggle) {
             asked += toggle.name
         }
+
+        override var readsText: Boolean = false
+
+        override fun onReadText(attachment: MediaAttachment) {
+            asked += "text ${attachment.id}"
+        }
     }
 
     private val pictures =
@@ -133,6 +139,31 @@ class MediaViewerTest {
         compose.onNodeWithContentDescription("Like").performClick()
         compose.onNodeWithContentDescription("Reply").performClick()
         assertEquals(listOf("Favourite", "reply"), asked)
+    }
+
+    @Test
+    fun `a picture's text is offered only once the reader turned it on`() {
+        show(start = 0)
+        compose.onNodeWithContentDescription("More").performClick()
+        compose.onNodeWithText("Text in photo").assertDoesNotExist()
+        compose.onNodeWithText("Report").performClick()
+
+        actions.readsText = true
+        compose.onNodeWithContentDescription("More").performClick()
+        compose.onNodeWithText("Text in photo").performClick()
+        assertEquals(listOf("report", "text a"), asked)
+    }
+
+    @Test
+    fun pictureText() {
+        compose.enableAccessibilityChecks()
+        compose.setContent {
+            AlohaTheme(ThemeSettings(mode = ThemeMode.Light)) {
+                PictureTextContent(PictureText.Read("SURF REPORT\nWaves 2 m, wind offshore"), onDismiss = {})
+            }
+        }
+        compose.onRoot().checkAccessibility()
+        compose.onRoot().captureRoboImage("src/test/screenshots/media-viewer-text.png")
     }
 
     @Test

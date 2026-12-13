@@ -1,6 +1,6 @@
 # 10 — Intelligence
 
-Both builds translate posts and draft alt text on the device; the Play build also rewrites a draft and summarises a thread there. Written from the code.
+Both builds translate posts and draft alt text on the device; the Play build also rewrites a draft, summarises a thread and reads the text in a picture there. Written from the code.
 
 ## Principles
 
@@ -16,20 +16,21 @@ Both builds translate posts and draft alt text on the device; the Play build als
 - **What is in a picture:** EfficientNet-Lite0 (int8, Apache-2.0, bundled in `core/intelligence/src/main/assets/` with its 1,000 ImageNet labels; source and checksum in [ACKNOWLEDGEMENTS.md](../ACKNOWLEDGEMENTS.md)) on LiteRT, Google's open-source TensorFlow Lite runtime. Labels it is at least 35 % sure of, at most six.
 - **How many faces:** Android's own `android.media.FaceDetector`. A count, never whose.
 
-The rest are optional Hilt bindings (`LanguageModel`, `PrivacyNotice`), each build binding what it has:
+The rest are optional Hilt bindings (`LanguageModel`, `TextReader`, `PrivacyNotice`), each build binding what it has:
 
 | | `generic` (F-Droid) | `gplay` (Google Play) |
 |---|---|---|
 | What is in a picture, faces | Open reader | Open reader |
 | Rewrite, summaries | Not offered: they need a language model, and the only one on Android devices is Google's | Gemini Nano through ML Kit's Prompt API, run by Android's AICore service (`GeminiNano`) |
-| Google libraries | None apart from the open-source LiteRT runtime | The same, plus ML Kit's Prompt API and what it brings |
+| Text in pictures | Not offered: the readers that run on Android devices are Google's | ML Kit text recognition with its Latin model bundled in the app, nothing fetched (`MlKitTextReader`) |
+| Google libraries | None apart from the open-source LiteRT runtime | The same, plus ML Kit's Prompt API and text recognition, and what they bring |
 | Privacy statement | Its own paragraph (`app/src/generic/res/values/strings.xml`) | Its own paragraph (`app/src/gplay/res/values/strings.xml`) |
 
-Alt text is offered in every build. Rewriting and summaries need the model: on a device that cannot run it their switches say so, and while it is still fetching it they say that, turning one on starting the download. Nothing asks the device about its model before a switch that needs it is on: the Intelligence settings list the switches without asking, and rewriting and summaries ask whether the model is ready only once theirs is on, and again each time the composer or thread is back on screen (`Intelligence.ready`). Under the switches, Settings names the models in use, each only once its feature is on: the picture classifier with Draft alt text, and Gemini Nano, with the name AICore gives it (`Intelligence.modelName`), with rewriting or summaries. ML Kit does not start with the app (its start-up provider is removed from the Play manifest): it starts the first time it is asked or reads a picture (`MlKitStart`).
+Alt text is offered in every build. Rewriting and summaries need the model: on a device that cannot run it their switches say so, and while it is still fetching it they say that, turning one on starting the download. Nothing asks the device about its model before a switch that needs it is on: the Intelligence settings list the switches without asking, and rewriting and summaries ask whether the model is ready only once theirs is on, and again each time the composer or thread is back on screen (`Intelligence.ready`). Under the switches, Settings names the models in use, each only once its feature is on: the picture classifier with Draft alt text, ML Kit's text recognition with Text in photos, and Gemini Nano, with the name AICore gives it (`Intelligence.modelName`), with rewriting or summaries. ML Kit does not start with the app (its start-up provider is removed from the Play manifest): it starts the first time it is asked or reads a picture (`MlKitStart`).
 
 ## Alt-text drafts
 
-While a picture with a file on the device has no description, its card in the composer carries a sparkle that drafts one in place, and the media editor offers "Draft a description"; either reads the picture (`Intelligence.describe`, `AltText.assemble`): up to three things the classifier recognised and the number of faces, never anything about whom. Words written in a picture are not read: no open text recognition can be had from the build's repositories, and the Play build leaves out ML Kit's, whose native code would add some 39 MB. No language model sees the picture. The draft is at most 400 characters and ends with " (AI generated)"; the field shows the mark as a fixed suffix and counts it in the 1,500 characters, so a description left as drafted reaches the server with it. The writer's first edit drops the mark: the text has then been through human review and editorial control, and the person posting holds the editorial responsibility, which is where the AI Act asks for no disclosure ([EU guidance on labelling AI-generated content](https://digital-strategy.ec.europa.eu/en/policies/eu-icons-labelling-ai-generated-content), Article 50(4)). Keeping the mark on an unedited draft goes further than that minimum, so that a description nobody rewrote says where it came from. "Generated, please check" stands over a fresh draft until the writer changes it.
+While a picture with a file on the device has no description, its card in the composer carries a sparkle that drafts one in place, and the media editor offers "Draft a description"; either reads the picture (`Intelligence.describe`, `AltText.assemble`): up to three things the classifier recognised and the number of faces, never anything about whom. A draft does not read the words written in a picture: the generic build has no open text recognition to use, and the Play build reads them only for Text in photos (see Text in pictures). No language model sees the picture. The draft is at most 400 characters and ends with " (AI generated)"; the field shows the mark as a fixed suffix and counts it in the 1,500 characters, so a description left as drafted reaches the server with it. The writer's first edit drops the mark: the text has then been through human review and editorial control, and the person posting holds the editorial responsibility, which is where the AI Act asks for no disclosure ([EU guidance on labelling AI-generated content](https://digital-strategy.ec.europa.eu/en/policies/eu-icons-labelling-ai-generated-content), Article 50(4)). Keeping the mark on an unedited draft goes further than that minimum, so that a description nobody rewrote says where it came from. "Generated, please check" stands over a fresh draft until the writer changes it.
 
 The warning about media without descriptions offers "Draft descriptions": every undescribed picture in turn, with progress said as it goes, and Stop (`AltTextDrafts`). A description typed meanwhile wins. A description carrying the mark that the writer has not looked at in its editor since the composer opened is unchecked; that follows from the description itself, so a draft kept and opened again, or one the app was closed over, is unchecked again. When a batch ends, and before posting, the composer says how many are unchecked; "Check them" opens each in turn, under "Generated, please check".
 
@@ -52,6 +53,10 @@ The thread's menu offers "Translate thread" while a post in it is foreign to the
 
 `TranslationsViewModel` decides between server and device. A translation is never stored ([04-data-model.md](04-data-model.md)). A server translation is made by the server or the service it uses; the developer receives nothing ([12-store.md](12-store.md)).
 
+## Text in pictures
+
+With Text in photos on, the media viewer's menu offers "Text in photo" on a picture. The picture is taken from the app's image loader as it is shown, read on the device (`Intelligence.readText`), and the text, block by block, opens in a sheet: selectable, Copy all, and Translate, which hands it to the app the phone translates with (`Intent.ACTION_TRANSLATE`, Android 10 and later). Nothing of it is kept. A picture without text, or one that cannot be read, says so in the same sheet. The app carries ML Kit's reader for arm64, armeabi-v7a and x86_64 only, so a 32-bit x86 device is not offered the feature.
+
 ## Telemetry
 
 The app has no analytics and no crash reporting of its own ([12-store.md](12-store.md)). What the on-device features could report, build by build:
@@ -62,6 +67,7 @@ The app has no analytics and no crash reporting of its own ([12-store.md](12-sto
 | `android.media.FaceDetector` | both | the app | nothing: part of Android | none | nothing needed | nothing |
 | Platform translation (`android.view.translation`) | both | Android's system translation service | nothing from the app | none | nothing needed | Android's own settings |
 | ML Kit Prompt API (client) | `gplay` | the app | ML Kit's diagnostics and usage analytics: device maker, model, Android version and build, the app's package and version, latency, image format and size, feature version, events, error codes ([Google's disclosure](https://developers.google.com/ml-kit/android-data-disclosure)) | one per installation | removes the transport backend (`CctBackendFactory`) from the Play manifest: the uploader then has no destination and deletes what was queued, unsent ("Unknown backend …, deleting event batch", `transport-runtime` 3.1.9) | nothing |
+| ML Kit text recognition (bundled model) | `gplay` | the app | the same diagnostics as the Prompt API, through the same transport | one per installation | the same: no backend, nothing sent | nothing |
 | Wear OS Data Layer (`play-services-wearable`) | `gplay`, phone and watch | Google Play services | nothing of its own: the library registers no component and brings no data transport; the two messages that hand the watch the account in use pass through Google Play services between the reader's own phone and watch, and neither keeps them | none | sends nothing until the reader asks for the phone's account on the watch, and never as a stored data item | Google Play services' own settings |
 | Gemini Nano in AICore | `gplay` | Android's AICore service | whatever AICore reports; it is part of Android, not of the app | AICore's | nothing it can do | Android's usage and diagnostics settings |
 
