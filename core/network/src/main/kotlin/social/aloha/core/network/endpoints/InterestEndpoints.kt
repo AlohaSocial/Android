@@ -75,7 +75,10 @@ public object InterestEndpoints {
     public fun undoFewerLikeThis(statusId: String): ApiRequest<Unit> =
         unitRequest(Endpoint("api/v1/interests/less/$statusId", HttpMethod.DELETE))
 
-    /** The interests feed itself, paged by `max_id` with a `Link` header. */
+    /**
+     * The For you feed as a Mastodon list. Since Aloha Social 0.26.302 it pages by the `cursor` its `Link` header
+     * carries; an [anchor] older than a post answers an empty page there.
+     */
     public fun timeline(
         limit: Int = Paging.DEFAULT_LIMIT,
         anchor: PageAnchor = PageAnchor.Cold,
@@ -88,8 +91,8 @@ public object InterestEndpoints {
 }
 
 /**
- * The For You activity-learning consent of Aloha Social's newer recommendations. Every route answers 404
- * while the administrator has them off (`rec_v4_enabled`, off by default).
+ * The For You activity-learning consent of Aloha Social's recommendations. Every route answers 404 while the
+ * administrator has For you off (`interests`, on by default; before 0.26.302 `rec_v4_enabled`, off by default).
  */
 public object RecommendationEndpoints {
     public fun preferences(): ApiRequest<ActivityLearning> =
