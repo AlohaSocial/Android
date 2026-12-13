@@ -3,10 +3,10 @@
 # SPDX-License-Identifier: MIT
 #
 # Checks the release APKs' version codes (build-logic VersionSlots,
-# docs/12-store.md): each one is its module's form-factor slot plus
-# aloha.versionBase from gradle.properties, no two APKs of a flavour share a
-# code, and the TV app outranks the phone app, which a TV qualifying for both
-# must never be given.
+# docs/12-store.md): each one is its module's form-factor slot plus ten times
+# aloha.versionBase from gradle.properties (the ABI digit is 0 in an APK for
+# every ABI), no two APKs of a flavour share a code, and the TV app outranks
+# the phone app, which a TV qualifying for both must never be given.
 set -euo pipefail
 aapt2=$(find "${ANDROID_HOME:?ANDROID_HOME is not set}/build-tools" -name 'aapt2*' -type f | sort | tail -1)
 slot_size=100000000
@@ -26,9 +26,9 @@ for flavor in generic gplay; do
 		code=$("$aapt2" dump badging "$apk" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -1)
 		slot=$((code / slot_size))
 		echo "$flavor :$module: $code (slot $slot)"
-		want=$((expected[$module] * slot_size + base))
+		want=$((expected[$module] * slot_size + base * 10))
 		if [ "$code" -ne "$want" ]; then
-			echo "::error:::$module's $flavor APK has version code $code, not $want (slot ${expected[$module]}, aloha.versionBase $base)"
+			echo "::error:::$module's $flavor APK has version code $code, not $want (slot ${expected[$module]}, ten times aloha.versionBase $base)"
 			failed=1
 		fi
 		if [ "$slot" -ne "${expected[$module]}" ]; then

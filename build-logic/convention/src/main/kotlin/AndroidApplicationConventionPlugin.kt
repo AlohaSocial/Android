@@ -23,7 +23,9 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 defaultConfig.targetSdk = libs.version("targetSdk").toInt()
                 // one release number for every app, each in its own form-factor slot
                 val base = providers.gradleProperty("aloha.versionBase").get().toInt()
-                defaultConfig.versionCode = VersionSlots.versionCode(path, base)
+                val abi = providers.gradleProperty("aloha.abi").orNull
+                defaultConfig.versionCode = VersionSlots.versionCode(path, base, abi)
+                if (abi != null) defaultConfig.ndk.abiFilters += abi
                 defaultConfig.versionName = providers.gradleProperty("aloha.versionName").get()
                 configureFlavors(this)
                 buildTypes.getByName("release") {
