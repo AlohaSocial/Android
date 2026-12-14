@@ -18,6 +18,7 @@ import social.aloha.core.network.decoding.FlexibleIdSerializer
 import social.aloha.core.network.decoding.LenientBoolSerializer
 import social.aloha.core.network.decoding.LenientInstantSerializer
 import social.aloha.core.network.decoding.LenientIntSerializer
+import social.aloha.core.network.decoding.OptionalIntSerializer
 import social.aloha.core.network.decoding.OrNullSerializer
 
 @Serializable
@@ -29,6 +30,8 @@ internal data class PreferencesDto(
     @SerialName("reading:expand:media") val expandMedia: String? = null,
     @SerialName("reading:expand:spoilers") @Serializable(with = LenientBoolSerializer::class)
     val expandSpoilers: Boolean = false,
+    @SerialName("wellbeing:break_reminder_minutes") @Serializable(with = OptionalIntSerializer::class)
+    val breakReminderMinutes: Int? = null,
 )
 
 /**
@@ -77,6 +80,7 @@ internal fun PreferencesDto.toDomain(): Preferences = Preferences(
     defaultLanguage = defaultLanguage,
     expandMedia = expandMedia?.let(SensitiveMediaPolicy::fromWire),
     expandSpoilers = expandSpoilers,
+    breakReminderMinutes = breakReminderMinutes,
 )
 
 internal fun NotificationPolicyDto.toDomain(): NotificationPolicy = NotificationPolicy(

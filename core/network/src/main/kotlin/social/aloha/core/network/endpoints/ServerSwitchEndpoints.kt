@@ -12,6 +12,7 @@ import social.aloha.core.network.Body
 import social.aloha.core.network.Endpoint
 import social.aloha.core.network.HttpMethod
 import social.aloha.core.network.QueryItem
+import social.aloha.core.network.decoding.OptionalIntSerializer
 import social.aloha.core.network.dto.NotificationDeliveryDto
 import social.aloha.core.network.dto.SocialBackupDto
 import social.aloha.core.network.dto.deliveryJson
@@ -27,6 +28,9 @@ internal data class DirectMessagesDto(val from: String? = null)
 @Serializable
 internal data class EnabledSwitchDto(val enabled: Boolean = false)
 
+@Serializable
+internal data class BreakReminderDto(@Serializable(with = OptionalIntSerializer::class) val minutes: Int? = null)
+
 /** The switches Aloha Social keeps for a reader on the server, each answering with its state. */
 public object ServerSwitchEndpoints {
     private const val AI_CONTENT = "api/v1/social/ai_content"
@@ -34,6 +38,7 @@ public object ServerSwitchEndpoints {
     private const val FILES_COMMENTS = "api/v1/social/files_comments"
     private const val DELIVERY = "api/v1/social/notification_delivery"
     private const val BACKUP = "api/v1/social/backup"
+    private const val BREAK_REMINDER = "api/v1/social/break_reminder"
 
     /** Whether the server leaves out every post that says it was made with AI. */
     public fun aiContentHidden(): ApiRequest<Boolean> =
@@ -88,6 +93,19 @@ public object ServerSwitchEndpoints {
     /** Queues one backup now, whether or not backups are on; answers the state with it running. */
     public fun runBackup(): ApiRequest<SocialBackup> =
         request(Endpoint("$BACKUP/run", HttpMethod.POST), SocialBackupDto.serializer()) { it.toDomain() }
+
+    /**
+     * After how many minutes of continuous use the reader wants a break suggested, 0 for never; null for an
+     * answer without a number. Aloha Social only: 404 elsewhere.
+     */
+    public fun breakReminder(): ApiRequest<Int?> =
+        request(Endpoint(BREAK_REMINDER), BreakReminderDto.serializer()) { it.minutes }
+
+    /** Keeps [minutes] as the reader's break reminder, `{"minutes": N}`; answers what the server kept. */
+    public fun setBreakReminder(minutes: Int): ApiRequest<Int?> = request(
+        Endpoint(BREAK_REMINDER, HttpMethod.PATCH, body = Body.Json("""{"minutes":$minutes}""")),
+        BreakReminderDto.serializer(),
+    ) { it.minutes }
 
     /** When the server raises the reader's Nextcloud notifications. */
     public fun notificationDelivery(): ApiRequest<NotificationDelivery> =

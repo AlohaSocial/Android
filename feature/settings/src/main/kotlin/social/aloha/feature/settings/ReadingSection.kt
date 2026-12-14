@@ -85,13 +85,20 @@ internal object ReadingSection : SettingsSection {
         R.string.reading_reveal_author,
         R.string.reading_reveal_everyone,
         R.string.reading_text_size,
+        R.string.break_reminder_setting,
+        R.string.break_reminder_setting_summary,
     )
 
     @Composable
     override fun Content() {
         val viewModel: ReadingViewModel = hiltViewModel()
         val style by viewModel.style.collectAsStateWithLifecycle()
-        ReadingContent(style, viewModel::change)
+        val breaks: BreakReminderSettingViewModel = hiltViewModel()
+        val breakReminder by breaks.state.collectAsStateWithLifecycle()
+        Column {
+            ReadingContent(style, viewModel::change)
+            BreakReminderRows(breakReminder, breaks::choose)
+        }
     }
 }
 

@@ -1050,4 +1050,23 @@
         <item quantity="one">%d account</item>
         <item quantity="other">%d accounts</item>
     </plurals>
+    <!-- Reading setting: the heading of the choice of how long the app is used before it suggests a break -->
+    <string name="break_reminder_setting">Break reminder</string>
+    <!-- Under the break reminder choices: what the setting does -->
+    <string name="break_reminder_setting_summary">Suggest a break after this long without one. You can always dismiss it and keep scrolling.</string>
+    <!-- Under the break reminder choices, when the server did not take a new length; the old one is shown again -->
+    <string name="break_reminder_setting_failed">Your server didn’t take the change. Try again later.</string>
+    <!-- Break reminder choice: never suggest a break -->
+    <string name="break_reminder_off">Off</string>
+    <!-- Break reminder choice: suggest a break after an hour of use -->
+    <string name="break_reminder_one_hour">1 hour</string>
+    <!-- Break reminder choice: suggest a break after an hour and a half (90 minutes) of use -->
+    <string name="break_reminder_hour_and_a_half">1.5 hours</string>
+    <!-- Break reminder choice: suggest a break after two hours of use -->
+    <string name="break_reminder_two_hours">2 hours</string>
+    <!-- Break reminder choice: suggest a break after this many minutes of use. %d: the minutes -->
+    <plurals name="break_reminder_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
 </resources>

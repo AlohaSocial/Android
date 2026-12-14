@@ -150,6 +150,12 @@ class SettingsScreenshotTest {
         ReadingContent(ReadingStyle(compact = true, showCounts = false), onChange = {})
     }
 
+    /** A length set elsewhere joins the usual ones, and a refused change says so. */
+    @Test
+    fun breakReminder() = capture("settings-break-reminder") {
+        BreakReminderRows(BreakReminderState(minutes = 20, failed = true), onChoose = {})
+    }
+
     @Test
     fun sound() = capture("settings-sound") { SoundContent(ReadingStyle(), onChange = {}, onNotificationSounds = {}) }
 

@@ -288,7 +288,9 @@ private val NOTIFICATIONS = TopLevelDestination(
  * Navigation 3 display. From medium widths the display is list-detail: a
  * destination stays on the left while the post, profile or list it opened reads
  * on the right; on a phone each takes the screen in turn. [home] draws the home
- * destination; destinations not yet built are placeholders.
+ * destination; destinations not yet built are placeholders. [onEditing] hears
+ * whether something in progress is open: a draft, a new message, a report, the
+ * profile or a filter being edited, or a picture in the viewer.
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
@@ -315,6 +317,7 @@ fun AlohaApp(
     paletteRequests: Flow<Unit> = emptyFlow(),
     accounts: List<SwitcherAccount> = emptyList(),
     onSwitchAccount: (String) -> Unit = {},
+    onEditing: (Boolean) -> Unit = {},
 ) {
     val backStack = rememberNavBackStack(HomeKey)
     var palette by rememberSaveable { mutableStateOf(false) }
@@ -338,6 +341,7 @@ fun AlohaApp(
     val canOpenWindows by rememberUpdatedState(canOpenWindows())
     // the media viewer lies over the whole shell, so dragging a picture away shows what was under it
     var viewing by rememberSaveable(stateSaver = ViewingSaver) { mutableStateOf<MediaViewerKey?>(null) }
+    ReportEditing(backStack, viewing != null, onEditing)
     val statusNavigation = remember(backStack, readerId) {
         object : ThreadNavigation, ProfileNavigation {
             override fun openThread(statusId: String, history: Boolean) {

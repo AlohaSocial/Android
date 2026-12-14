@@ -4,6 +4,7 @@
 package social.aloha.android
 
 import android.widget.Toast
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,13 +20,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -58,50 +62,70 @@ fun AlohaRoot(viewModel: AppViewModel = hiltViewModel()) {
 
         // a switch starts the shell afresh for that account: its own back stack, painted from its cache
         is AppSession.SignedIn -> key(current.accountId) {
-            Column {
-                if (current.needsReauth) ReauthBanner(current.handle, onSignInAgain = viewModel::signInAgain)
-                val pending by viewModel.pendingLink.collectAsStateWithLifecycle()
-                val destination by viewModel.pendingDestination.collectAsStateWithLifecycle()
-                val unread by viewModel.unreadNotifications.collectAsStateWithLifecycle()
-                val modes by viewModel.modes.collectAsStateWithLifecycle()
-                val sharing by viewModel.pendingShare.collectAsStateWithLifecycle()
-                val switcher by viewModel.switcher.collectAsStateWithLifecycle()
-                val all by viewModel.showingAll.collectAsStateWithLifecycle()
-                val translations: TranslationsViewModel = hiltViewModel(key = "translations-${current.accountId}")
-                val media: MediaPolicyViewModel = hiltViewModel()
-                val policy by media.policy.collectAsStateWithLifecycle()
-                CompositionLocalProvider(
-                    LocalStatusTranslations provides translations,
-                    LocalSensitiveMediaPolicy provides policy,
-                    LocalActAs provides rememberActAs(viewModel.switcher),
-                ) {
-                    AlohaApp(
-                        readerId = current.accountId,
-                        serverAccountId = current.serverAccountId,
-                        nextcloudSocial = switcher.firstOrNull { it.id == current.accountId }?.nextcloudSocial == true,
-                        pendingLink = pending,
-                        onPendingLinkTaken = viewModel::externalHandled,
-                        // only the shell of the account it belongs to takes it, not the one switched away from
-                        pendingDestination = destination?.takeIf { it.first == current.accountId }?.second,
-                        onPendingDestinationTaken = viewModel::destinationHandled,
-                        unreadNotifications = unread,
-                        resolveLink = viewModel::destination,
-                        accountButton = { links -> AccountSwitcher(viewModel, links) },
-                        modes = modes,
-                        allAccounts = all,
-                        paletteRequests = viewModel.paletteRequests,
-                        accounts = switcher,
-                        onSwitchAccount = viewModel::switchTo,
-                    )
-                    sharing?.let { content ->
-                        AccountPicker(
-                            stringResource(R.string.accounts_choose),
-                            switcher.map { AccountChoice(it.id, it.displayName, it.handle, it.avatarUrl, it.unread) },
-                            onPick = { viewModel.share(content, it.id) },
-                            onDismiss = { viewModel.share(null) },
-                        )
-                    }
-                }
+            var editing by remember { mutableStateOf(false) }
+            val breaks: BreakReminderViewModel = hiltViewModel()
+            val breakMinutes = rememberBreakReminder(editing, breaks)
+            // while the break reminder shows, what is beneath it is out of reach of accessibility services too
+            val beneath = if (breakMinutes != null) Modifier.clearAndSetSemantics {} else Modifier
+            Box {
+                Shell(current, viewModel, onEditing = { editing = it }, modifier = beneath)
+                BreakReminderOverlay(breakMinutes, onDismiss = breaks::dismiss)
+            }
+        }
+    }
+}
+
+/** The signed-in shell of [current]'s account, with its banner and the sheets it may ask for. */
+@Composable
+private fun Shell(
+    current: AppSession.SignedIn,
+    viewModel: AppViewModel,
+    onEditing: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier) {
+        if (current.needsReauth) ReauthBanner(current.handle, onSignInAgain = viewModel::signInAgain)
+        val pending by viewModel.pendingLink.collectAsStateWithLifecycle()
+        val destination by viewModel.pendingDestination.collectAsStateWithLifecycle()
+        val unread by viewModel.unreadNotifications.collectAsStateWithLifecycle()
+        val modes by viewModel.modes.collectAsStateWithLifecycle()
+        val sharing by viewModel.pendingShare.collectAsStateWithLifecycle()
+        val switcher by viewModel.switcher.collectAsStateWithLifecycle()
+        val all by viewModel.showingAll.collectAsStateWithLifecycle()
+        val translations: TranslationsViewModel = hiltViewModel(key = "translations-${current.accountId}")
+        val media: MediaPolicyViewModel = hiltViewModel()
+        val policy by media.policy.collectAsStateWithLifecycle()
+        CompositionLocalProvider(
+            LocalStatusTranslations provides translations,
+            LocalSensitiveMediaPolicy provides policy,
+            LocalActAs provides rememberActAs(viewModel.switcher),
+        ) {
+            AlohaApp(
+                readerId = current.accountId,
+                serverAccountId = current.serverAccountId,
+                nextcloudSocial = switcher.firstOrNull { it.id == current.accountId }?.nextcloudSocial == true,
+                pendingLink = pending,
+                onPendingLinkTaken = viewModel::externalHandled,
+                // only the shell of the account it belongs to takes it, not the one switched away from
+                pendingDestination = destination?.takeIf { it.first == current.accountId }?.second,
+                onPendingDestinationTaken = viewModel::destinationHandled,
+                unreadNotifications = unread,
+                resolveLink = viewModel::destination,
+                accountButton = { links -> AccountSwitcher(viewModel, links) },
+                modes = modes,
+                allAccounts = all,
+                paletteRequests = viewModel.paletteRequests,
+                accounts = switcher,
+                onSwitchAccount = viewModel::switchTo,
+                onEditing = onEditing,
+            )
+            sharing?.let { content ->
+                AccountPicker(
+                    stringResource(R.string.accounts_choose),
+                    switcher.map { AccountChoice(it.id, it.displayName, it.handle, it.avatarUrl, it.unread) },
+                    onPick = { viewModel.share(content, it.id) },
+                    onDismiss = { viewModel.share(null) },
+                )
             }
         }
     }

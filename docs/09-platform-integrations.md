@@ -62,3 +62,12 @@ Settings, Privacy turns on a lock (`app/.../AppLock.kt`, `AppLockSettings`):
 - *Lock again after* chooses when it asks again: on leaving the app, or after 1, 5 or 15 minutes or an hour away.
 - While the lock is on, the window is `FLAG_SECURE`: the app is hidden in Recents and from screenshots and screen recording. The Mentions and Latest posts widgets show nothing, and notifications carry no actions.
 - The lock guards the screen. It does not encrypt anything with the person's authentication: background work must still read the tokens.
+
+## Break reminder
+
+After a long stretch of continuous use a calm full-screen notice suggests a break (`app/.../BreakReminder.kt`, `BreakReminderScreen.kt`, the count in `:core:model`'s `BreakReminderClock`). The same contract holds on the web, Apple and desktop clients:
+
+- The length is each person's own choice, per account, in Settings, Reading, *Break reminder*: Off, 15, 30 or 45 minutes, 1, 1.5 or 2 hours, 30 minutes until they choose; a length set elsewhere shows as one more choice. On Aloha Social the server keeps it (`wellbeing:break_reminder_minutes` in `/api/v1/preferences`, changed with `PATCH /api/v1/social/break_reminder`, see [02-server-api.md](02-server-api.md)), read again on launch, on each switch of account and when Settings opens; a change shows at once and goes back, with a line saying so, if the server refuses it. Any other server keeps none (no key, a 404), and the device keeps it (`BreakReminderSetting`, `AccountSettingsStore`).
+- Time counts while a signed-in shell's activity is resumed and the app is unlocked; never during sign-in. Ten minutes or more away in one go start the count again. The count and the last time in sight are kept in the app's preferences, so reopening the app soon after keeps it. A new length applies at once to the time already counted: a shorter one already passed shows the notice, Off hides it.
+- At the limit the notice covers the shell, the count held while it shows. "Keep scrolling" or the back gesture closes it and starts a fresh count. While a draft, report, profile edit, new message, filter or the media viewer is open it waits until that closes.
+- No sound, vibration or notification, and nothing while the app is away.
