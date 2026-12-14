@@ -179,6 +179,7 @@ composer. See [07-composer.md](07-composer.md) §6.
 |---|---|
 | `GET /api/v1/preferences` | `reading:expand:media` is real here, with PeerTube's three NSFW policies under Mastodon's names: `show_all` (display), `default` (blur, blurhash showing, one press away), `hide_all` (not drawn at all — opening the post is what it takes). Also `posting:default:visibility`, `:sensitive`, `:language`. |
 | `PUT /api/v1/preferences` | **Nextcloud extension.** Body `expand_media` (`expandMedia` up to 0.24.1, the released versions, so the app sends both) ∈ `show_all` \| `default` \| `hide_all` \| `''`. `''` means "follow the instance default" and is distinct from picking today's default. Anything else is a **422**. Answers the effective policy, the `choice`, and the `instance` default. |
+| `GET`/`PATCH /api/v1/social/break_reminder` | **Aloha Social extension**, from the server's break reminder change of 2026-12-14 (read from the shared contract, not yet checked live): the person's own break reminder, `{"minutes": N}`, 0 for off, 30 until they choose; `PATCH` takes the same JSON body, 0 to 1440, anything else a 422, and answers what it kept. `GET /api/v1/preferences` carries it as `wellbeing:break_reminder_minutes`. 404 on other servers, where the app keeps the length on the device. |
 | `GET /api/v1/social/feed_preferences` | **Aloha Social extension**, after 0.26.278, probed (404 before): `{"hide_replies": bool}`, see *Reply hiding* above; the app ignores that field. From 0.26.279 (read from source, `FeedDisplayService`) also `"thread_sort"`, read-only: `oldest` (the default), `newest`, `most-likes` or `random`, the reader's Bluesky `threadViewPref`, by which `/statuses/{id}/context` orders the replies to each post (`random` differs on every read). The thread asks it once per account (`ThreadRepository.threadOrder`), of Nextcloud Social only. |
 
 The app must read this before showing any timeline and must honour all three
@@ -259,7 +260,6 @@ thinking they are needed.
 | Video upload | 2048 MB default | `configuration.media_attachments.video_size_limit` |
 | Allowed MIME types | server-stated | `configuration.media_attachments.supported_mime_types` |
 | Poll options / length / expiry | server-stated | `configuration.polls.*` |
-| Break reminder | 30 minutes default, 0 = off | `configuration.wellbeing.break_reminder_minutes` (Aloha Social only; absent elsewhere, which means 30) |
 | Page size | default 20, **capped at 50** | — |
 | Blocks/mutes page size | default 40 | — |
 

@@ -147,7 +147,6 @@ internal fun InstanceV2Dto.toDomain(): InstanceDescription = InstanceDescription
     limits = configuration.toLimits(),
     localFeed = configuration?.timelinesAccess?.liveFeeds?.local.readable(),
     federatedFeed = configuration?.timelinesAccess?.liveFeeds?.remote.readable(),
-    breakReminderMinutes = configuration.breakReminderMinutes(),
 )
 
 internal fun InstanceV1Dto.toDomain(): InstanceDescription = InstanceDescription(
@@ -170,7 +169,6 @@ internal fun InstanceV1Dto.toDomain(): InstanceDescription = InstanceDescription
     vapidKey = configuration?.vapid?.publicKey,
     translationEnabled = configuration?.translation?.enabled ?: false,
     limits = configuration.toLimits(),
-    breakReminderMinutes = configuration.breakReminderMinutes(),
 )
 
 internal fun InstanceRuleDto.toDomain(): InstanceRule = InstanceRule(id, text, hint)

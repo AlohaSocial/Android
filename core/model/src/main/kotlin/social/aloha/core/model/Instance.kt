@@ -19,9 +19,6 @@ import kotlinx.serialization.Serializable
  *   always from v1. Aloha Social after 0.26.299 names its `/signup` while the sign-up is open.
  * @property apiVersions `{"mastodon": 3}` on a 4.3-compatible server, read instead of a version string
  *   that says nothing on a fork.
- * @property breakReminderMinutes Aloha Social's `configuration.wellbeing.break_reminder_minutes`: after how
- *   many minutes of continuous use the app suggests a break, 0 or less for never;
- *   [BreakReminderClock.DEFAULT_MINUTES] where the server names none, as Mastodon does.
  */
 @Serializable
 public data class InstanceDescription(
@@ -49,7 +46,6 @@ public data class InstanceDescription(
     val limits: ServerLimits = ServerLimits.MastodonDefaults,
     val localFeed: Boolean = true,
     val federatedFeed: Boolean = true,
-    val breakReminderMinutes: Int = BreakReminderClock.DEFAULT_MINUTES,
 ) {
     /** The Mastodon API generation this server implements, where it says. */
     val mastodonApiVersion: Int? get() = apiVersions["mastodon"]

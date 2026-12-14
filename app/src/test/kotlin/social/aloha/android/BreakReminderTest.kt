@@ -93,7 +93,7 @@ class BreakReminderTest {
     }
 
     @Test
-    fun `a limit of 0 never shows it, and the server's change applies at once`() = runTest {
+    fun `a limit of 0 never shows it, and turning it on applies at once`() = runTest {
         limit.value = 0
         val reminder = reminder()
         reminder.inSight(true)
@@ -102,6 +102,27 @@ class BreakReminderTest {
         limit.value = 1
         pass(2)
         assertEquals(1, reminder.reminder.value)
+    }
+
+    @Test
+    fun `a new limit applies at once, keeping the time counted`() = runTest {
+        val reminder = reminder()
+        reminder.inSight(true)
+        pass(20)
+        // lowered below the 20 minutes counted: shows at once
+        limit.value = 15
+        runCurrent()
+        assertEquals(15, reminder.reminder.value)
+        // off: gone
+        limit.value = 0
+        runCurrent()
+        assertNull(reminder.reminder.value)
+        // raised: the same 20 minutes count towards it
+        limit.value = 45
+        pass(24)
+        assertNull(reminder.reminder.value)
+        pass(2)
+        assertEquals(45, reminder.reminder.value)
     }
 
     @Test

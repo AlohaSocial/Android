@@ -19,7 +19,7 @@ Every database exports its schema to `core/database/schemas/`, one JSON file per
 | Store | File | Holds | Scope |
 |---|---|---|---|
 | `AppPreferences`, `ReadingPreferences`, `ModePreferences`, `AppLockPreferences` | `files/datastore/app.preferences_pb`, one Preferences DataStore read through four classes | The active account, swipe actions, composer defaults, theme, reading and media choices, modes, quiet hours, sync on Wi-Fi only, which accounts push, the app lock and its timeout, the accepted terms version, the break reminder's count (`BreakReminderPreferences`) | App-wide |
-| `AccountSettingsStore` | `files/datastore/account_settings.json` | Per account: boosts and replies shown, the timeline sources per mode, recent hashtags, searches and file paths, tag groups, the "accounts I don't follow" switch, poll frequency | Per account; removed with the account |
+| `AccountSettingsStore` | `files/datastore/account_settings.json` | Per account: boosts and replies shown, the timeline sources per mode, recent hashtags, searches and file paths, tag groups, the "accounts I don't follow" switch, poll frequency, the break reminder's length (as the server last said where Aloha Social keeps it) | Per account; removed with the account |
 | `WidgetFeedStore` | `noBackupFilesDir/widget_feed.json` | What the widgets show: unread counts and the newest mentions | Per account |
 | `TokenVault` | `files/vault/secrets.bin`, encrypted by `KeystoreCipher` | Tokens, app passwords, client secrets, the sign-in in flight; see [03-auth-and-accounts.md](03-auth-and-accounts.md) | Per account and host |
 | `UserTrustStore`, client certificate aliases | `noBackupFilesDir/tls/` | Certificates trusted for one host, and the KeyChain alias chosen per host | Per host |

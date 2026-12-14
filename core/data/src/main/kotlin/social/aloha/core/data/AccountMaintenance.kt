@@ -20,9 +20,8 @@ import social.aloha.core.network.probe.ServerProbe
  * Keeps what the app knows about each server current. Once per launch every account's API base is
  * asked for its instance; one that stopped answering is probed for anew, at most once an hour per
  * host, because an administrator may have added or removed the rewrite rules. Capabilities are
- * detected again when they are older than a day or the base moved; the break reminder's limit is taken
- * from every answer, so an administrator's change reaches the app on its next launch. Accounts that need a
- * new sign-in are left alone.
+ * detected again when they are older than a day or the base moved. Accounts that need a new sign-in
+ * are left alone.
  */
 @Singleton
 public class AccountMaintenance @Inject constructor(
@@ -43,15 +42,6 @@ public class AccountMaintenance @Inject constructor(
         when {
             answering == null -> findAgain(account, current)
             account.capabilities.isStale(clock.instant()) -> detect(account, current, answering)
-            else -> keepBreakReminder(account.id, answering.breakReminderMinutes)
-        }
-    }
-
-    // read again after the request, so a capability latched meanwhile is kept
-    private suspend fun keepBreakReminder(id: String, minutes: Int) {
-        val stored = accounts.byId(id)?.capabilities ?: return
-        if (stored.breakReminderMinutes != minutes) {
-            accounts.updateCapabilities(id, stored.copy(breakReminderMinutes = minutes))
         }
     }
 

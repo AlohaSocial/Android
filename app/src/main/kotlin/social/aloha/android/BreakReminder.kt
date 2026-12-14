@@ -10,6 +10,7 @@ import java.time.Duration
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,19 +19,24 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import social.aloha.core.data.AccountRepository
 import social.aloha.core.data.di.ApplicationScope
+import social.aloha.core.data.wellbeing.BreakReminderSetting
 import social.aloha.core.datastore.BreakReminderPreferences
 import social.aloha.core.model.BreakReminderClock
 
 /**
- * When to suggest a break: after the limit the active account's server sets
- * (`configuration.wellbeing.break_reminder_minutes`, 30 where it names none, never where it is 0) of
- * continuous use. Time counts while a signed-in account's shell is in sight, resumed and unlocked
- * ([inSight]); ten minutes away in one go start the count again, also across launches, as
+ * When to suggest a break: after the limit the reader chose for the active account
+ * ([BreakReminderSetting]: 30 minutes until they choose, never where it is 0) of continuous use; a new
+ * limit applies at once to the time already counted. Time counts while a signed-in account's shell is in
+ * sight, resumed and unlocked ([inSight]); ten minutes away in one go start the count again, also across launches, as
  * [BreakReminderClock] keeps it. While the reminder is due the count is held, and dismissing it
  * ([dismiss]) starts a fresh one. Nothing is shown, sounded or sent while the app is away.
  */
@@ -44,11 +50,17 @@ class BreakReminder internal constructor(
 ) {
     @Inject constructor(
         accounts: AccountRepository,
+        setting: BreakReminderSetting,
         lock: AppLock,
         store: BreakReminderPreferences,
         clock: Clock,
         @ApplicationScope scope: CoroutineScope,
-    ) : this(accounts.activeAccount.map { it?.capabilities?.breakReminderMinutes }, lock.locked, store, clock, scope)
+    ) : this(accounts.limitMinutes(setting), lock.locked, store, clock, scope) {
+        // the server's value read on launch and on each switch of account; Settings reads it again
+        scope.launch {
+            accounts.activeAccount.filterNotNull().distinctUntilChangedBy { it.id }.collect { setting.refresh(it) }
+        }
+    }
 
     private val shells = MutableStateFlow(0)
     private val dismissals = MutableStateFlow(0)
@@ -130,6 +142,13 @@ class BreakReminder internal constructor(
         val SAVE_EVERY: Duration = Duration.ofMinutes(1)
     }
 }
+
+/** The active account's break reminder limit in minutes as it changes; null without an account. */
+@OptIn(ExperimentalCoroutinesApi::class)
+private fun AccountRepository.limitMinutes(setting: BreakReminderSetting): Flow<Int?> =
+    activeAccount.map { it?.id }.distinctUntilChanged().flatMapLatest { id ->
+        id?.let(setting::minutes) ?: flowOf(null)
+    }
 
 /** The break reminder as one signed-in shell sees it. */
 @HiltViewModel

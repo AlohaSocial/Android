@@ -5,14 +5,11 @@ package social.aloha.core.model
 
 import java.time.Duration
 import java.time.Instant
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-
-private val lenient = Json { ignoreUnknownKeys = true }
 
 class BreakReminderClockTest {
     private var now = Instant.parse("2026-12-14T09:00:00Z")
@@ -77,11 +74,16 @@ class BreakReminderClockTest {
     }
 
     @Test
-    fun `capabilities stored before the limit existed, as from a Mastodon server, read as 30 minutes`() {
-        val stored = """{"apiBase":"https://mastodon.example/","softwareName":"mastodon"}"""
-        val capabilities = lenient.decodeFromString(ServerCapabilities.serializer(), stored)
-        assertEquals(30, capabilities.breakReminderMinutes)
-        assertEquals(30, InstanceDescription(domain = "mastodon.example").breakReminderMinutes)
+    fun `a new limit applies at once to the time already counted`() {
+        val clock = clock()
+        clock.foreground()
+        pass(20)
+        // lowered below what is counted: due straight away
+        assertTrue(clock.isDue(15))
+        // raised: the same 20 minutes count towards it
+        assertEquals(Duration.ofMinutes(25), clock.untilDue(45))
+        pass(25)
+        assertTrue(clock.isDue(45))
     }
 
     @Test

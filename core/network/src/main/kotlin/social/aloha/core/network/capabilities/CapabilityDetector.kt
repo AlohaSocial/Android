@@ -95,7 +95,6 @@ public class CapabilityDetector internal constructor(executor: RequestExecutor, 
             localFeed = instance.localFeed,
             federatedFeed = instance.federatedFeed,
             theme = found.theme,
-            breakReminderMinutes = instance.breakReminderMinutes,
             detectedAt = now(),
             format = ServerCapabilities.CURRENT_FORMAT,
         )
