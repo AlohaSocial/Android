@@ -259,6 +259,7 @@ thinking they are needed.
 | Video upload | 2048 MB default | `configuration.media_attachments.video_size_limit` |
 | Allowed MIME types | server-stated | `configuration.media_attachments.supported_mime_types` |
 | Poll options / length / expiry | server-stated | `configuration.polls.*` |
+| Break reminder | 30 minutes default, 0 = off | `configuration.wellbeing.break_reminder_minutes` (Aloha Social only; absent elsewhere, which means 30) |
 | Page size | default 20, **capped at 50** | — |
 | Blocks/mutes page size | default 40 | — |
 

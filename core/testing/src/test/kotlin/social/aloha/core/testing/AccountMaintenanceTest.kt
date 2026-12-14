@@ -107,4 +107,24 @@ class AccountMaintenanceTest {
         // only the instance was asked for
         assertEquals(before + 1, mock.requests.size)
     }
+
+    @Test
+    fun `the break reminder's limit is taken from each answer, however fresh the capabilities`() = runBlocking {
+        signedInAt(mock.apiBase.toString(), Instant.now())
+        // the captured instance predates the limit: the default holds
+        maintenance.checkAll()
+        assertEquals(30, accounts.all().single().capabilities.breakReminderMinutes)
+        mock.pin("GET", "/api/v2/instance", 200, instance(minutes = 45))
+        maintenance.checkAll()
+        assertEquals(45, accounts.all().single().capabilities.breakReminderMinutes)
+        mock.pin("GET", "/api/v2/instance", 200, instance(minutes = 0))
+        maintenance.checkAll()
+        val capabilities = accounts.all().single().capabilities
+        assertEquals(0, capabilities.breakReminderMinutes)
+        // nothing else was touched
+        assertEquals(mock.apiBase.toString(), capabilities.apiBase)
+    }
+
+    private fun instance(minutes: Int) =
+        """{"domain":"${mock.origin.host}","configuration":{"wellbeing":{"break_reminder_minutes":$minutes}}}"""
 }

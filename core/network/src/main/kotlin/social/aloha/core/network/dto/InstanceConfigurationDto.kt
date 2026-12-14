@@ -6,6 +6,7 @@ package social.aloha.core.network.dto
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import social.aloha.core.model.BreakReminderClock
 import social.aloha.core.model.ServerLimits
 import social.aloha.core.network.decoding.LenientBoolSerializer
 import social.aloha.core.network.decoding.LenientUrlSerializer
@@ -29,6 +30,17 @@ internal data class InstanceConfigurationDto(
     @Serializable(with = VapidOrNull::class) val vapid: VapidDto? = null,
     @SerialName("timelines_access") @Serializable(with = TimelinesAccessOrNull::class)
     val timelinesAccess: TimelinesAccessDto? = null,
+    @Serializable(with = WellbeingOrNull::class) val wellbeing: WellbeingConfigDto? = null,
+)
+
+/**
+ * Aloha Social's `wellbeing` block, in v1 and v2 alike: after how many minutes of continuous use the app
+ * suggests a break, 0 for never. Mastodon sends no such block.
+ */
+@Serializable
+internal data class WellbeingConfigDto(
+    @SerialName("break_reminder_minutes") @Serializable(with = OptionalIntSerializer::class)
+    val breakReminderMinutes: Int? = null,
 )
 
 /**
@@ -122,6 +134,13 @@ internal object FeedAccessOrNull : KSerializer<FeedAccessDto?> by OrNullSerializ
 
 /** A feed a signed-in reader cannot read is `disabled`; anything else, or nothing said, is readable. */
 internal fun String?.readable(): Boolean = this != "disabled"
+
+internal object WellbeingOrNull : KSerializer<WellbeingConfigDto?> by
+OrNullSerializer(WellbeingConfigDto.serializer())
+
+/** The break reminder's limit in minutes, the default where the server names none. */
+internal fun InstanceConfigurationDto?.breakReminderMinutes(): Int =
+    this?.wellbeing?.breakReminderMinutes ?: BreakReminderClock.DEFAULT_MINUTES
 
 internal object VapidOrNull : KSerializer<VapidDto?> by OrNullSerializer(VapidDto.serializer())
 
