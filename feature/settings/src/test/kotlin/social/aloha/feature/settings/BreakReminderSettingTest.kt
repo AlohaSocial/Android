@@ -8,6 +8,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -39,8 +40,9 @@ class BreakReminderSettingTest {
 
     private val fixture = SignedInFixture(ApplicationProvider.getApplicationContext<Context>())
     private val store = ViewModelStore()
-    private var refuse = false
-    private var kept = 45
+    @Volatile private var refuse = false
+
+    @Volatile private var kept = 45
 
     private val server = MockWebServer().apply {
         dispatcher = object : Dispatcher() {
@@ -69,12 +71,17 @@ class BreakReminderSettingTest {
         server.close()
     }
 
+    private val settings = AccountSettingsStore(InMemoryDataStore(emptyMap<String, AccountSettings>()))
+    private val setting = BreakReminderSetting(fixture.clients, settings)
+    private var readerId = ""
+
     private fun open(): BreakReminderSettingViewModel = runBlocking {
         val base = server.url("/")
-        fixture.signIn(base, ServerCapabilities.minimal(base.toString()).copy(softwareName = "nextcloud-social"))
-        val settings = AccountSettingsStore(InMemoryDataStore(emptyMap<String, AccountSettings>()))
-        BreakReminderSettingViewModel(fixture.accounts, BreakReminderSetting(fixture.clients, settings))
-            .also { store.put("break-reminder", it) }
+        readerId = fixture.signIn(
+            base,
+            ServerCapabilities.minimal(base.toString()).copy(softwareName = "nextcloud-social"),
+        ).id
+        BreakReminderSettingViewModel(fixture.accounts, setting).also { store.put("break-reminder", it) }
     }
 
     @Test
@@ -91,8 +98,10 @@ class BreakReminderSettingTest {
         withTimeout(WAIT_MILLIS) { viewModel.state.first { it.minutes == 45 } }
         viewModel.choose(90)
         assertEquals(90, viewModel.state.value.minutes)
-        withTimeout(WAIT_MILLIS) { viewModel.state.first { it.minutes == 90 && kept == 90 } }
-        assertEquals(false, viewModel.state.value.failed)
+        // the optimistic 90 and the kept 90 are the same state, so this waits on the server rather than a change
+        withTimeout(WAIT_MILLIS) { while (kept != 90) delay(10) }
+        withTimeout(WAIT_MILLIS) { setting.minutes(readerId).first { it == 90 } }
+        assertEquals(BreakReminderState(minutes = 90, failed = false), viewModel.state.value)
         watching.cancel()
     }
 
