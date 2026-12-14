@@ -17,6 +17,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
+import social.aloha.core.model.BreakReminderClock
 import social.aloha.core.model.NotificationsFrom
 import social.aloha.core.model.PollFrequency
 import social.aloha.core.model.TimelineSource
@@ -67,6 +68,11 @@ public data class AccountSettings(
     val handedToWatch: Boolean = false,
     /** Whether this account's drafts are kept in step with its Nextcloud, once one is connected. */
     val syncsDrafts: Boolean = true,
+    /**
+     * After how many minutes of continuous use a break is suggested, 0 for never: the reader's choice on this
+     * device, or as its Aloha Social server last said where the server keeps it.
+     */
+    val breakReminderMinutes: Int = BreakReminderClock.DEFAULT_MINUTES,
 )
 
 /**
