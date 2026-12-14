@@ -164,4 +164,13 @@
     <string name="keys_app">App</string>
     <!-- Keyboard shortcuts helper: Ctrl+K opens the command palette -->
     <string name="keys_palette">Command palette</string>
+    <!-- Break reminder, shown over the app after a long stretch of continuous use: its heading -->
+    <string name="break_reminder_title">Time for a break?</string>
+    <!-- Break reminder: what it says under the heading. %d: the minutes of continuous use after which the server suggests a break -->
+    <plurals name="break_reminder_body">
+        <item quantity="one">You have been scrolling for %d minute. Maybe stretch, look away from the screen for a moment, or come back later.</item>
+        <item quantity="other">You have been scrolling for %d minutes. Maybe stretch, look away from the screen for a moment, or come back later.</item>
+    </plurals>
+    <!-- Break reminder: its only button, which closes it and goes back to the app -->
+    <string name="break_reminder_keep_scrolling">Keep scrolling</string>
 </resources>
