@@ -17,6 +17,9 @@ import kotlinx.serialization.Serializable
  * @property theme the colour this Nextcloud wears; null on Mastodon and with Theming disabled.
  * @property localFeed whether the server lets a signed-in reader read its local live feed; Mastodon
  *   4.5 lets an administrator disable it, and the federated one ([federatedFeed]), as mastodon.social does.
+ * @property breakReminderMinutes after how many minutes of continuous use the app suggests a break, from the
+ *   instance (`configuration.wellbeing.break_reminder_minutes`); 0 or less for never. Kept current with the
+ *   instance read on every launch, so it needs no new [format].
  * @property detectedAt [Instant.EPOCH] until detection ran, which makes the capabilities stale.
  * @property format the [CURRENT_FORMAT] of the detection that wrote them; capabilities written before a
  *   field was detected read as stale, so the next launch fills it rather than a day later.
@@ -51,6 +54,7 @@ public data class ServerCapabilities(
     val localFeed: Boolean = true,
     val federatedFeed: Boolean = true,
     val theme: NextcloudTheme? = null,
+    val breakReminderMinutes: Int = BreakReminderClock.DEFAULT_MINUTES,
     @Serializable(with = InstantSerializer::class) val detectedAt: Instant = Instant.EPOCH,
     val format: Int = 0,
 ) {
