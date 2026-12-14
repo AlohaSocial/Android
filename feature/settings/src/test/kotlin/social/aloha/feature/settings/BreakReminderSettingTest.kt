@@ -40,6 +40,7 @@ class BreakReminderSettingTest {
 
     private val fixture = SignedInFixture(ApplicationProvider.getApplicationContext<Context>())
     private val store = ViewModelStore()
+
     @Volatile private var refuse = false
 
     @Volatile private var kept = 45
