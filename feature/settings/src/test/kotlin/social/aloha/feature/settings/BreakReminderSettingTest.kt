@@ -98,11 +98,13 @@ class BreakReminderSettingTest {
         val watching = launch(Dispatchers.Unconfined) { viewModel.state.collect {} }
         withTimeout(WAIT_MILLIS) { viewModel.state.first { it.minutes == 45 } }
         viewModel.choose(90)
-        assertEquals(90, viewModel.state.value.minutes)
+        // the state is combined from several flows, so it is waited for rather than read at once: a slow
+        // runner had not combined the optimistic 90 yet when the next line ran
+        withTimeout(WAIT_MILLIS) { viewModel.state.first { it.minutes == 90 } }
         // the optimistic 90 and the kept 90 are the same state, so this waits on the server rather than a change
         withTimeout(WAIT_MILLIS) { while (kept != 90) delay(10) }
         withTimeout(WAIT_MILLIS) { setting.minutes(readerId).first { it == 90 } }
-        assertEquals(BreakReminderState(minutes = 90, failed = false), viewModel.state.value)
+        withTimeout(WAIT_MILLIS) { viewModel.state.first { it == BreakReminderState(minutes = 90, failed = false) } }
         watching.cancel()
     }
 
