@@ -12,6 +12,9 @@ import kotlinx.serialization.Serializable
  * @property expandMedia real on Aloha Social, with PeerTube's three NSFW policies under Mastodon's
  *   names. A client that cannot read it guesses, and posts publicly for someone whose default is
  *   followers-only.
+ * @property breakReminderMinutes Aloha Social's `wellbeing:break_reminder_minutes`: after how many minutes of
+ *   continuous use the reader wants a break suggested, 0 for never; null where the server keeps no such
+ *   preference, as Mastodon does, and the device keeps it instead.
  */
 @Serializable
 public data class Preferences(
@@ -20,6 +23,7 @@ public data class Preferences(
     val defaultLanguage: String? = null,
     val expandMedia: SensitiveMediaPolicy? = null,
     val expandSpoilers: Boolean = false,
+    val breakReminderMinutes: Int? = null,
 )
 
 /** What happens to notifications from each kind of stranger. Missing decisions are `accept`. */
