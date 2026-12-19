@@ -65,6 +65,7 @@ public fun AlohaTheme(settings: ThemeSettings = ThemeSettings(), content: @Compo
         val base = colorScheme(context, settings.colourSource, dark, contrast)
         if (dark && settings.black) base.black() else base
     }
+    ThemedSystemBars(dark)
     CompositionLocalProvider(
         LocalAlohaSemanticColors provides if (dark) AlohaSemanticColors.Dark else AlohaSemanticColors.Light,
         LocalBlackTheme provides (dark && settings.black),
