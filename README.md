@@ -9,6 +9,10 @@ short-video, news and story extensions it uses where the server offers them.
 The Android sibling of [Aloha Social for Apple platforms](https://github.com/AlohaSocial/Apple),
 built to the same product contract and to Material Design.
 
+| My Feed | Photos grid | Thread | Profile | Activities |
+|---|---|---|---|---|
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="My Feed" width="180"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Photos grid" width="180"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="Thread" width="180"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="Profile" width="180"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" alt="Activities" width="180"> |
+
 **Status: in development, not released yet.** What it does today:
 
 - Signs in to any server with the Mastodon client API, Nextcloud Social first,
