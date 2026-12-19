@@ -33,6 +33,8 @@
         <item quantity="one">Seen by %d</item>
         <item quantity="other">Seen by %d</item>
     </plurals>
+    <!-- Opens who watched one of the reader's own stories, said without their number while the reader hides the numbers -->
+    <string name="stories_views_uncounted">Viewers</string>
     <!-- Ends one of the reader's own stories before its day is up -->
     <string name="stories_delete">Delete short</string>
     <!-- Asks before ending one of the reader's own stories -->

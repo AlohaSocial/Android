@@ -59,6 +59,7 @@ import social.aloha.core.data.timeline.StatusInteractions
 import social.aloha.core.data.timeline.StatusRepository
 import social.aloha.core.data.timeline.Toggle
 import social.aloha.core.datastore.IntelligencePreferences
+import social.aloha.core.designsystem.DarkScreenSystemBars
 import social.aloha.core.intelligence.Intelligence
 import social.aloha.core.model.MediaAttachment
 import social.aloha.core.model.SignedInAccount
@@ -145,6 +146,7 @@ public fun MediaViewerRoute(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    DarkScreenSystemBars()
     val viewModel =
         hiltViewModel<MediaViewerViewModel, MediaViewerViewModel.Factory>(key = key.toString()) { it.create(key) }
     val post by viewModel.post.collectAsStateWithLifecycle()

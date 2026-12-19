@@ -73,6 +73,7 @@ import kotlin.math.absoluteValue
 import kotlinx.coroutines.delay
 import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.designsystem.AlohaSpacing
+import social.aloha.core.ui.LocalReadingStyle
 import social.aloha.core.ui.LocalSensitiveMediaPolicy
 import social.aloha.core.ui.PressableIcon
 import social.aloha.core.ui.R as UiR
@@ -362,7 +363,11 @@ private fun Rail(short: ShortUi, paused: Boolean, onPause: () -> Unit, actions: 
         ) { actions.onBoost(short) }
         RailButton(
             AlohaIcons.Reply,
-            pluralStringResource(R.plurals.shorts_comments, row.counts.replies, row.counts.replies),
+            if (LocalReadingStyle.current.showCounts) {
+                pluralStringResource(R.plurals.shorts_comments, row.counts.replies, row.counts.replies)
+            } else {
+                stringResource(R.string.shorts_comments_uncounted)
+            },
             row.counts.replies,
         ) { actions.onComments(short) }
         // a long press copies the link instead
@@ -387,9 +392,8 @@ private fun RailButton(
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         IconButton(onClick = onClick) { Icon(icon, label, tint = Color.White) }
-        count?.takeIf {
-            it > 0
-        }?.let { Text(it.toString(), color = Color.White, style = MaterialTheme.typography.labelSmall) }
+        count?.takeIf { it > 0 && LocalReadingStyle.current.showCounts }
+            ?.let { Text(it.toString(), color = Color.White, style = MaterialTheme.typography.labelSmall) }
     }
 }
 

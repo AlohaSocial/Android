@@ -53,6 +53,7 @@ import social.aloha.core.data.stories.StoryReel
 import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.designsystem.AlohaSpacing
 import social.aloha.core.model.Story
+import social.aloha.core.ui.LocalReadingStyle
 
 /** The emoji a story takes with one tap; the server allows any. */
 internal val QUICK_REACTIONS = listOf("❤️", "🔥", "😂", "😮", "😢", "👏")
@@ -93,9 +94,15 @@ private fun Own(story: Story, actions: StoryActions, onBusy: (Boolean) -> Unit, 
     val scope = rememberCoroutineScope()
     LaunchedEffect(audience, deleting) { onBusy(audience || deleting) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = { audience = true }) {
-            val views = story.viewCount ?: 0
-            Text(pluralStringResource(R.plurals.stories_views, views, views), color = Color.White)
+        story.viewCount?.takeIf { it > 0 }?.let { views ->
+            TextButton(onClick = { audience = true }) {
+                val label = if (LocalReadingStyle.current.showCounts) {
+                    pluralStringResource(R.plurals.stories_views, views, views)
+                } else {
+                    stringResource(R.string.stories_views_uncounted)
+                }
+                Text(label, color = Color.White)
+            }
         }
         Spacer(Modifier.weight(1f))
         IconButton(onClick = { deleting = true }) {

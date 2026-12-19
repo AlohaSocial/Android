@@ -4,11 +4,14 @@
 package social.aloha.feature.stories
 
 import android.app.Application
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -25,9 +28,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import social.aloha.core.data.stories.StoryReel
 import social.aloha.core.designsystem.AlohaTheme
+import social.aloha.core.model.ReadingStyle
 import social.aloha.core.model.Story
 import social.aloha.core.testing.StatusSamples
 import social.aloha.core.testing.checkAccessibility
+import social.aloha.core.ui.LocalReadingStyle
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -56,10 +61,14 @@ class StoryPlayerTest {
     private val own = StoryReel(StatusSamples.alice, listOf(Story("1", viewCount = 3, caption = "Sunset")), own = true)
     private val bobs = StoryReel(StatusSamples.bob, listOf(Story("2"), Story("3", seen = true)), own = false)
 
-    private fun play(start: Int) {
+    private fun play(start: Int, reels: List<StoryReel> = listOf(own, bobs), style: ReadingStyle = ReadingStyle()) {
         compose.enableAccessibilityChecks()
         compose.setContent {
-            AlohaTheme { StoryPlayer(listOf(own, bobs), start, actions, onProfile = {}, onClose = { closed = true }) }
+            AlohaTheme {
+                CompositionLocalProvider(LocalReadingStyle provides style) {
+                    StoryPlayer(reels, start, actions, onProfile = {}, onClose = { closed = true })
+                }
+            }
         }
     }
 
@@ -111,6 +120,25 @@ class StoryPlayerTest {
         compose.onNodeWithText("Seen by 3").performClick()
         frame()
         // the open sheet pauses the story, so the clock may run
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        compose.onNodeWithText("Bob").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the reader's own that nobody watched yet say nothing about watching`() {
+        compose.mainClock.autoAdvance = false
+        play(start = 0, reels = listOf(own.copy(stories = listOf(Story("1", viewCount = 0, caption = "Sunset")))))
+        compose.onAllNodesWithText("Seen by", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun `the reader's own say who watched, but not how many, while the numbers are hidden`() {
+        compose.mainClock.autoAdvance = false
+        play(start = 0, style = ReadingStyle(showCounts = false))
+        compose.onAllNodesWithText("Seen by", substring = true).assertCountEquals(0)
+        compose.onNodeWithText("Viewers").performClick()
+        frame()
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
         compose.onNodeWithText("Bob").assertIsDisplayed()
