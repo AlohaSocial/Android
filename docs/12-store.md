@@ -13,6 +13,9 @@ What the Play Console and F-Droid are told, and why each answer is true of the b
 | Does the app collect or share any of the required user data types? | Yes | Posts, messages and pictures the reader writes go to the server they signed in to. |
 | Is all collected data encrypted in transit? | Yes | Release builds refuse `http://`; every server is reached over TLS. |
 | Can users request that their data be deleted? | Yes | Settings, Delete account, which deletes the account on Nextcloud Social and opens the server’s own page on Mastodon. |
+| Which methods of account creation does the app support? | OAuth | Create an account opens the server’s own sign-up page, and the app receives only an OAuth token or, through Nextcloud’s login flow, an app password; it never handles the password. |
+| Link to request account deletion | `https://aloha.social/delete-account` | The page below. Play needs it to load without a login, so the site has to be public, not behind its preview password, before this answer and the privacy policy link `https://aloha.social/privacy` are entered. |
+| Can users request deletion of some data without deleting the account? | Yes | Deleting a post, message or picture removes it from the server. |
 | Data collected: Personal info, name, email, user IDs | Yes: user IDs (the account handle) | Shown to and kept by the reader’s own server; required to sign in. |
 | Data collected: Messages, other in-app messages | Yes | Direct messages go to the reader’s server. |
 | Data collected: Photos and videos | Yes | Attachments go to the reader’s server. |
@@ -23,12 +26,32 @@ What the Play Console and F-Droid are told, and why each answer is true of the b
 | Purposes | App functionality, account management | Nothing else: no analytics, advertising or personalisation by the developer, and none by the libraries in either build ([10-intelligence.md](10-intelligence.md), Telemetry). |
 | Location, contacts, calendar, health, financial info, device or other IDs, app info and performance (crash logs, diagnostics) | Not collected | No such permission, no crash reporting or analytics library. Settings, About, Share diagnostics builds a report of the build, the device, the servers’ software and the recent log on the device, and shows it; it leaves only when the person taps Share and picks an app in the system share sheet. Play counts as collected only what the app transmits off the device, which it does not, and exempts from sharing a transfer the user starts and expects. |
 
+### Account deletion page
+
+Play asks for a public web page, open without the app, that names the app as the listing does, gives the steps to request deletion, and says what is deleted and what is kept. The developer holds no account data, so the page sends the reader to their own server. Its text:
+
+> **Delete your Aloha Social account**
+>
+> Aloha Social is an app that connects you to a social server you choose. The account and everything in it (posts, messages, media, followers, profile) are stored on that server, not by the Aloha Social developers. We hold no account data about you.
+>
+> **In the app:** Settings → Delete account.
+>
+> - On a Nextcloud Social server, the app deletes the account directly after you type your handle to confirm.
+> - On Mastodon, the app opens the server’s own deletion page. On other servers, delete the account on the server’s website, as below.
+>
+> **Without the app:** sign in to your server’s website and delete the account in its settings (on Mastodon: Preferences → Account → Delete account). If you can’t, contact your server’s administrator.
+>
+> **What is deleted and what is kept:** your server deletes the account and its content according to its own policy. Copies already delivered to other servers in the fediverse are removed when those servers process the deletion, which can take time and which they may not honour. Drafts synced to your Nextcloud stay in its Aloha Social/Drafts folder until you delete them there. Signing out removes that account and what the app stored for it from your device; the app’s own settings and any other accounts stay until you uninstall the app, which removes everything.
+
 ## Content rating (IARC questionnaire)
 
 - Category: Social or communication.
 - The app lets users interact and exchange content (posts, messages, pictures, video): **yes**.
 - It shares the user’s location with others: **no**; the app has no location permission. A post may carry a place the writer chose, as text.
 - Digital purchases: **no**. Gambling: **no**.
+- It permits public sharing of real-world graphic violence outside a newsworthy context: **no**; the terms forbid graphically violent posts, and reporting, blocking and filters act on them.
+- It permits public sharing of nudity: **yes**; the terms forbid only sexual content involving minors, many servers allow adult media marked sensitive, and the reader may choose to show it.
+- It lets users block users or user-generated content: **yes**; see the user-generated content policy below.
 - The content comes from other users across the fediverse, unfiltered by the developer: answer the user-generated content questions accordingly, which places the app at the rating for unrestricted web content.
 
 ## User-generated content policy
