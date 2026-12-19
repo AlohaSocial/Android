@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -22,6 +21,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
@@ -43,6 +43,7 @@ import social.aloha.core.designsystem.AlohaSpacing
 import social.aloha.core.model.NotificationKind
 import social.aloha.core.ui.Avatar
 import social.aloha.core.ui.MediaImage
+import social.aloha.core.ui.avatarShape
 
 /**
  * Up to six faces of who did it, as many as the width holds, each a way to their profile. A screen
@@ -51,10 +52,18 @@ import social.aloha.core.ui.MediaImage
 @Composable
 internal fun Faces(people: List<NotificationRowUi.Person>, onProfile: (String) -> Unit, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.clearAndSetSemantics {}) {
-        val fit = (maxWidth / FACE_TARGET).toInt().coerceAtLeast(1)
-        Row {
+        val fit = ((maxWidth + AlohaSpacing.xs) / (FACE + AlohaSpacing.xs)).toInt().coerceAtLeast(1)
+        Row(
+            Modifier.heightIn(min = FACE_TARGET),
+            horizontalArrangement = Arrangement.spacedBy(AlohaSpacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             people.take(minOf(FACES, fit)).forEach { person ->
-                IconButton(onClick = { onProfile(person.id) }) { Avatar(person.avatarUrl, FACE) }
+                Avatar(
+                    person.avatarUrl,
+                    FACE,
+                    Modifier.clip(avatarShape()).clickable(role = Role.Button) { onProfile(person.id) },
+                )
             }
         }
     }
