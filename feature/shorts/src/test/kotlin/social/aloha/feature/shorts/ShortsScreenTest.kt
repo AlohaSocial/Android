@@ -7,10 +7,12 @@ import android.app.Application
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -39,8 +41,10 @@ import social.aloha.core.media.ShortSource
 import social.aloha.core.media.ShortsPlayback
 import social.aloha.core.model.AttachmentKind
 import social.aloha.core.model.MediaAttachment
+import social.aloha.core.model.ReadingStyle
 import social.aloha.core.testing.StatusSamples
 import social.aloha.core.testing.checkAccessibility
+import social.aloha.core.ui.LocalReadingStyle
 import social.aloha.core.ui.RichTextColors
 import social.aloha.core.ui.SeenBy
 import social.aloha.core.ui.StatusRowMapper
@@ -114,12 +118,34 @@ class ShortsScreenTest {
         it.copy(row = it.row.heldBy("two.example"), seenBy = listOf(SeenBy("@alice@two.example", null, PINK)))
     }
 
-    private fun show(sensitive: Boolean = false, short: @Composable () -> ShortUi = { short(sensitive) }) {
+    private fun show(
+        sensitive: Boolean = false,
+        style: ReadingStyle = ReadingStyle(),
+        short: @Composable () -> ShortUi = { short(sensitive) },
+    ) {
         compose.setContent {
             AlohaTheme(ThemeSettings(mode = ThemeMode.Dark)) {
-                ShortPage(short(), player = null, muted = true, actions = actions)
+                CompositionLocalProvider(LocalReadingStyle provides style) {
+                    ShortPage(short(), player = null, muted = true, actions = actions)
+                }
             }
         }
+    }
+
+    @Test
+    fun `the rail shows the numbers, and says how many comments`() {
+        show()
+        compose.onNodeWithText("12").assertIsDisplayed()
+        compose.onNodeWithText("5").assertIsDisplayed()
+        compose.onNodeWithContentDescription("2 comments").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the rail shows no numbers while the reader hides them`() {
+        show(style = ReadingStyle(showCounts = false))
+        compose.onAllNodesWithText("12").assertCountEquals(0)
+        compose.onAllNodesWithText("5").assertCountEquals(0)
+        compose.onNodeWithContentDescription("Comments").assertIsDisplayed()
     }
 
     @Test

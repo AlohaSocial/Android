@@ -274,9 +274,7 @@ private fun calendarActions(row: StatusRowUi, event: StatusEvent, actions: Statu
 )
 
 @Composable
-private fun countLabel(action: String, count: Int): String = if (count >
-    0
-) {
+private fun countLabel(action: String, count: Int): String = if (count > 0 && LocalReadingStyle.current.showCounts) {
     stringResource(R.string.status_action_count, action, count)
 } else {
     action

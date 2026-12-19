@@ -5,6 +5,7 @@ package social.aloha.core.ui
 
 import android.app.Application
 import android.content.Intent
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
 import java.time.Instant
 import org.junit.Assert.assertEquals
@@ -24,6 +26,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.html.RichTextCache
+import social.aloha.core.model.ReadingStyle
 import social.aloha.core.model.SensitiveMediaPolicy
 import social.aloha.core.model.Status
 import social.aloha.core.model.StatusArticle
@@ -63,11 +66,13 @@ class StatusCardAccessibilityTest {
         }
     }
 
-    private fun show(status: Status) {
+    private fun show(status: Status, style: ReadingStyle = ReadingStyle()) {
         compose.setContent {
             AlohaTheme {
-                val row = StatusRowMapper(RichTextCache(), RichTextColors.fromTheme()).map(status, "1")
-                StatusCard(row, StatusSamples.NOW, SensitiveMediaPolicy.Blur, actions)
+                CompositionLocalProvider(LocalReadingStyle provides style) {
+                    val row = StatusRowMapper(RichTextCache(), RichTextColors.fromTheme()).map(status, "1")
+                    StatusCard(row, StatusSamples.NOW, SensitiveMediaPolicy.Blur, actions)
+                }
             }
         }
     }
@@ -200,5 +205,29 @@ class StatusCardAccessibilityTest {
     fun `a post never edited has no history to offer`() {
         show(StatusSamples.post())
         assertTrue("Edit history" !in labels())
+    }
+
+    @Test
+    fun `the actions are read with their counts`() {
+        show(StatusSamples.post())
+        assertTrue(listOf("Reply, 2", "Boost, 5").all { it in labels() })
+    }
+
+    @Test
+    fun `the actions are read without counts while the numbers are hidden`() {
+        show(StatusSamples.post(), ReadingStyle(showCounts = false))
+        assertTrue(listOf("Reply", "Boost").all { it in labels() })
+    }
+
+    @Test
+    fun `a post with views says how many`() {
+        show(StatusSamples.post().copy(viewCount = 12))
+        compose.onNodeWithText("12 views", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun `a post nobody viewed shows no views`() {
+        show(StatusSamples.post().copy(viewCount = 0))
+        compose.onAllNodesWithText("views", substring = true, useUnmergedTree = true).assertCountEquals(0)
     }
 }

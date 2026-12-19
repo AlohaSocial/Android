@@ -27,6 +27,8 @@
         <item quantity="one">%d comment</item>
         <item quantity="other">%d comments</item>
     </plurals>
+    <!-- Opens the short's replies, said without their number while the reader hides the numbers -->
+    <string name="shorts_comments_uncounted">Comments</string>
     <!-- Shares the short's address -->
     <string name="shorts_share">Share</string>
     <!-- Opens the short's menu -->

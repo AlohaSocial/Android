@@ -81,9 +81,9 @@ internal fun MetaChips(row: StatusRowUi, onPlace: (StatusPlace) -> Unit = {}) {
 private val StatusRowUi.hasMeta: Boolean
     get() = place != null || tagged.isNotEmpty() || archived || marks.labelled
 
-/** "12 views", where the reader sees counts; null otherwise. */
+/** "12 views", where the reader sees counts and there are any; null otherwise. */
 @Composable
-private fun viewsText(views: Int?): String? = views?.takeIf { LocalReadingStyle.current.showCounts }?.let {
+private fun viewsText(views: Int?): String? = views?.takeIf { it > 0 && LocalReadingStyle.current.showCounts }?.let {
     pluralStringResource(R.plurals.status_views, it, NumberFormat.getIntegerInstance().format(it))
 }
 
