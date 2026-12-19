@@ -955,6 +955,8 @@
     <string name="settings_drafts_failed">Drafts couldn’t be synced with your Nextcloud. They’ll be tried again.</string>
     <!-- Privacy statement: where drafts go when draft sync is on. “Aloha Social/Drafts” is a folder name, not translated -->
     <string name="privacy_drafts">Your drafts stay on this device, out of every backup, unless you connect your Nextcloud and leave Sync drafts on: then they are also kept in the Aloha Social/Drafts folder of your own Nextcloud.</string>
+    <!-- Privacy statement, last item: a link that opens the full privacy policy on the project’s website -->
+    <string name="privacy_policy_link">Read the full privacy policy</string>
     <!-- Title of the page about the account's presence on Bluesky, and of its row in Settings -->
     <string name="bluesky_title">Bluesky</string>
     <!-- Shown when the server has its Bluesky bridge switched off -->

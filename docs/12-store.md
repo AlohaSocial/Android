@@ -13,15 +13,37 @@ What the Play Console and F-Droid are told, and why each answer is true of the b
 | Does the app collect or share any of the required user data types? | Yes | Posts, messages and pictures the reader writes go to the server they signed in to. |
 | Is all collected data encrypted in transit? | Yes | Release builds refuse `http://`; every server is reached over TLS. |
 | Can users request that their data be deleted? | Yes | Settings, Delete account, which deletes the account on Nextcloud Social and opens the server’s own page on Mastodon. |
-| Data collected: Personal info, name, email, user IDs | Yes: user IDs (the account handle) | Shown to and kept by the reader’s own server; required to sign in. |
+| Which methods of account creation does the app support? | OAuth | Create an account opens the server’s own sign-up page, and the app receives only an OAuth token or, through Nextcloud’s login flow, an app password; it never handles the password. |
+| Link to request account deletion | `https://aloha.social/delete-account` | The page below. Play needs it to load without a login, so the site has to be public, not behind its preview password, before this answer and the privacy policy link `https://aloha.social/privacy` are entered. |
+| Can users request deletion of some data without deleting the account? | Yes | Deleting a post, message or picture removes it from the server. |
+| Data collected: Personal info, name, email, user IDs | Yes: user IDs (the account handle), required; name, optional | The handle is shown to and kept by the reader’s own server and is needed to sign in. Editing the profile sends the display name the reader chose. |
 | Data collected: Messages, other in-app messages | Yes | Direct messages go to the reader’s server. |
 | Data collected: Photos and videos | Yes | Attachments go to the reader’s server. |
-| Data collected: App activity, other user-generated content | Yes | Posts, replies, favourites and boosts go to the reader’s server. |
+| Data collected: App activity, other user-generated content | Yes | Posts and replies go to the reader’s server. |
+| Data collected: App activity, app interactions | Yes | Follows, favourites, boosts and followed tags go to the reader’s server. |
+| Data collected: App activity, in-app search history | Yes | A search sends its query to the reader’s server, which may keep it; the exemption for ephemeral processing cannot be claimed for a server the developer does not run. |
 | Data shared with third parties | No | The developer receives nothing. The reader’s server is the service they chose and sign in to, not a third party of the developer’s; a translation goes to the server, which hands it to the translation service it uses. |
 | Is it processed ephemerally? | No | The server keeps what the reader posts. |
 | Is collection required or optional? | Required | A fediverse client cannot post without sending the post. |
 | Purposes | App functionality, account management | Nothing else: no analytics, advertising or personalisation by the developer, and none by the libraries in either build ([10-intelligence.md](10-intelligence.md), Telemetry). |
 | Location, contacts, calendar, health, financial info, device or other IDs, app info and performance (crash logs, diagnostics) | Not collected | No such permission, no crash reporting or analytics library. Settings, About, Share diagnostics builds a report of the build, the device, the servers’ software and the recent log on the device, and shows it; it leaves only when the person taps Share and picks an app in the system share sheet. Play counts as collected only what the app transmits off the device, which it does not, and exempts from sharing a transfer the user starts and expects. |
+
+### Account deletion page
+
+Play asks for a public web page, open without the app, that names the app as the listing does, gives the steps to request deletion, and says what is deleted and what is kept. The developer holds no account data, so the page sends the reader to their own server. Its text:
+
+> **Delete your Aloha Social account**
+>
+> Aloha Social is an app that connects you to a social server you choose. The account and everything in it (posts, messages, media, followers, profile) are stored on that server, not by the Aloha Social developers. We hold no account data about you.
+>
+> **In the app:** Settings → Delete account.
+>
+> - On a Nextcloud Social server, the app deletes the account directly after you type your handle to confirm.
+> - On Mastodon, the app opens the server’s own deletion page. On other servers, delete the account on the server’s website, as below.
+>
+> **Without the app:** sign in to your server’s website and delete the account in its settings (on Mastodon: Preferences → Account → Delete account). If you can’t, contact your server’s administrator.
+>
+> **What is deleted and what is kept:** your server deletes the account and its content according to its own policy. Copies already delivered to other servers in the fediverse are removed when those servers process the deletion, which can take time and which they may not honour. Drafts synced to your Nextcloud stay in its Aloha Social/Drafts folder until you delete them there. Signing out removes that account and what the app stored for it from your device; the app’s own settings and any other accounts stay until you uninstall the app, which removes everything.
 
 ## Content rating (IARC questionnaire)
 
@@ -29,7 +51,20 @@ What the Play Console and F-Droid are told, and why each answer is true of the b
 - The app lets users interact and exchange content (posts, messages, pictures, video): **yes**.
 - It shares the user’s location with others: **no**; the app has no location permission. A post may carry a place the writer chose, as text.
 - Digital purchases: **no**. Gambling: **no**.
+- It permits public sharing of real-world graphic violence outside a newsworthy context: **no**; the terms forbid graphically violent posts, and reporting, blocking and filters act on them.
+- It permits public sharing of nudity: **yes**; the terms forbid only sexual content involving minors, many servers allow adult media marked sensitive, and the reader may choose to show it.
+- It lets users block users or user-generated content: **yes**; see the user-generated content policy below.
+- It lets users report users or user-generated content: **yes**; a post’s or a profile’s menu, Report, to the server’s moderators.
+- It includes chat moderation: **yes**; a direct message opens as a thread whose posts can be reported like any other, senders can be blocked or muted, and filters apply. The server’s moderators act on reports; nothing scans messages before delivery.
+- Interactions can be limited to invited friends only: **no**; a locked account, followers-only posts and the notification policy narrow them, but a stranger can still mention or message the reader, and the policy only moves such messages to requests on servers that offer it.
 - The content comes from other users across the fediverse, unfiltered by the developer: answer the user-generated content questions accordingly, which places the app at the rating for unrestricted web content.
+- Expected result: Mature 17+, as the Mastodon app and Tusky carry.
+
+## Target audience and category
+
+- Target age groups: **18 and over** only. A group under 13 would bring the Families policy, and teenage groups would not fit a rating that permits nudity.
+- Restrict users that Google has determined to be minors: **off**. Servers set their own minimum age, many at 16; the rating already lets parental controls block the app, and Google’s estimate would send wrongly flagged adults to an age check.
+- App type and category: **App**, **Social**, beside Mastodon and Tusky. Communication is for messengers and e-mail.
 
 ## User-generated content policy
 
@@ -88,6 +123,7 @@ Play takes codes up to 2,100,000,000, so slot 20 is the last. The table lives in
 - `generic` is the F-Droid build: no Google library, no proprietary dependency. The app is MIT; the Gradle wrapper and the bundled picture classifier (EfficientNet-Lite0, `core/intelligence/src/main/assets`, by the TensorFlow Authors) are Apache-2.0, as `REUSE.toml` records.
 - Reproducible builds are what F-Droid checks, building from the tag and comparing with the signed APK published on the GitHub release; `reproducibility.yml`, run by hand for a tag or commit, builds the `generic` APK of every ABI both as `release.yml` does and in F-Droid's buildserver image with `fdroid build`, and fails when any unsigned pair differs; it needs no signing key, since the signature F-Droid copies covers everything else in the file. Run it before tagging a release F-Droid is to ship, and tag the commit its summary names: a run vouches only for the commit it built. F-Droid's reviewers ask a new app for this even when it is published nowhere else, and an app F-Droid has once signed with its own key cannot move to the developer's.
 - Metadata: `fastlane/metadata/android/en-US` (title, short and full description, and the latest release's notes in `changelogs/default.txt`). The icon is `images/icon.png` in every locale Fastlane holds, 512 px, drawn from `.idea/icon.svg` as a full square, since Play rounds the corners itself. `images/featureGraphic.png` (1024 × 500) and `images/tvBanner.png` (1280 × 720) centre the wordmark of `tv/src/main/res/drawable/tv_banner_logo.xml` on sand, as the TV app's banner does. All three are PNGs without transparency and under the Aloha Social marks' notice like every rendering of the logo. Play takes 2 to 8 phone screenshots of 16:9 or 9:16, each side 320 to 3,840 px. Phone screenshots are [`images/phoneScreenshots/1.png` to `5.png`](../fastlane/metadata/android/en-US/images/phoneScreenshots), 1080 × 1920 (9:16): My Feed, the Photos grid, a thread, a profile and Activities, taken from the `generic` debug build on the emulator with the display set to 1080 × 1920 and the system bar in demo mode, signed in to the dev instance. The people, posts and pictures are made up for the listing, the pictures drawn for it. The app lock blocks screen capture while it is on.
+- Large-screen screenshots show the same five screens, taken the same way on a Pixel Tablet emulator whose display size and density `adb shell wm` sets, so each shows the layout that device class gets: `sevenInchScreenshots` at 1080 × 1920 and 280 dpi (9:16, navigation rail), `tenInchScreenshots` at 2560 × 1440 and 320 dpi (16:9, feed with the post or profile beside it), `desktopScreenshots` at 2560 × 1440 and 240 dpi (16:9, with the trending pane), and `foldableScreenshots`, which Play wants in three shapes: unfolded at 2400 × 1800 (4:3, `1.png` and `3.png`) and 2160 × 2160 (1:1, `2.png` and `5.png`), and the outer screen at 1200 × 1920 (10:16, `4.png`), all at 420 dpi. The thread is the welcome post, since a tap on a post with a picture opens the picture. `fastlane supply` uploads the 7-inch and 10-inch folders; it knows only phone, 7-inch, 10-inch, TV and Wear OS screenshots, so the desktop and foldable folders are uploaded in the Play Console by hand. No Android XR screenshots: the app has no XR support and runs there as an ordinary window.
 - Every release is tagged `v` and its `aloha.versionName` (`v0.1.0`) on the commit that sets it. F-Droid finds new releases by those tags.
 
 ### fdroiddata

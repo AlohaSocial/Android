@@ -24,6 +24,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -89,10 +90,11 @@ internal fun TextPage(title: String, onClose: () -> Unit, text: @Composable () -
 /**
  * What the app does with what it learns about the reader, which is to keep it on the device, and what
  * Android's backup takes along; with [intelligence], the build's own paragraph on its on-device features
- * and who learns of them.
+ * and who learns of them; it ends with a link to the full privacy policy on the project's website.
  */
 @Composable
 internal fun PrivacyStatement(intelligence: String?) {
+    val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(AlohaSpacing.l)) {
         listOf(R.string.privacy_nothing, R.string.privacy_servers, R.string.privacy_notifications)
             .forEach { Text(stringResource(it), style = MaterialTheme.typography.bodyLarge) }
@@ -100,6 +102,9 @@ internal fun PrivacyStatement(intelligence: String?) {
         Text(stringResource(R.string.privacy_backup), style = MaterialTheme.typography.bodyLarge)
         Text(stringResource(R.string.privacy_posts), style = MaterialTheme.typography.bodyLarge)
         Text(stringResource(R.string.privacy_drafts), style = MaterialTheme.typography.bodyLarge)
+        TextButton(onClick = { openInBrowser(context, PRIVACY_POLICY) }) {
+            Text(stringResource(R.string.privacy_policy_link))
+        }
     }
 }
 
@@ -134,3 +139,5 @@ internal fun LicencesPage(onClose: () -> Unit) {
 }
 
 private val READING = 640.dp
+
+private const val PRIVACY_POLICY = "https://aloha.social/privacy"
