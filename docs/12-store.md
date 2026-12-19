@@ -16,10 +16,12 @@ What the Play Console and F-Droid are told, and why each answer is true of the b
 | Which methods of account creation does the app support? | OAuth | Create an account opens the server’s own sign-up page, and the app receives only an OAuth token or, through Nextcloud’s login flow, an app password; it never handles the password. |
 | Link to request account deletion | `https://aloha.social/delete-account` | The page below. Play needs it to load without a login, so the site has to be public, not behind its preview password, before this answer and the privacy policy link `https://aloha.social/privacy` are entered. |
 | Can users request deletion of some data without deleting the account? | Yes | Deleting a post, message or picture removes it from the server. |
-| Data collected: Personal info, name, email, user IDs | Yes: user IDs (the account handle) | Shown to and kept by the reader’s own server; required to sign in. |
+| Data collected: Personal info, name, email, user IDs | Yes: user IDs (the account handle), required; name, optional | The handle is shown to and kept by the reader’s own server and is needed to sign in. Editing the profile sends the display name the reader chose. |
 | Data collected: Messages, other in-app messages | Yes | Direct messages go to the reader’s server. |
 | Data collected: Photos and videos | Yes | Attachments go to the reader’s server. |
-| Data collected: App activity, other user-generated content | Yes | Posts, replies, favourites and boosts go to the reader’s server. |
+| Data collected: App activity, other user-generated content | Yes | Posts and replies go to the reader’s server. |
+| Data collected: App activity, app interactions | Yes | Follows, favourites, boosts and followed tags go to the reader’s server. |
+| Data collected: App activity, in-app search history | Yes | A search sends its query to the reader’s server, which may keep it; the exemption for ephemeral processing cannot be claimed for a server the developer does not run. |
 | Data shared with third parties | No | The developer receives nothing. The reader’s server is the service they chose and sign in to, not a third party of the developer’s; a translation goes to the server, which hands it to the translation service it uses. |
 | Is it processed ephemerally? | No | The server keeps what the reader posts. |
 | Is collection required or optional? | Required | A fediverse client cannot post without sending the post. |
@@ -52,7 +54,17 @@ Play asks for a public web page, open without the app, that names the app as the
 - It permits public sharing of real-world graphic violence outside a newsworthy context: **no**; the terms forbid graphically violent posts, and reporting, blocking and filters act on them.
 - It permits public sharing of nudity: **yes**; the terms forbid only sexual content involving minors, many servers allow adult media marked sensitive, and the reader may choose to show it.
 - It lets users block users or user-generated content: **yes**; see the user-generated content policy below.
+- It lets users report users or user-generated content: **yes**; a post’s or a profile’s menu, Report, to the server’s moderators.
+- It includes chat moderation: **yes**; a direct message opens as a thread whose posts can be reported like any other, senders can be blocked or muted, and filters apply. The server’s moderators act on reports; nothing scans messages before delivery.
+- Interactions can be limited to invited friends only: **no**; a locked account, followers-only posts and the notification policy narrow them, but a stranger can still mention or message the reader, and the policy only moves such messages to requests on servers that offer it.
 - The content comes from other users across the fediverse, unfiltered by the developer: answer the user-generated content questions accordingly, which places the app at the rating for unrestricted web content.
+- Expected result: Mature 17+, as the Mastodon app and Tusky carry.
+
+## Target audience and category
+
+- Target age groups: **18 and over** only. A group under 13 would bring the Families policy, and teenage groups would not fit a rating that permits nudity.
+- Restrict users that Google has determined to be minors: **off**. Servers set their own minimum age, many at 16; the rating already lets parental controls block the app, and Google’s estimate would send wrongly flagged adults to an age check.
+- App type and category: **App**, **Social**, beside Mastodon and Tusky. Communication is for messengers and e-mail.
 
 ## User-generated content policy
 
