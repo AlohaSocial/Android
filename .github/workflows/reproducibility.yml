@@ -1,0 +1,223 @@
+# SPDX-FileCopyrightText: 2026 Aloha Social contributors
+# SPDX-License-Identifier: MIT
+#
+# Builds the generic APK of every ABI twice from one commit: the way release.yml
+# does, and the way F-Droid's build server does (fdroiddata's "fdroid build" job:
+# its buildserver image, OpenJDK 21, fdroidserver at the commit fdroiddata pins).
+# F-Droid ships the signed release APK only when the two match apart from the
+# signature, so any unsigned APK that differs fails the run (docs/12-store.md).
+# A pull request that changes this workflow runs it on its own head commit.
+name: reproducibility
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Tag, branch or commit to build
+        required: true
+        default: main
+  pull_request:
+    paths:
+      - .github/workflows/reproducibility.yml
+
+permissions: {}
+
+env:
+  APP_ID: social.aloha.android
+  ABIS: armeabi-v7a arm64-v8a x86 x86_64
+
+jobs:
+  resolve:
+    name: Resolve the commit and its version codes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      commit: ${{ steps.version.outputs.commit }}
+      name: ${{ steps.version.outputs.name }}
+      codes: ${{ steps.version.outputs.codes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - id: version
+        run: |
+          base=$(sed -n 's/^aloha.versionBase=//p' gradle.properties | tr -d '\r')
+          name=$(sed -n 's/^aloha.versionName=//p' gradle.properties | tr -d '\r')
+          codes=""
+          digit=1
+          for abi in $ABIS; do
+            codes="$codes $abi=$((100000000 + 10 * base + digit))"
+            digit=$((digit + 1))
+          done
+          {
+            echo "commit=$(git rev-parse HEAD)"
+            echo "name=$name"
+            echo "codes=${codes# }"
+          } >> "$GITHUB_OUTPUT"
+
+  upstream:
+    name: Build as release.yml does
+    needs: resolve
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.resolve.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-disabled: true
+      - name: Android platform 37
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37.1" "build-tools;37.0.0" > /dev/null
+      - name: Assemble a generic APK per ABI
+        run: |
+          mkdir upstream
+          for abi in $ABIS; do
+            ./gradlew :app:assembleGenericRelease -Paloha.abi="$abi"
+            apk=app/build/outputs/apk/generic/release/app-generic-release-unsigned.apk
+            code=$("$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$apk" |
+              sed -n "1s/.* versionCode='\([0-9]*\)'.*/\1/p")
+            cp "$apk" "upstream/${APP_ID}_$code.apk"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: upstream
+          path: upstream/
+          retention-days: 5
+
+  fdroid:
+    name: Build as F-Droid's build server does
+    needs: resolve
+    runs-on: ubuntu-latest
+    permissions: {}
+    container:
+      image: registry.gitlab.com/fdroid/fdroidserver:buildserver-trixie
+    env:
+      ANDROID_HOME: /opt/android-sdk
+      COMMIT: ${{ needs.resolve.outputs.commit }}
+      VERSION_NAME: ${{ needs.resolve.outputs.name }}
+      CODES: ${{ needs.resolve.outputs.codes }}
+      REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+    steps:
+      - name: Prepare the build server
+        shell: bash
+        run: |
+          source /etc/profile.d/bsenv.sh
+          set -euo pipefail
+          apt-get update
+          apt-get install -y sudo openjdk-21-jdk-headless
+          update-alternatives --set java /usr/lib/jvm/java-21-openjdk-amd64/bin/java
+          sdkmanager "platform-tools" "build-tools;31.0.0"
+          fdroidserver=/opt/fdroidserver-git
+          git clone --shallow-since=2026-07-13 https://gitlab.com/fdroid/fdroidserver.git "$fdroidserver"
+          git -C "$fdroidserver" config transfer.fsckObjects true
+          git -C "$fdroidserver" checkout -B master a35fdfddd9c66823987a410566a6101186e39c84
+          git -C "$home_vagrant/gradlew-fdroid" pull
+          for d in metadata tmp logs unsigned .android .gradle; do
+            mkdir -p "$home_vagrant/$d"
+          done
+          echo "home_vagrant=$home_vagrant" >> "$GITHUB_ENV"
+          echo "fdroidserver=$fdroidserver" >> "$GITHUB_ENV"
+      - name: Write the recipe
+        shell: bash
+        run: |
+          set -euo pipefail
+          recipe="$home_vagrant/metadata/$APP_ID.yml"
+          {
+            echo "License: MIT"
+            echo "RepoType: git"
+            echo "Repo: https://github.com/$REPO.git"
+            echo
+            echo "Builds:"
+            for pair in $CODES; do
+              echo "  - versionName: $VERSION_NAME"
+              echo "    versionCode: ${pair#*=}"
+              echo "    commit: $COMMIT"
+              echo "    subdir: app"
+              echo "    gradle:"
+              echo "      - generic"
+              echo "    gradleprops:"
+              echo "      - aloha.abi=${pair%%=*}"
+              echo
+            done
+            echo "AutoUpdateMode: None"
+            echo "UpdateCheckMode: None"
+          } > "$recipe"
+          cat "$recipe"
+          chown -R vagrant "$home_vagrant"
+      - name: Build each ABI with fdroid build
+        shell: bash
+        run: |
+          set -euo pipefail
+          fdroid() {
+            (cd "$home_vagrant" && unset CI && sudo --preserve-env --user vagrant \
+              env PATH="$fdroidserver:$(sudo --user vagrant -i printenv PATH)" \
+              PYTHONPATH="$fdroidserver:$fdroidserver/examples" PYTHONUNBUFFERED=true HOME="$home_vagrant" \
+              GRADLE_USER_HOME="$home_vagrant/.gradle" fdroid "$@")
+          }
+          for pair in $CODES; do
+            apt-get install -y sudo > /dev/null
+            fdroid fetchsrclibs "$APP_ID:${pair#*=}" --verbose
+            fdroid build --verbose --test --refresh-scanner --on-server --no-tarball "$APP_ID:${pair#*=}"
+          done
+          mkdir -p "$GITHUB_WORKSPACE/fdroid"
+          cp "$home_vagrant"/tmp/"$APP_ID"_*.apk "$GITHUB_WORKSPACE/fdroid/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fdroid
+          path: fdroid/
+          retention-days: 5
+
+  compare:
+    name: Compare the unsigned APKs
+    needs: [resolve, upstream, fdroid]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - name: Compare
+        env:
+          CODES: ${{ needs.resolve.outputs.codes }}
+          COMMIT: ${{ needs.resolve.outputs.commit }}
+        shell: python3 {0}
+        run: |
+          import hashlib, os, sys, zipfile
+
+          summary = [f"Commit `{os.environ['COMMIT']}`", "", "| ABI | versionCode | Result |", "|---|---|---|"]
+          failed = False
+          for pair in os.environ["CODES"].split():
+              abi, code = pair.split("=")
+              name = f"{os.environ['APP_ID']}_{code}.apk"
+              ours, theirs = f"upstream/{name}", f"fdroid/{name}"
+              if not (os.path.exists(ours) and os.path.exists(theirs)):
+                  summary.append(f"| {abi} | {code} | missing |")
+                  failed = True
+                  continue
+              if hashlib.sha256(open(ours, "rb").read()).digest() == hashlib.sha256(open(theirs, "rb").read()).digest():
+                  summary.append(f"| {abi} | {code} | identical |")
+                  continue
+              failed = True
+              a, b = zipfile.ZipFile(ours), zipfile.ZipFile(theirs)
+              na, nb = a.namelist(), b.namelist()
+              differing = [n for n in na if n in nb and a.read(n) != b.read(n)]
+              notes = differing[:10] + [f"only upstream: {n}" for n in sorted(set(na) - set(nb))][:5]
+              notes += [f"only F-Droid: {n}" for n in sorted(set(nb) - set(na))][:5]
+              if not notes and na != nb:
+                  notes = ["same entries in a different order"]
+              if not notes:
+                  notes = ["same entries, different ZIP layout"]
+              summary.append(f"| {abi} | {code} | differs: {', '.join(notes)} |")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              out.write("\n".join(summary) + "\n")
+          print("\n".join(summary))
+          sys.exit(1 if failed else 0)
