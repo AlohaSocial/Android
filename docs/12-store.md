@@ -1,6 +1,6 @@
 # 12 — Store listing, Data safety and content rating
 
-What the Play Console and F-Droid are told, and why each answer is true of the build. The listing text itself is in [`fastlane/metadata/android/en-US`](../fastlane/metadata/android/en-US): F-Droid reads it from there, and `fastlane supply` uploads the same text to Play.
+What the Play Console and F-Droid are told, and why each answer is true of the build. The listing text itself is in [`fastlane/metadata/android/en-US`](../fastlane/metadata/android/en-US): F-Droid reads it from there, and the `play-listing` workflow uploads the same text to Play ([Play listing](#play-listing)).
 
 ## Flavours
 
@@ -116,7 +116,19 @@ Play takes codes up to 2,100,000,000, so slot 20 is the last. The table lives in
 - Chromebooks run the phone app and need no slot of their own. Once the phone app no longer requires a touchscreen, a TV qualifies for it too, and still gets the TV app, whose slot is higher in every release.
 - Moving TV support into the phone app means the merged app takes slot 4, above both 1 and 2, so phones, Chromebooks and TVs all update to it; slots 1 and 2 are then retired.
 
-**Cutting a release:** raise `aloha.versionBase` in `gradle.properties` by one and set `aloha.versionName` (the name every app shows). Write the release's notes into `fastlane/metadata/android/en-US/changelogs/default.txt`, replacing the last release's: Play and F-Droid both read it when no changelog is named after a release's code, and with one code per ABI no single name would serve both. Then publish a GitHub release for the tag `v` and `aloha.versionName` on that commit: `release.yml` attaches the signed `generic` APK for every ABI (`aloha-social-0.1.0.apk`) and one per ABI, named after its code (`aloha-social-100000012.apk`), and the R8 mappings ([12-conventions-quality.md](12-conventions-quality.md#release-signing)). F-Droid builds only the `generic` phone app; the TV and Wear apps are on Play only.
+**Cutting a release:** raise `aloha.versionBase` in `gradle.properties` by one and set `aloha.versionName` (the name every app shows). Write the release's notes into `fastlane/metadata/android/en-US/changelogs/default.txt`, replacing the last release's: F-Droid reads it when no changelog is named after a release's code, and with one code per ABI no single name would serve both; Play gets it from the `play-listing` workflow ([Play listing](#play-listing)). Then publish a GitHub release for the tag `v` and `aloha.versionName` on that commit: `release.yml` attaches the signed `generic` APK for every ABI (`aloha-social-0.1.0.apk`) and one per ABI, named after its code (`aloha-social-100000012.apk`), and the R8 mappings ([12-conventions-quality.md](12-conventions-quality.md#release-signing)). F-Droid builds only the `generic` phone app; the TV and Wear apps are on Play only.
+
+## Play listing
+
+`play-listing.yml`, run by hand, uploads `fastlane/metadata/android` to Play with `fastlane supply`: the texts, the icon, the feature graphic, the TV banner and the phone, 7-inch and 10-inch screenshots, each image only when it changed. Supply knows no desktop or foldable screenshots; those go up in the Play Console by hand. Its inputs:
+
+- `track`: a track that already holds a release, `internal` by default. Supply edits the listing through a track, so it cannot run before the first bundle is uploaded in the Play Console, and fails when the track holds more than one release and no version code is given.
+- `version_code`: the code of that track's release. With one, the release's "What's new" is set from `changelogs/default.txt`; without, the release notes are left alone.
+- `validate_only`: on by default; Play checks the changes and saves nothing.
+
+It fails when `changelogs/default.txt` is longer than 500 characters, the limit of Play's "What's new" and of F-Droid, which cuts the text there. It needs the secret `PLAY_SERVICE_ACCOUNT_JSON` of the `play` environment: the JSON key of a Google Cloud service account with the Google Play Android Developer API enabled, invited in the Play Console's Users and permissions with access to this app's store presence and releases. The `play` environment asks a maintainer to approve each run. Supply's usage reports and update check are off.
+
+On F-Droid, "What's new" needs no step: fdroidserver reads `changelogs/<code>.txt` for the version it publishes and falls back to `changelogs/default.txt`, from the tag it built.
 
 ## F-Droid
 

@@ -1,0 +1,73 @@
+# SPDX-FileCopyrightText: 2026 Aloha Social contributors
+# SPDX-License-Identifier: MIT
+#
+# Uploads the store listing in fastlane/metadata/android (texts, icon,
+# feature graphic, TV banner, phone, 7-inch and 10-inch screenshots) to Google
+# Play with fastlane supply, and with a version code also the release's
+# "What's new" from changelogs/default.txt. Play accepts it only once the track
+# holds a release, so the first upload is made in the Play Console by hand.
+name: play-listing
+
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: Track holding a release (internal, alpha, beta or production)
+        default: internal
+      version_code:
+        description: Version code of that track's release whose "What's new" to set; empty skips it
+        default: ""
+      validate_only:
+        description: Only validate the changes, without saving them
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    name: Upload the store listing
+    runs-on: ubuntu-latest
+    environment: play
+    permissions:
+      contents: read # check out the repository
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the release notes' length
+        run: |
+          length=$(tr -d '\r' < fastlane/metadata/android/en-US/changelogs/default.txt | wc -m)
+          if [ "$length" -gt 500 ]; then
+            echo "::error::changelogs/default.txt has $length characters; Play and F-Droid take 500"
+            exit 1
+          fi
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - name: Upload
+        env:
+          SUPPLY_JSON_KEY_DATA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          TRACK: ${{ inputs.track }}
+          VERSION_CODE: ${{ inputs.version_code }}
+          VALIDATE_ONLY: ${{ inputs.validate_only }}
+          FASTLANE_OPT_OUT_USAGE: "1"
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
+        run: |
+          if [ -z "$SUPPLY_JSON_KEY_DATA" ]; then
+            echo "::error::set the play environment's PLAY_SERVICE_ACCOUNT_JSON secret, see docs/12-store.md"
+            exit 1
+          fi
+          if [ -n "$VERSION_CODE" ]; then
+            notes=(--version_code "$VERSION_CODE" --skip_upload_changelogs false)
+          else
+            notes=(--skip_upload_changelogs true)
+          fi
+          bundle exec fastlane supply --package_name social.aloha.android --track "$TRACK" \
+            --skip_upload_apk true --skip_upload_aab true --sync_image_upload true \
+            --validate_only "$VALIDATE_ONLY" "${notes[@]}"
