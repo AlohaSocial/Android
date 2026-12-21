@@ -62,6 +62,7 @@ Every workflow starts with no permissions and grants each job what it needs, pin
 | `supply-chain.yml` | Push to `main` | Submits the Gradle dependency graph, so dependency alerts cover it | No |
 | `verification-metadata.yml` | By hand | Regenerates `gradle/verification-metadata.xml` and the keyring on Linux, for review | No |
 | `reproducibility.yml` | By hand for a tag, branch or commit, and on pull requests that change it | Builds the `generic` APK of every ABI as `release.yml` does and as F-Droid's build server does (fdroiddata's `fdroid build` job: its buildserver image, OpenJDK 21, the fdroidserver commit fdroiddata pins), and fails when any unsigned pair differs, naming the differing entries | Yes |
+| `play-listing.yml` | By hand | Uploads the store listing, and a release's "What's new", to Play with `fastlane supply`; needs the Play secret, see [12-store.md](12-store.md#play-listing) | No |
 | `release.yml` | A release is published | Builds both release flavours from its tag, without the Gradle cache, and attaches the `generic` APK signed with the release key and both R8 mappings to the release; needs the release secrets, see [Release signing](#release-signing) | No |
 
 Every artifact is kept five days.
