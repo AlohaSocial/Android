@@ -1,1 +1,10 @@
-The first release: reading, writing, notifications, every mode, translation, settings, and an app lock.
+Release candidate for testing; please report what breaks.
+
+The first release of Aloha Social for Android:
+• Home, your server and the fediverse, with Photos, Video, Shorts, News and Audio
+• Threads, profiles, hashtags, lists, bookmarks and messages
+• Posts, polls, scheduled posts and drafts, offline too
+• Translation by your server or on the device
+• Filters, muting, blocking, reports and an app lock
+• UnifiedPush notifications, widgets and tiles
+• Nextcloud Files, calendar and Talk
