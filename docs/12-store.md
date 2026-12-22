@@ -14,8 +14,8 @@ What the Play Console and F-Droid are told, and why each answer is true of the b
 | Is all collected data encrypted in transit? | Yes | Release builds refuse `http://`; every server is reached over TLS. |
 | Can users request that their data be deleted? | Yes | Settings, Delete account, which deletes the account on Nextcloud Social and opens the server’s own page on Mastodon. |
 | Which methods of account creation does the app support? | OAuth | Create an account opens the server’s own sign-up page, and the app receives only an OAuth token or, through Nextcloud’s login flow, an app password; it never handles the password. |
-| Link to request account deletion | `https://aloha.social/delete-account` | The page below. Play needs it to load without a login, so the site has to be public, not behind its preview password, before this answer and the privacy policy link `https://aloha.social/privacy` are entered. |
-| Can users request deletion of some data without deleting the account? | Yes | Deleting a post, message or picture removes it from the server. |
+| Link to request account deletion | `https://aloha.social/delete-account/` | The page below, published there. The privacy policy, asked for under App content, is `https://aloha.social/privacy/`. |
+| Can users request deletion of some data without deleting the account? | Yes | Deleting a post, message or picture removes it from the server. The optional link is `https://aloha.social/delete-data/`, which says how to delete each kind. |
 | Data collected: Personal info, name, email, user IDs | Yes: user IDs (the account handle), required; name, optional | The handle is shown to and kept by the reader’s own server and is needed to sign in. Editing the profile sends the display name the reader chose. |
 | Data collected: Messages, other in-app messages | Yes | Direct messages go to the reader’s server. |
 | Data collected: Photos and videos | Yes | Attachments go to the reader’s server. |
