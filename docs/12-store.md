@@ -116,7 +116,7 @@ Play takes codes up to 2,100,000,000, so slot 20 is the last. The table lives in
 - Chromebooks run the phone app and need no slot of their own. Once the phone app no longer requires a touchscreen, a TV qualifies for it too, and still gets the TV app, whose slot is higher in every release.
 - Moving TV support into the phone app means the merged app takes slot 4, above both 1 and 2, so phones, Chromebooks and TVs all update to it; slots 1 and 2 are then retired.
 
-**Cutting a release:** raise `aloha.versionBase` in `gradle.properties` by one and set `aloha.versionName` (the name every app shows). Write the release's notes into `fastlane/metadata/android/en-US/changelogs/default.txt`, replacing the last release's: F-Droid reads it when no changelog is named after a release's code, and with one code per ABI no single name would serve both; Play gets it from the `play-listing` workflow ([Play listing](#play-listing)). Then publish a GitHub release for the tag `v` and `aloha.versionName` on that commit: `release.yml` attaches the signed `generic` APK for every ABI (`aloha-social-0.1.0.apk`) and one per ABI, named after its code (`aloha-social-100000012.apk`), and the R8 mappings ([12-conventions-quality.md](12-conventions-quality.md#release-signing)). F-Droid builds only the `generic` phone app; the TV and Wear apps are on Play only.
+**Cutting a release:** raise `aloha.versionBase` in `gradle.properties` by one and set `aloha.versionName` (the name every app shows). Write the release's notes into `fastlane/metadata/android/en-US/changelogs/default.txt`, replacing the last release's: F-Droid reads it when no changelog is named after a release's code, and with one code per ABI no single name would serve both; Play gets it from the `play-listing` workflow ([Play listing](#play-listing)). Then publish a GitHub release for the tag `v` and `aloha.versionName` on that commit: `release.yml` attaches the signed `generic` APK for every ABI (`aloha-social-1.0.0.apk`) and one per ABI, named after its code (`aloha-social-100000022.apk`), and the R8 mappings ([12-conventions-quality.md](12-conventions-quality.md#release-signing)). F-Droid builds only the `generic` phone app; the TV and Wear apps are on Play only.
 
 ## Play listing
 
@@ -136,7 +136,7 @@ On F-Droid, "What's new" needs no step: fdroidserver reads `changelogs/<code>.tx
 - Reproducible builds are what F-Droid checks, building from the tag and comparing with the signed APK published on the GitHub release; `reproducibility.yml`, run by hand for a tag or commit, builds the `generic` APK of every ABI both as `release.yml` does and in F-Droid's buildserver image with `fdroid build`, and fails when any unsigned pair differs; it needs no signing key, since the signature F-Droid copies covers everything else in the file. Run it before tagging a release F-Droid is to ship, and tag the commit its summary names: a run vouches only for the commit it built. F-Droid's reviewers ask a new app for this even when it is published nowhere else, and an app F-Droid has once signed with its own key cannot move to the developer's.
 - Metadata: `fastlane/metadata/android/en-US` (title, short and full description, and the latest release's notes in `changelogs/default.txt`). The icon is `images/icon.png` in every locale Fastlane holds, 512 px, drawn from `.idea/icon.svg` as a full square, since Play rounds the corners itself. `images/featureGraphic.png` (1024 × 500) and `images/tvBanner.png` (1280 × 720) centre the wordmark of `tv/src/main/res/drawable/tv_banner_logo.xml` on sand, as the TV app's banner does. All three are PNGs without transparency and under the Aloha Social marks' notice like every rendering of the logo. Play takes 2 to 8 phone screenshots of 16:9 or 9:16, each side 320 to 3,840 px. Phone screenshots are [`images/phoneScreenshots/1.png` to `5.png`](../fastlane/metadata/android/en-US/images/phoneScreenshots), 1080 × 1920 (9:16): My Feed, the Photos grid, a thread, a profile and Activities, taken from the `generic` debug build on the emulator with the display set to 1080 × 1920 and the system bar in demo mode, signed in to the dev instance. The people, posts and pictures are made up for the listing, the pictures drawn for it. The app lock blocks screen capture while it is on.
 - Large-screen screenshots show the same five screens, taken the same way on a Pixel Tablet emulator whose display size and density `adb shell wm` sets, so each shows the layout that device class gets: `sevenInchScreenshots` at 1080 × 1920 and 280 dpi (9:16, navigation rail), `tenInchScreenshots` at 2560 × 1440 and 320 dpi (16:9, feed with the post or profile beside it), `desktopScreenshots` at 2560 × 1440 and 240 dpi (16:9, with the trending pane), and `foldableScreenshots`, which Play wants in three shapes: unfolded at 2400 × 1800 (4:3, `1.png` and `3.png`) and 2160 × 2160 (1:1, `2.png` and `5.png`), and the outer screen at 1200 × 1920 (10:16, `4.png`), all at 420 dpi. The thread is the welcome post, since a tap on a post with a picture opens the picture. `fastlane supply` uploads the 7-inch and 10-inch folders; it knows only phone, 7-inch, 10-inch, TV and Wear OS screenshots, so the desktop and foldable folders are uploaded in the Play Console by hand. No Android XR screenshots: the app has no XR support and runs there as an ordinary window.
-- Every release is tagged `v` and its `aloha.versionName` (`v0.1.0`) on the commit that sets it. F-Droid finds new releases by those tags.
+- Every release is tagged `v` and its `aloha.versionName` (`v1.0.0`) on the commit that sets it. F-Droid finds new releases by those tags; its update check takes only tags of digits and dots, so a release candidate (`v1.0.0-rc.1`) never reaches F-Droid. A release candidate is cut like any release, raising `aloha.versionBase`, and published on GitHub as a pre-release.
 
 ### fdroiddata
 
@@ -157,36 +157,36 @@ Repo: https://github.com/AlohaSocial/Android.git
 Binaries: https://github.com/AlohaSocial/Android/releases/download/v%v/aloha-social-%c.apk
 
 Builds:
-  - versionName: 0.1.0
-    versionCode: 100000011
-    commit: <the full hash the v0.1.0 tag points to>
+  - versionName: 1.0.0
+    versionCode: 100000021
+    commit: <the full hash the v1.0.0 tag points to>
     subdir: app
     gradle:
       - generic
     gradleprops:
       - aloha.abi=armeabi-v7a
 
-  - versionName: 0.1.0
-    versionCode: 100000012
-    commit: <the full hash the v0.1.0 tag points to>
+  - versionName: 1.0.0
+    versionCode: 100000022
+    commit: <the full hash the v1.0.0 tag points to>
     subdir: app
     gradle:
       - generic
     gradleprops:
       - aloha.abi=arm64-v8a
 
-  - versionName: 0.1.0
-    versionCode: 100000013
-    commit: <the full hash the v0.1.0 tag points to>
+  - versionName: 1.0.0
+    versionCode: 100000023
+    commit: <the full hash the v1.0.0 tag points to>
     subdir: app
     gradle:
       - generic
     gradleprops:
       - aloha.abi=x86
 
-  - versionName: 0.1.0
-    versionCode: 100000014
-    commit: <the full hash the v0.1.0 tag points to>
+  - versionName: 1.0.0
+    versionCode: 100000024
+    commit: <the full hash the v1.0.0 tag points to>
     subdir: app
     gradle:
       - generic
@@ -203,8 +203,8 @@ VercodeOperation:
   - 100000000 + 10 * %c + 2
   - 100000000 + 10 * %c + 3
   - 100000000 + 10 * %c + 4
-CurrentVersion: 0.1.0
-CurrentVersionCode: 100000014
+CurrentVersion: 1.0.0
+CurrentVersionCode: 100000024
 ```
 
 `fdroid lint` and `fdroid build -v -l social.aloha.android` check the recipe before the merge request, or fdroiddata's CI does on a fork. `Binaries:` names the signed `generic` APK per ABI attached to each GitHub release (`%v` is the version name, `%c` the APK's code) and `AllowedAPKSigningKeys:` the SHA-256 of its certificate: F-Droid ships that APK once its own build of the tag matches it, and ships nothing for a release where it does not.
