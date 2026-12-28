@@ -24,6 +24,6 @@ jobs:
       actions: read # the reusable workflow reads its own run
       contents: read # check out the repository
       security-events: write # the reusable job always requests it; unused while upload-sarif is false
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@b063649de1d90608953d3544d68935524358a428 # v2.8.1
     with:
       upload-sarif: false
