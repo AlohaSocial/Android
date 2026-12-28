@@ -17,4 +17,10 @@ public class AudioPlaybackService : PlayerSessionService() {
 
     // the video's session has the default id
     override val sessionId: String = "audio"
+
+    override val notificationId: Int = NOTIFICATION_ID
+
+    private companion object {
+        const val NOTIFICATION_ID = 1002
+    }
 }
