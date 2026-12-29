@@ -139,14 +139,20 @@ public class VideoPlayback @Inject internal constructor(
     }
 
     /**
-     * What the lock screen and the notification call [video]: its content warning, else its title, else its
-     * first line, and who posted it; pictured by its thumbnail unless behind a warning or marked sensitive.
+     * What the lock screen and the notification call [video], by who posted it: its content warning, else its
+     * title, its first line, its description, else the poster's name; pictured by its thumbnail unless behind
+     * a warning or marked sensitive.
      */
     private fun metadataOf(video: Status, attachment: MediaAttachment?): MediaMetadata {
         val hidden = video.hasContentWarning || video.sensitive
-        val title = if (video.hasContentWarning) video.spoilerText else video.video?.title
+        val title = if (video.hasContentWarning) {
+            video.spoilerText
+        } else {
+            video.video?.title ?: StatusHtmlParser.firstLine(video.content)
+                ?: attachment?.description?.takeIf(String::isNotBlank) ?: video.account.bestDisplayName
+        }
         return MediaMetadata.Builder()
-            .setTitle(title ?: StatusHtmlParser.firstLine(video.content))
+            .setTitle(title)
             .setArtist(video.account.bestDisplayName)
             .setArtworkUri((video.videoCard?.thumbnail ?: attachment?.previewUrl).takeUnless { hidden }?.toUri())
             .build()
