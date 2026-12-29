@@ -94,6 +94,12 @@ public class VideoPlayback @Inject internal constructor(
                 if (now.id != active) stop(report = accounts.byId(now.id) != null)
             }
         }
+        scope.launch(Dispatchers.Main) {
+            accounts.accounts.collect { all ->
+                val now = playing?.reader ?: return@collect
+                if (all.none { it.id == now.id }) stop(report = false)
+            }
+        }
     }
 
     /** Plays [video] from the best source its server has; the video already playing just goes on. */

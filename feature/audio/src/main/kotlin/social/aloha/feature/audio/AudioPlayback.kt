@@ -71,6 +71,13 @@ public class AudioPlayback @Inject internal constructor(
         scope.launch(Dispatchers.Main) {
             accounts.activeAccount.map { it?.id }.distinctUntilChanged().drop(1).collect { stop() }
         }
+        scope.launch(Dispatchers.Main) {
+            var signedIn: Set<String>? = null
+            accounts.accounts.map { all -> all.mapTo(HashSet()) { it.id } }.distinctUntilChanged().collect { ids ->
+                if (signedIn?.let(ids::containsAll) == false) stop()
+                signedIn = ids
+            }
+        }
     }
 
     /** Plays [items] from [index] on; the item already playing just goes on, or resumes where paused. */
