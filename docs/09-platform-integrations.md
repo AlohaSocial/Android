@@ -52,6 +52,8 @@ With a hardware keyboard the timeline takes focus and the same keys as the web w
 
 - Video and audio each have a Media3 `MediaSessionService` (`VideoPlaybackService`, `AudioPlaybackService`, on the shared `PlayerSessionService`), so playback shows on the lock screen and in the notification and answers headphones.
 - Both are exported, as a media session must be, and play-only: other apps may play, pause, seek and skip, never set what plays.
+- The lock screen and the notification name a post behind a content warning by its warning, and leave out the preview of media behind a warning or marked sensitive.
+- A video stops when the account it plays for signs out; a sound stops when any account signs out, as the queue does not record which account holds each item.
 - The watch page goes to picture-in-picture as the reader leaves: entered by the system from Android 12, by the app before.
 
 ## App lock

@@ -40,6 +40,18 @@ class AudioItemTest {
     }
 
     @Test
+    fun `behind a content warning or marked sensitive a sound shows neither its words nor its preview`() {
+        val described = sound.copy(description = "Waves", previewUrl = "https://cloud.example/m/a1.jpg")
+        val post = StatusSamples.post("<p>X dies at the end</p>").copy(mediaAttachments = listOf(described))
+        val warned = audioItemOf(post.copy(spoilerText = "Finale spoilers"))
+        assertEquals("Finale spoilers", warned?.title)
+        assertEquals(post.account.avatar, warned?.artwork)
+        val sensitive = audioItemOf(post.copy(sensitive = true))
+        assertEquals("X dies at the end", sensitive?.title)
+        assertEquals(post.account.avatar, sensitive?.artwork)
+    }
+
+    @Test
     fun `a boost plays the boosted post, and a post without a playable sound is no item`() {
         val boosted = StatusSamples.boost.copy(reblog = StatusSamples.post().copy(mediaAttachments = listOf(sound)))
         assertEquals("10", audioItemOf(boosted)?.statusId)
