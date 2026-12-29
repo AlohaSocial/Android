@@ -132,12 +132,19 @@ public class VideoPlayback @Inject internal constructor(
         return LadderPlayback(player, sources, VideoSources.captions(video, apiBase), metadataOf(video, attachment))
     }
 
-    /** What the lock screen and the notification call [video]: its title, else its first line, and who posted it. */
-    private fun metadataOf(video: Status, attachment: MediaAttachment?): MediaMetadata = MediaMetadata.Builder()
-        .setTitle(video.video?.title ?: StatusHtmlParser.firstLine(video.content))
-        .setArtist(video.account.bestDisplayName)
-        .setArtworkUri((video.videoCard?.thumbnail ?: attachment?.previewUrl)?.toUri())
-        .build()
+    /**
+     * What the lock screen and the notification call [video]: its content warning, else its title, else its
+     * first line, and who posted it; pictured by its thumbnail unless behind a warning or marked sensitive.
+     */
+    private fun metadataOf(video: Status, attachment: MediaAttachment?): MediaMetadata {
+        val hidden = video.hasContentWarning || video.sensitive
+        val title = if (video.hasContentWarning) video.spoilerText else video.video?.title
+        return MediaMetadata.Builder()
+            .setTitle(title ?: StatusHtmlParser.firstLine(video.content))
+            .setArtist(video.account.bestDisplayName)
+            .setArtworkUri((video.videoCard?.thumbnail ?: attachment?.previewUrl).takeUnless { hidden }?.toUri())
+            .build()
+    }
 
     /** Stops [statusId], or whatever plays when none is named, telling the server where it got to when [report]. */
     internal fun stop(statusId: String? = null, report: Boolean = true): Unit = onPlayerThread {

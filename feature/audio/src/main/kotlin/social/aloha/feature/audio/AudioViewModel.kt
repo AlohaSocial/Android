@@ -95,16 +95,22 @@ internal class AudioViewModel @AssistedInject constructor(
 }
 
 /**
- * A post's first sound, named by the first line of the post, else the sound's description, else who
- * posted it, and pictured by the sound's preview, else the poster; none for a post without sound.
+ * A post's first sound, named by the post's content warning, else its first line, else the sound's
+ * description, else who posted it, and pictured by the sound's preview, else the poster, the preview left
+ * out behind a warning or when marked sensitive; none for a post without sound.
  */
 internal fun audioItemOf(status: Status): AudioItem? {
     val shown = status.displayed
     val sound = shown.mediaAttachments.firstOrNull { it.type == AttachmentKind.Audio && it.url != null } ?: return null
     val url = checkNotNull(sound.url)
     val author = shown.account.bestDisplayName
-    val title = StatusHtmlParser.firstLine(shown.content) ?: sound.description?.takeIf(String::isNotBlank) ?: author
-    return AudioItem(shown.id, url, title, author, sound.previewUrl ?: shown.account.avatar, shown.url)
+    val title = if (shown.hasContentWarning) {
+        shown.spoilerText
+    } else {
+        StatusHtmlParser.firstLine(shown.content) ?: sound.description?.takeIf(String::isNotBlank) ?: author
+    }
+    val preview = sound.previewUrl.takeUnless { shown.hasContentWarning || shown.sensitive }
+    return AudioItem(shown.id, url, title, author, preview ?: shown.account.avatar, shown.url)
 }
 
 /** [post]'s sound, held by another account than the one in use under its server's name, and who sees it. */
