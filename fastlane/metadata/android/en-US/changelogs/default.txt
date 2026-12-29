@@ -1,10 +1,9 @@
-Release candidate for testing; please report what breaks.
+Second release candidate for testing; please report what breaks.
+
+New since rc.1: videos and audio posts keep playing in the background, with controls in the notification, on the lock screen and on headphones.
 
 The first release of Aloha Social for Android:
 • Home, your server and the fediverse, with Photos, Video, Shorts, News and Audio
-• Threads, profiles, hashtags, lists, bookmarks and messages
-• Posts, polls, scheduled posts and drafts, offline too
-• Translation by your server or on the device
-• Filters, muting, blocking, reports and an app lock
-• UnifiedPush notifications, widgets and tiles
-• Nextcloud Files, calendar and Talk
+• Threads, profiles, lists and messages
+• Posts, polls and drafts, offline too
+• Translation, filters, reports and an app lock

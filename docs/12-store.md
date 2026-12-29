@@ -119,7 +119,7 @@ Play takes codes up to 2,100,000,000, so slot 20 is the last. The table lives in
 - Chromebooks run the phone app and need no slot of their own. Once the phone app no longer requires a touchscreen, a TV qualifies for it too, and still gets the TV app, whose slot is higher in every release.
 - Moving TV support into the phone app means the merged app takes slot 4, above both 1 and 2, so phones, Chromebooks and TVs all update to it; slots 1 and 2 are then retired.
 
-**Cutting a release:** raise `aloha.versionBase` in `gradle.properties` by one and set `aloha.versionName` (the name every app shows). Write the release's notes into `fastlane/metadata/android/en-US/changelogs/default.txt`, replacing the last release's: F-Droid reads it when no changelog is named after a release's code, and with one code per ABI no single name would serve both; Play gets it from the `play-listing` workflow ([Play listing](#play-listing)). Then publish a GitHub release for the tag `v` and `aloha.versionName` on that commit: `release.yml` attaches the signed `generic` APK for every ABI (`aloha-social-1.0.0.apk`) and one per ABI, named after its code (`aloha-social-100000022.apk`), and the R8 mappings ([12-conventions-quality.md](12-conventions-quality.md#release-signing)). F-Droid builds only the `generic` phone app; the TV and Wear apps are on Play only.
+**Cutting a release:** raise `aloha.versionBase` in `gradle.properties` by one and set `aloha.versionName` (the name every app shows). Write the release's notes into `fastlane/metadata/android/en-US/changelogs/default.txt`, replacing the last release's: F-Droid reads it when no changelog is named after a release's code, and with one code per ABI no single name would serve both; Play gets it from the `play-listing` workflow ([Play listing](#play-listing)). Then publish a GitHub release for the tag `v` and `aloha.versionName` on that commit: `release.yml` attaches the signed `generic` APK for every ABI (`aloha-social-1.0.0.apk`) and one per ABI, named after its code (`aloha-social-100000032.apk`), and the R8 mappings ([12-conventions-quality.md](12-conventions-quality.md#release-signing)). F-Droid builds only the `generic` phone app; the TV and Wear apps are on Play only.
 
 ## Play listing
 
@@ -161,7 +161,7 @@ Binaries: https://github.com/AlohaSocial/Android/releases/download/v%v/aloha-soc
 
 Builds:
   - versionName: 1.0.0
-    versionCode: 100000021
+    versionCode: 100000031
     commit: <the full hash the v1.0.0 tag points to>
     subdir: app
     gradle:
@@ -170,7 +170,7 @@ Builds:
       - aloha.abi=armeabi-v7a
 
   - versionName: 1.0.0
-    versionCode: 100000022
+    versionCode: 100000032
     commit: <the full hash the v1.0.0 tag points to>
     subdir: app
     gradle:
@@ -179,7 +179,7 @@ Builds:
       - aloha.abi=arm64-v8a
 
   - versionName: 1.0.0
-    versionCode: 100000023
+    versionCode: 100000033
     commit: <the full hash the v1.0.0 tag points to>
     subdir: app
     gradle:
@@ -188,7 +188,7 @@ Builds:
       - aloha.abi=x86
 
   - versionName: 1.0.0
-    versionCode: 100000024
+    versionCode: 100000034
     commit: <the full hash the v1.0.0 tag points to>
     subdir: app
     gradle:
@@ -207,7 +207,7 @@ VercodeOperation:
   - 100000000 + 10 * %c + 3
   - 100000000 + 10 * %c + 4
 CurrentVersion: 1.0.0
-CurrentVersionCode: 100000024
+CurrentVersionCode: 100000034
 ```
 
 `fdroid lint` and `fdroid build -v -l social.aloha.android` check the recipe before the merge request, or fdroiddata's CI does on a fork. `Binaries:` names the signed `generic` APK per ABI attached to each GitHub release (`%v` is the version name, `%c` the APK's code) and `AllowedAPKSigningKeys:` the SHA-256 of its certificate: F-Droid ships that APK once its own build of the tag matches it, and ships nothing for a release where it does not.
