@@ -133,6 +133,7 @@ private class ServerDto(
     @SerialName("min_age") val minAge: Int = 0,
     val signup: SignUp = SignUp(),
     val account: Space = Space(),
+    val atproto: Atproto = Atproto(),
     val state: String = "",
     val weight: Double = 1.0,
     val balance: Double = 1.0,
@@ -156,6 +157,10 @@ private class ServerDto(
 
     @Serializable
     class Space(@SerialName("storage_mb") val storageMb: Int = 0)
+
+    /** Without it, the server does not work with Bluesky. */
+    @Serializable
+    class Atproto(val enabled: Boolean = false)
 
     /** Null where the domain is not a plain host name: it becomes an address the app opens. */
     fun toDomain(): DirectoryServer? {
@@ -182,6 +187,7 @@ private class ServerDto(
             signUpOpen = signup.state == "open",
             places = places(),
             featured = state == "featured",
+            bluesky = atproto.enabled,
             share = positive(weight) * positive(balance),
         )
     }

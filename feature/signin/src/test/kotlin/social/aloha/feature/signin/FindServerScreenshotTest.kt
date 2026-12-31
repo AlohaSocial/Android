@@ -4,6 +4,9 @@
 package social.aloha.feature.signin
 
 import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -54,6 +57,7 @@ class FindServerScreenshotTest {
         needsEmail = true,
         signUpOpen = true,
         places = DirectoryServer.Places.Plenty,
+        bluesky = true,
     )
     private val quiet = DirectoryServer(
         domain = "quiet.example",
@@ -100,6 +104,18 @@ class FindServerScreenshotTest {
     )
 
     @Test
+    fun `the list says of every server whether it works with Bluesky, a server's own page too`() {
+        var state by mutableStateOf(FindServerUiState(ServerList.Loaded(listOf(cloud, quiet))))
+        compose.setContent { AlohaTheme { FindServerScreen(state, actions(mutableListOf())) } }
+        compose.onNode(hasText("Example Social") and hasText("Works with Bluesky", substring = true)).assertExists()
+        compose.onNode(hasText("Quiet Corner") and hasText("No Bluesky", substring = true)).assertExists()
+        state = FindServerUiState(opened = OpenedServer(cloud, answered))
+        compose.onNode(hasText("Bluesky") and hasText("Works with Bluesky")).assertExists()
+        state = FindServerUiState(opened = OpenedServer(quiet))
+        compose.onNode(hasText("Bluesky") and hasText("No Bluesky")).assertExists()
+    }
+
+    @Test
     fun `an opened server leads to its sign-up and to its pages`() {
         val done = mutableListOf<String>()
         show(FindServerUiState(opened = OpenedServer(cloud, answered)), done)
@@ -117,25 +133,26 @@ class FindServerScreenshotTest {
     }
 
     private fun show(state: FindServerUiState, done: MutableList<String>, mode: ThemeMode = ThemeMode.Light) {
-        val actions = object : FindServerActions {
-            override fun onTryAgain() = Unit
+        compose.setContent { AlohaTheme(ThemeSettings(mode = mode)) { FindServerScreen(state, actions(done)) } }
+    }
 
-            override fun onOpen(server: DirectoryServer) = Unit
+    private fun actions(done: MutableList<String>) = object : FindServerActions {
+        override fun onTryAgain() = Unit
 
-            override fun onCreateAccount(server: DirectoryServer) {
-                done += "create ${server.domain}"
-            }
+        override fun onOpen(server: DirectoryServer) = Unit
 
-            override fun onOpenPage(url: String) {
-                done += "page $url"
-            }
-
-            override fun onOpenDirectory() = Unit
-
-            override fun onOpenMastodonServers() = Unit
-
-            override fun onBack() = Unit
+        override fun onCreateAccount(server: DirectoryServer) {
+            done += "create ${server.domain}"
         }
-        compose.setContent { AlohaTheme(ThemeSettings(mode = mode)) { FindServerScreen(state, actions) } }
+
+        override fun onOpenPage(url: String) {
+            done += "page $url"
+        }
+
+        override fun onOpenDirectory() = Unit
+
+        override fun onOpenMastodonServers() = Unit
+
+        override fun onBack() = Unit
     }
 }

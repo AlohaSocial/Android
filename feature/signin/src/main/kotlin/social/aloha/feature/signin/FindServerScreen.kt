@@ -139,6 +139,7 @@ private fun ServerCard(server: DirectoryServer, onClick: () -> Unit) {
                     languageNames(server.languages),
                     server.operatorName.ifEmpty { null }?.let { stringResource(R.string.find_run_by_name, it) },
                     stringResource(server.places.label()),
+                    stringResource(server.blueskyLabel),
                 ).joinToString(SEPARATOR),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -175,6 +176,7 @@ private fun ServerDetails(opened: OpenedServer, actions: FindServerActions) {
         is ServerAnswer.Answered -> Fact(R.string.find_contact, answer.contact)
     }
     Fact(R.string.find_accounts, accountTerms(server))
+    Fact(R.string.find_bluesky, stringResource(server.blueskyLabel))
     Fact(R.string.find_age, server.minimumAge.takeIf { it > 0 }?.let(NumberFormat.getIntegerInstance()::format))
     Fact(R.string.find_storage, storage(server))
     Fact(R.string.find_moderation, moderation(server))
@@ -284,6 +286,9 @@ private fun DirectoryServer.Places.label(): Int = when (this) {
     // a full server is not offered
     DirectoryServer.Places.Full, DirectoryServer.Places.Unknown -> R.string.find_places
 }
+
+private val DirectoryServer.blueskyLabel: Int
+    get() = if (bluesky) R.string.find_bluesky_yes else R.string.find_bluesky_no
 
 private const val SEPARATOR = " · "
 private const val BYTES_PER_MEGABYTE = 1_000_000L

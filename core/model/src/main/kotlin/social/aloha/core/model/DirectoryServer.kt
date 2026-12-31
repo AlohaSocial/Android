@@ -11,6 +11,7 @@ import kotlin.random.Random
  * One server of the Aloha Directory's list. What the directory leaves out is empty or 0.
  *
  * @property hostingCountry where the server stands, as a country code; [operatorCountry] is where who runs it sits.
+ * @property bluesky whether the server works with Bluesky; false too where the directory does not say.
  * @property share how large this server's share of the newcomers is to be, against the others'.
  */
 public data class DirectoryServer(
@@ -35,6 +36,7 @@ public data class DirectoryServer(
     val signUpOpen: Boolean = false,
     val places: Places = Places.Unknown,
     val featured: Boolean = false,
+    val bluesky: Boolean = false,
     val share: Double = 1.0,
 ) {
     /** How many free accounts are left, in the directory's words. */

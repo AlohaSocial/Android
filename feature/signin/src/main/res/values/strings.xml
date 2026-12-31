@@ -193,6 +193,12 @@
     <string name="find_needs_approval">the moderators approve each new account</string>
     <!-- One of several facts about getting an account on a server -->
     <string name="find_needs_email">you need an email address</string>
+    <!-- Fact about a server: whether it is connected to Bluesky, a social network; “Bluesky” is a name -->
+    <string name="find_bluesky">Bluesky</string>
+    <!-- About a server: its people can follow and be followed on Bluesky -->
+    <string name="find_bluesky_yes">Works with Bluesky</string>
+    <!-- About a server: it is not connected to Bluesky -->
+    <string name="find_bluesky_no">No Bluesky</string>
     <!-- Fact about a server: how old one must be -->
     <string name="find_age">Minimum age</string>
     <!-- Fact about a server: space per account -->
