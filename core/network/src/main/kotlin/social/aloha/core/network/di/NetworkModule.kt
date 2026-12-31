@@ -20,9 +20,11 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import okhttp3.OkHttpClient
 import social.aloha.core.network.AlohaHttp
+import social.aloha.core.network.HttpExchange
 import social.aloha.core.network.RateLimiter
 import social.aloha.core.network.RequestCounter
 import social.aloha.core.network.capabilities.CapabilityDetector
+import social.aloha.core.network.directory.ServerDirectory
 import social.aloha.core.network.oauth.OAuthClient
 import social.aloha.core.network.probe.ReprobeGate
 import social.aloha.core.network.probe.ServerProbe
@@ -101,6 +103,15 @@ internal object NetworkModule {
         @IoDispatcher io: CoroutineDispatcher,
         clock: Clock,
     ): CapabilityDetector = CapabilityDetector(http, rateLimiter, io, clock::instant)
+
+    @Provides
+    @Singleton
+    fun serverDirectory(
+        @ApplicationContext context: Context,
+        exchange: HttpExchange,
+        clock: Clock,
+        @IoDispatcher io: CoroutineDispatcher,
+    ): ServerDirectory = ServerDirectory(exchange, File(context.cacheDir, "server-directory.json"), clock, io)
 
     @Provides
     @Singleton

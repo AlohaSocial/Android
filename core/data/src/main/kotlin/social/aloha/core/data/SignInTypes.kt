@@ -57,6 +57,11 @@ public class DiscoveredServer internal constructor(internal val outcome: ProbeOu
 
     /** The sign-up page the server names; null where it names none. */
     public val registrationsUrl: String? get() = outcome.instance.registrationsUrl
+
+    /** How to reach who runs the server: an email address, else a handle; null where it names neither. */
+    public val contact: String?
+        get() = outcome.instance.contactEmail?.trim()?.ifBlank { null }
+            ?: outcome.instance.contactAccount?.let { "@${it.acct}" }
 }
 
 /** One address the lookup tried, and why. */
