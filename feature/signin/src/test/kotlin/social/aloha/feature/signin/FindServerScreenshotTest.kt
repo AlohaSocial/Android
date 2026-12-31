@@ -74,6 +74,10 @@ class FindServerScreenshotTest {
     fun list() = capture("signin-find", FindServerUiState(ServerList.Loaded(listOf(cloud, quiet))))
 
     @Test
+    @Config(qualifiers = "+de")
+    fun listGerman() = capture("signin-find-de", FindServerUiState(ServerList.Loaded(listOf(cloud, quiet))))
+
+    @Test
     fun loading() = capture("signin-find-loading", FindServerUiState())
 
     @Test
@@ -96,6 +100,10 @@ class FindServerScreenshotTest {
     @Config(fontScale = 2f)
     fun serverLargeFont() =
         capture("signin-find-server-font200", FindServerUiState(opened = OpenedServer(cloud, answered)))
+
+    @Test
+    @Config(qualifiers = "+de")
+    fun serverGerman() = capture("signin-find-server-de", FindServerUiState(opened = OpenedServer(cloud, answered)))
 
     @Test
     fun closedServer() = capture(

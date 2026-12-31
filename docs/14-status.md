@@ -92,7 +92,7 @@ Between the phases: CI artifact retention ([#3](https://github.com/AlohaSocial/A
 | Not taken up from Phase 22 | [02-server-api.md](02-server-api.md) | The rest changed only Aloha Social's web app: one frame for link previews, quoted posts and events, a quieter action row on touch screens, Shorts, Photos, Videos and Discover without a visible title, posting from the sidebar only, the weekly recap naming the instance (the app's text says "your server" already), and search results kept readable while asked again (the app does not dim them). A link preview's image already keeps its shape before it loads |
 | Handoff and Spotlight counterparts | [00-overview.md](00-overview.md) §5 | No Android equivalent is planned yet |
 | The reproducible-build check | [12-store.md](12-store.md) | Two clean builds of the first release tag, compared, when it is cut; nothing in CI checks it today |
-| Translations of the app | [12-conventions-quality.md](12-conventions-quality.md) | English only; every string is ready for translators |
+| Translations of the app | [12-conventions-quality.md](12-conventions-quality.md) | English, and German for the sign-in alone; every string is ready for translators |
 
 ## Deliberately different
 

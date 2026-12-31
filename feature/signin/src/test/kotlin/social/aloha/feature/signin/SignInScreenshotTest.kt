@@ -182,6 +182,15 @@ class SignInScreenshotTest {
         compose.onRoot().captureRoboImage("src/test/screenshots/signin-welcome-font200.png")
     }
 
+    @Test
+    @Config(qualifiers = "+de")
+    fun welcomeGerman() {
+        compose.enableAccessibilityChecks()
+        compose.setContent { AlohaTheme { WelcomeScreen(onHaveAccount = {}, onFindServer = {}, onHostServer = {}) } }
+        compose.onRoot().checkAccessibility()
+        compose.onRoot().captureRoboImage("src/test/screenshots/signin-welcome-de.png")
+    }
+
     private fun capture(
         name: String,
         state: SignInUiState,

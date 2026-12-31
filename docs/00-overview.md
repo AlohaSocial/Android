@@ -18,7 +18,7 @@ This is the Apple app's specification, carried over as the product contract for 
 | Live Activities for uploads (§5) | An ongoing progress notification while an upload runs. |
 | Widgets, deep links (§5) | Four Glance widgets; `web+ap` and `alohasocial://open` links. See [09-platform-integrations.md](09-platform-integrations.md). |
 | Dynamic Type, VoiceOver, Reduce Motion (§5, §8.4) | Font scale up to 200 % with non-linear scaling and TalkBack. Of Reduce Motion, only animated emoji follow the system: they stand still when animations are off. |
-| String Catalogs (§5) | `strings.xml` with a translator comment on every string; English only so far. |
+| String Catalogs (§5) | `strings.xml` with a translator comment on every string; English, and German for the sign-in alone. |
 | Startup budget (§8.3) | The first timeline row from cache (TTFD) within 1.2 s, and the first frame (TTID) within 800 ms, at the median on a Pixel 6a class phone, instead of 400 ms on an iPhone 15; see [benchmarking.md](benchmarking.md). |
 | Shorts frame rate (§8.5) | Frame overrun P90 ≤ 0 ms and P99 ≤ 8 ms, measured on the Home timeline scroll; Shorts has no benchmark of its own. |
 | Cloud sync (§6) | None. Android's own backup carries the accounts list and the settings, never a token; see [04-data-model.md](04-data-model.md). |

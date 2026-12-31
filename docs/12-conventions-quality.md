@@ -122,7 +122,7 @@ The QA build is the generic debug build with `-Paloha.qa=true`: application ID `
 ## Strings and locales
 
 - Every user-facing string is in a module's `strings.xml`, with a comment for translators directly above it saying where it shows and what each placeholder holds. Apostrophes are typographic (’).
-- English is the only translation so far; `app/src/main/res/xml/locales_config.xml` lists it, and gains each language as it arrives.
+- English is the language the texts are written in. Only the sign-in (`:feature:signin`) is in German too, in `values-de/strings.xml`, and shows on a device set to German; the rest of the app stays English there. A module is translated whole or not at all, or lint fails. `app/src/main/res/xml/locales_config.xml` offers a language to choose for the app, and gains one once every module has it.
 - Debug builds of every module carry the pseudolocales `en-XA` (accented and longer) and `ar-XB` (mirrored), for screenshots and for a look on a device.
 
 ## Logging
