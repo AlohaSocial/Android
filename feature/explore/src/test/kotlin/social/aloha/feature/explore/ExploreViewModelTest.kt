@@ -10,12 +10,9 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.yield
 import mockwebserver3.Dispatcher
@@ -29,12 +26,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import social.aloha.core.data.explore.Explore
+import social.aloha.core.data.explore.MediaDiscovery
 import social.aloha.core.data.profile.FollowedAuthors
 import social.aloha.core.data.profile.ProfileRepository
 import social.aloha.core.datastore.ReadingPreferences
 import social.aloha.core.html.RichTextCache
 import social.aloha.core.model.Account
 import social.aloha.core.model.StarterPack
+import social.aloha.core.navigation.DiscoverTab
 import social.aloha.core.testing.InMemoryDataStore
 import social.aloha.core.testing.MainDispatcherRule
 import social.aloha.core.testing.SignedInFixture
@@ -75,13 +74,15 @@ class ExploreViewModelTest {
         start()
     }
 
-    private fun viewModel(readerId: String): ExploreViewModel {
+    private fun viewModel(readerId: String, start: DiscoverTab = DiscoverTab.Photos): ExploreViewModel {
         val followed = FollowedAuthors(fixture.clients)
         return main.keep(
             ExploreViewModel(
                 readerId,
+                start,
                 fixture.accounts,
                 Explore(fixture.clients, fixture.statuses),
+                MediaDiscovery(fixture.clients, fixture.statuses),
                 RichTextCache(),
                 ReadingPreferences(InMemoryDataStore(emptyPreferences())),
                 ProfileRepository(fixture.clients, fixture.statuses, followed),
@@ -104,7 +105,7 @@ class ExploreViewModelTest {
         // the account is looked up off the test's thread; picking the tab meanwhile loads People twice, and
         // the second answer could bring the dismissed suggestion back before the server refused
         withTimeout(10.seconds) { explore.uiState.first { it.viewer.isNotEmpty() } }
-        explore.onTab(ExploreTab.People)
+        explore.onTab(DiscoverTab.People)
         val people = withTimeout(10.seconds) { explore.uiState.first { it.people is Load.Loaded } }
         assertEquals(listOf("7"), (people.people as Load.Loaded).value.suggestions.map { it.id })
         explore.onDismiss("7")
@@ -116,6 +117,34 @@ class ExploreViewModelTest {
             explore.uiState.first { (it.people as? Load.Loaded)?.value?.suggestions?.size == 1 }
         }
         assertEquals(listOf("7"), (after.people as Load.Loaded).value.suggestions.map { it.id })
+    }
+
+    @Test
+    fun `People load with the directory after them, and pages on where it ended`() = runBlocking {
+        val people = PeopleServer()
+        server.dispatcher = people
+        val explore = viewModel(fixture.signIn(server.url("/")).id, DiscoverTab.People)
+        val first = withTimeout(10.seconds) {
+            explore.uiState.first { it.people is Load.Loaded && it.directory.accounts.isNotEmpty() }
+        }
+        assertEquals(listOf("7"), (first.people as Load.Loaded).value.suggestions.map { it.id })
+        assertEquals(listOf("1"), first.directory.accounts.map { it.id })
+        // back on the tab, what was paged stays and is not asked for again
+        explore.onTab(DiscoverTab.Videos)
+        explore.onTab(DiscoverTab.People)
+        assertEquals(1, people.directory.get())
+    }
+
+    @Test
+    fun `the posts trending are asked for only once Search shows them`() = runBlocking {
+        val people = PeopleServer()
+        server.dispatcher = people
+        val explore = viewModel(fixture.signIn(server.url("/")).id, DiscoverTab.People)
+        withTimeout(10.seconds) { explore.uiState.first { it.people is Load.Loaded } }
+        assertEquals(Load.Waiting, explore.uiState.value.posts)
+        explore.onPosts()
+        val shown = withTimeout(10.seconds) { explore.uiState.first { it.posts is Load.Loaded } }
+        assertEquals(DiscoverTab.People, shown.tab)
     }
 
     @Test
@@ -156,6 +185,26 @@ class ExploreViewModelTest {
             explore.packs.close()
             assertEquals(null, explore.uiState.value.sheet)
         }
+}
+
+/** Suggests account 7 and lists account 1 in its directory, with nothing trending. */
+private class PeopleServer : Dispatcher() {
+    val directory = AtomicInteger()
+
+    override fun dispatch(request: RecordedRequest): MockResponse {
+        val path = request.url.encodedPath
+        val body = when {
+            path.endsWith("/api/v2/suggestions") -> """[{"account":{"id":"7","username":"kai","acct":"kai"}}]"""
+
+            path.endsWith("/api/v1/directory") -> {
+                directory.incrementAndGet()
+                """[{"id":"1","username":"alice","acct":"alice"}]"""
+            }
+
+            else -> "[]"
+        }
+        return MockResponse.Builder().code(200).body(body).addHeader("content-type", "application/json").build()
+    }
 }
 
 /**

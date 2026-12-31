@@ -89,8 +89,8 @@ import social.aloha.core.ui.topScrollTail
 /** The chips across the top, each backed by the server's `types` filter. */
 internal val FILTERS = listOf(
     NotificationKind.Mention to R.string.notifications_filter_mentions,
-    NotificationKind.Reblog to R.string.notifications_filter_boosts,
     NotificationKind.Favourite to R.string.notifications_filter_favourites,
+    NotificationKind.Reblog to R.string.notifications_filter_boosts,
     NotificationKind.Follow to R.string.notifications_filter_follows,
     NotificationKind.Poll to R.string.notifications_filter_polls,
     NotificationKind.Update to R.string.notifications_filter_updates,

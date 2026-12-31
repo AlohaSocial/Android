@@ -25,10 +25,12 @@ import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,8 +60,8 @@ import social.aloha.core.ui.R as UiR
 import social.aloha.core.ui.rememberHaptics
 
 /**
- * The account in use, as an avatar in the top bar, and the sheet behind it: every signed-in account
- * to switch to, the reader's own profile, another account to add, and signing out of this one.
+ * The account in use, as an avatar in the top bar, and the sheet behind it: the reader's own profile and
+ * pages, then every signed-in account to switch to, another to add, and signing out of this one.
  */
 @Composable
 internal fun AccountSwitcher(viewModel: AppViewModel, links: AccountLinks) {
@@ -142,12 +144,23 @@ internal fun AccountSheet(
 ) {
     val active = accounts.firstOrNull { it.active } ?: return
     var confirming by remember { mutableStateOf(false) }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    // the accounts come last, so the sheet opens to its full height at once
+    val sheet = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
+    ModalBottomSheet(onDismiss, sheetState = sheet) {
         LazyColumn(Modifier.navigationBarsPadding()) {
+            items(AccountPlace.entries.filter { it.offeredTo(active) }) { place ->
+                Action(place.icon, stringResource(place.label)) { links.open(place) }
+            }
+            onFocus?.let { item { FocusRow(focus, it) } }
             item {
+                HorizontalDivider(Modifier.padding(vertical = AlohaSpacing.xs))
                 Text(
                     stringResource(R.string.accounts_title),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(horizontal = AlohaSpacing.m, vertical = AlohaSpacing.xs).semantics {
                         heading()
                     },
@@ -159,12 +172,6 @@ internal fun AccountSheet(
             items(accounts, key = { it.id }) { account ->
                 AccountLine(account, inUse = account.active && !all) { onSwitch(account.id) }
             }
-            item { HorizontalDivider(Modifier.padding(vertical = AlohaSpacing.xs)) }
-            items(AccountPlace.entries.filter { it !in NEXTCLOUD_ONLY || active.nextcloudSocial }) { place ->
-                val (icon, text) = place.look
-                Action(icon, stringResource(text)) { links.open(place) }
-            }
-            onFocus?.let { item { FocusRow(focus, it) } }
             item { Action(AlohaIcons.AddAccount, stringResource(R.string.accounts_add), onAdd) }
             item {
                 Action(AlohaIcons.SignOut, stringResource(R.string.accounts_sign_out, active.handle)) {
@@ -296,22 +303,6 @@ private fun Action(icon: ImageVector, label: String, onClick: () -> Unit) {
 // rows sit on the sheet's own surface rather than painting one of theirs
 private val SheetRow: ListItemColors
     @Composable get() = ListItemDefaults.colors(containerColor = Color.Transparent)
-
-/** A place's icon and name in the sheet. */
-private val AccountPlace.look: Pair<ImageVector, Int>
-    get() = when (this) {
-        AccountPlace.Profile -> AlohaIcons.Profile to R.string.accounts_profile
-        AccountPlace.Messages -> AlohaIcons.VisibilityDirect to R.string.accounts_messages
-        AccountPlace.Lists -> AlohaIcons.Lists to R.string.accounts_lists
-        AccountPlace.Hashtags -> AlohaIcons.Hashtag to R.string.accounts_hashtags
-        AccountPlace.Filters -> AlohaIcons.Filtered to R.string.accounts_filters
-        AccountPlace.Interests -> AlohaIcons.Explore to R.string.accounts_interests
-        AccountPlace.Announcements -> AlohaIcons.News to R.string.accounts_announcements
-        AccountPlace.Settings -> AlohaIcons.Settings to R.string.accounts_settings
-    }
-
-/** The places only Aloha Social keeps. */
-private val NEXTCLOUD_ONLY = setOf(AccountPlace.Interests)
 
 private val BUTTON_AVATAR = 32.dp
 private val LINE_AVATAR = 40.dp

@@ -82,6 +82,23 @@ class TabPagerTest {
         compose.onNodeWithText("Two").assertIsDisplayed()
     }
 
+    @Test
+    fun `tabs that come or go leave the chosen one shown, wherever it stands then`() {
+        var tabs by mutableStateOf(listOf("One", "Two", "Three"))
+        compose.setContent {
+            AlohaTheme { TabPager(tabs, "Three", { chosen += it }, { it }) { Text("page $it") } }
+        }
+        compose.onNodeWithText("page Three").assertIsDisplayed()
+        tabs = listOf("One", "Three")
+        compose.waitForIdle()
+        compose.onNodeWithText("Three").assertIsSelected()
+        compose.onNodeWithText("page Three").assertIsDisplayed()
+        tabs = listOf("One", "Two", "Two and a half", "Three")
+        compose.waitForIdle()
+        compose.onNodeWithText("page Three").assertIsDisplayed()
+        assertEquals(emptyList<String>(), chosen)
+    }
+
     private companion object {
         const val ROWS = 60
     }

@@ -4,33 +4,24 @@
 package social.aloha.android
 
 import androidx.activity.compose.LocalActivity
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
-import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -44,7 +35,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -52,8 +42,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -71,9 +59,7 @@ import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.designsystem.AlohaPreviews
 import social.aloha.core.designsystem.AlohaSpacing
 import social.aloha.core.designsystem.AlohaTheme
-import social.aloha.core.designsystem.badgeCount
 import social.aloha.core.model.FeedMode
-import social.aloha.core.model.ModeChoices
 import social.aloha.core.model.TimelineSource
 import social.aloha.core.navigation.AccountExportKey
 import social.aloha.core.navigation.AccountImportKey
@@ -91,8 +77,9 @@ import social.aloha.core.navigation.ChannelsKey
 import social.aloha.core.navigation.CollectionKey
 import social.aloha.core.navigation.CollectionsKey
 import social.aloha.core.navigation.ComposerKey
-import social.aloha.core.navigation.ConversationsKey
 import social.aloha.core.navigation.DeliveryKey
+import social.aloha.core.navigation.DiscoverKey
+import social.aloha.core.navigation.DiscoverTab
 import social.aloha.core.navigation.DraftsKey
 import social.aloha.core.navigation.EditProfileKey
 import social.aloha.core.navigation.EventImportKey
@@ -101,6 +88,7 @@ import social.aloha.core.navigation.FilterEditKey
 import social.aloha.core.navigation.FilterPostKey
 import social.aloha.core.navigation.FiltersKey
 import social.aloha.core.navigation.FollowGraphKey
+import social.aloha.core.navigation.FollowRequestsKey
 import social.aloha.core.navigation.HashtagsKey
 import social.aloha.core.navigation.HomeKey
 import social.aloha.core.navigation.InterestsKey
@@ -110,6 +98,7 @@ import social.aloha.core.navigation.ListMembersKey
 import social.aloha.core.navigation.ListsKey
 import social.aloha.core.navigation.LookingBackKey
 import social.aloha.core.navigation.MediaViewerKey
+import social.aloha.core.navigation.MessagesKey
 import social.aloha.core.navigation.ModerationKey
 import social.aloha.core.navigation.ModerationListsKey
 import social.aloha.core.navigation.MoveAccountKey
@@ -120,7 +109,6 @@ import social.aloha.core.navigation.NotificationRequestsKey
 import social.aloha.core.navigation.NotificationsKey
 import social.aloha.core.navigation.PeopleKey
 import social.aloha.core.navigation.PeopleKind
-import social.aloha.core.navigation.PhotoExploreKey
 import social.aloha.core.navigation.PhotosKey
 import social.aloha.core.navigation.PlaceKey
 import social.aloha.core.navigation.ProfileKey
@@ -142,7 +130,6 @@ import social.aloha.core.navigation.WatchKey
 import social.aloha.core.navigation.YearKey
 import social.aloha.core.ui.ComposerStart
 import social.aloha.core.ui.LocalActAs
-import social.aloha.core.ui.LocalReadingStyle
 import social.aloha.core.ui.LocalReselections
 import social.aloha.core.ui.StatusExtra
 import social.aloha.core.ui.StatusNavigation
@@ -156,6 +143,7 @@ import social.aloha.feature.conversations.NewMessageRoute
 import social.aloha.feature.explore.ExploreDestination
 import social.aloha.feature.explore.ExploreRoute
 import social.aloha.feature.explore.FollowGraphRoute
+import social.aloha.feature.explore.TrendingPostsRoute
 import social.aloha.feature.hashtags.HashtagsRoute
 import social.aloha.feature.hashtags.TagGroupRoute
 import social.aloha.feature.lists.ListMembersRoute
@@ -170,7 +158,6 @@ import social.aloha.feature.notifications.RequestsRoute
 import social.aloha.feature.photos.AddToCollectionRoute
 import social.aloha.feature.photos.CollectionRoute
 import social.aloha.feature.photos.CollectionsRoute
-import social.aloha.feature.photos.PhotoExploreRoute
 import social.aloha.feature.profile.EditProfileRoute
 import social.aloha.feature.profile.PeopleRoute
 import social.aloha.feature.profile.ProfileNavigation
@@ -183,6 +170,7 @@ import social.aloha.feature.safety.BlockedRoute
 import social.aloha.feature.safety.FilterEditRoute
 import social.aloha.feature.safety.FilterPostRoute
 import social.aloha.feature.safety.FiltersRoute
+import social.aloha.feature.safety.FollowRequestsRoute
 import social.aloha.feature.safety.InterestsRoute
 import social.aloha.feature.safety.R as SafetyR
 import social.aloha.feature.search.SearchRoute
@@ -221,73 +209,12 @@ import social.aloha.feature.timeline.TitledTimelineRoute
 import social.aloha.feature.video.ContinueWatching
 import social.aloha.feature.video.WatchRoute
 
-private data class TopLevelDestination(
-    val key: TopLevelKey,
-    @param:StringRes val label: Int,
-    val icon: ImageVector,
-    val selectedIcon: ImageVector,
-)
-
-/** The modes the navigation shows: on a rail or drawer, and in a phone's bar of three. */
-data class ModeNavigation(val wide: List<FeedMode> = ModeChoices.PHONE, val phone: List<FeedMode> = ModeChoices.PHONE)
-
-/**
- * The navigation suite's items: Home, the modes, Notifications. A phone's bar holds five, the most a
- * Material 3 navigation bar takes, so it shows the modes chosen for its three slots; a rail or drawer
- * shows all. Profile belongs to the account avatar in the top app bar, not to the bar.
- */
-private fun destinationsFor(type: NavigationSuiteType, modes: ModeNavigation): List<TopLevelDestination> {
-    val bar = type == NavigationSuiteType.NavigationBar || type == NavigationSuiteType.ShortNavigationBarCompact
-    return listOf(HOME) + (if (bar) modes.phone else modes.wide).map(::destinationOf) + NOTIFICATIONS
-}
-
-private fun destinationOf(mode: FeedMode): TopLevelDestination = when (mode) {
-    FeedMode.Home -> HOME
-
-    FeedMode.Photos -> TopLevelDestination(
-        PhotosKey,
-        R.string.destination_photos,
-        AlohaIcons.Photos,
-        AlohaIcons.PhotosSelected,
-    )
-
-    FeedMode.Video -> TopLevelDestination(
-        VideoKey,
-        R.string.destination_video,
-        AlohaIcons.Video,
-        AlohaIcons.VideoSelected,
-    )
-
-    FeedMode.Shorts -> TopLevelDestination(
-        ShortsKey,
-        R.string.destination_shorts,
-        AlohaIcons.Shorts,
-        AlohaIcons.ShortsSelected,
-    )
-
-    FeedMode.News -> TopLevelDestination(NewsKey, R.string.destination_news, AlohaIcons.News, AlohaIcons.NewsSelected)
-
-    FeedMode.Audio -> TopLevelDestination(
-        AudioKey,
-        R.string.destination_audio,
-        AlohaIcons.Audio,
-        AlohaIcons.AudioSelected,
-    )
-}
-
-private val HOME = TopLevelDestination(HomeKey, R.string.destination_home, AlohaIcons.Home, AlohaIcons.HomeSelected)
-private val NOTIFICATIONS = TopLevelDestination(
-    NotificationsKey,
-    R.string.destination_notifications,
-    AlohaIcons.Notifications,
-    AlohaIcons.NotificationsSelected,
-)
-
 /**
  * The shell: a navigation suite (bar, rail or drawer by window size) around a
  * Navigation 3 display. From medium widths the display is list-detail: a
  * destination stays on the left while the post, profile or list it opened reads
- * on the right; on a phone each takes the screen in turn. [home] draws the home
+ * on the right; on a phone each takes the screen in turn, and [Activities][NotificationsKey] and
+ * [Direct messages][MessagesKey] open from the top of the feeds. [home] draws the home
  * destination; destinations not yet built are placeholders. [onEditing] hears
  * whether something in progress is open: a draft, a new message, a report, the
  * profile or a filter being edited, or a picture in the viewer.
@@ -302,7 +229,7 @@ fun AlohaApp(
     onPendingLinkTaken: () -> Unit = {},
     pendingDestination: NavKey? = null,
     onPendingDestinationTaken: () -> Unit = {},
-    unreadNotifications: Int = 0,
+    unread: Unread = Unread(),
     resolveLink: suspend (address: String, fromPost: Boolean) -> NavKey? = { _, _ -> null },
     accountButton: @Composable (AccountLinks) -> Unit = {},
     modes: ModeNavigation = ModeNavigation(),
@@ -322,8 +249,6 @@ fun AlohaApp(
     val backStack = rememberNavBackStack(HomeKey)
     var palette by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(paletteRequests) { paletteRequests.collect { palette = true } }
-    // a detail opened from a destination keeps that destination selected
-    val current = backStack.lastOrNull { it is TopLevelKey }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // in the app where the link points at something the reader's server finds, else the browser
@@ -422,8 +347,8 @@ fun AlohaApp(
                 backStack.push(WatchKey(readerId, statusId))
             }
 
-            override fun openPhotoExplore() {
-                backStack.push(PhotoExploreKey(readerId))
+            override fun openDiscoverPhotos() {
+                backStack.push(SearchKey(readerId, discover = DiscoverTab.Photos))
             }
 
             override fun openCollection(collectionId: String, title: String, own: Boolean) {
@@ -465,35 +390,29 @@ fun AlohaApp(
     }
     val adaptive = currentWindowAdaptiveInfoV2()
     val height = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
-    val suiteType = suiteTypeFor(adaptive, height, destinationsFor(NavigationSuiteType.NavigationDrawer, modes).size)
+    val suite = suiteFor(adaptive, height, modes)
+    // a detail opened from a destination keeps that destination selected
+    val current = suite.current(backStack)
     val panes = rememberListDetailSceneStrategy<NavKey>()
     val reselections = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
     Box(Modifier.fillMaxSize()) {
         ShellPalette(palette, {
             palette = false
         }, { shellCommands(readerId, accounts, onSwitchAccount, backStack::push) }) {
-            destinationsFor(NavigationSuiteType.NavigationDrawer, modes).map { place ->
-                PaletteCommand(stringResource(place.label), place.icon) {
-                    backStack.clear()
-                    backStack.add(place.key)
-                }
+            allDestinations(modes).map { place ->
+                PaletteCommand(stringResource(place.label), place.icon) { backStack.switchTo(place.key, modes) }
             }
         }
         NavigationSuiteScaffold(
-            layoutType = suiteType,
+            layoutType = suite.type,
             navigationSuiteItems = {
-                destinationsFor(suiteType, modes).forEach { destination ->
+                suite.destinations.forEach { destination ->
                     val selected = destination.key == current
                     item(
                         selected = selected,
-                        badge = { DestinationBadge(destination.key, unreadNotifications) },
+                        badge = { DestinationBadge(destination.key, unread) },
                         onClick = {
-                            if (selected) {
-                                reselections.tryEmit(Unit)
-                            } else {
-                                backStack.clear()
-                                backStack.add(destination.key)
-                            }
+                            backStack.tap(destination.key, selected, modes) { reselections.tryEmit(Unit) }
                         },
                         icon = {
                             Icon(
@@ -507,7 +426,7 @@ fun AlohaApp(
             },
         ) {
             // the navigation already pads its side for the system bars; the screens must not pad it again
-            Column(Modifier.consumeWindowInsets(suiteInsets(suiteType))) {
+            Column(Modifier.consumeWindowInsets(suiteInsets(suite.type))) {
                 val actAs = rememberShellActAs { backStack.push(it) }
                 CompositionLocalProvider(LocalReselections provides reselections, LocalActAs provides actAs) {
                     val transitions = rememberScreenTransitions()
@@ -527,10 +446,28 @@ fun AlohaApp(
                             entryProvider = entryProvider {
                                 // where the account button's sheet leads, the same from every top-level screen
                                 val accountLinks = AccountLinks { backStack.push(it.key(readerId, serverAccountId)) }
+                                // Activities and Direct messages, where the navigation does not hold them
+                                val inbox = @Composable {
+                                    if (NotificationsKey !in suite) {
+                                        InboxButtons(
+                                            unread,
+                                            onActivities = { backStack.push(NotificationsKey) },
+                                            onMessages = { backStack.push(MessagesKey) },
+                                        )
+                                    }
+                                }
+                                // the account button on a destination of the navigation, the way back over a feed
+                                val placeButton = @Composable { key: TopLevelKey ->
+                                    if (key in suite) {
+                                        accountButton(accountLinks)
+                                    } else {
+                                        BackButton { backStack.leave(key) }
+                                    }
+                                }
                                 // home and each mode: the same account button, each timeline of its own
                                 val modeEntry = @Composable { feed: TimelineFeed ->
                                     val links = HomeLinks(
-                                        onSearch = { backStack.push(SearchKey(readerId)) },
+                                        inbox = inbox,
                                         onAnnouncements = { backStack.push(AnnouncementsKey(readerId)) },
                                         onLookingBack = { backStack.push(LookingBackKey(it)) },
                                         onEditFeeds = { backStack.push(FeedsKey(readerId)) },
@@ -550,14 +487,32 @@ fun AlohaApp(
                                 entry<ShortsKey>(metadata = listPane) { modeEntry(TimelineFeed.Mode(FeedMode.Shorts)) }
                                 entry<NewsKey>(metadata = listPane) { modeEntry(TimelineFeed.Mode(FeedMode.News)) }
                                 entry<AudioKey>(metadata = listPane) { modeEntry(TimelineFeed.Mode(FeedMode.Audio)) }
-                                entry<NotificationsKey>(
-                                    metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { NothingOpen() }),
-                                ) {
+                                entry<NotificationsKey>(metadata = listPane) {
                                     NotificationsRoute(
                                         statusNavigation,
                                         onPolicy = { backStack.push(NotificationPolicyKey(readerId)) },
                                         onRequests = { backStack.push(NotificationRequestsKey(readerId)) },
-                                        navigationIcon = { accountButton(accountLinks) },
+                                        navigationIcon = { placeButton(NotificationsKey) },
+                                    )
+                                }
+                                entry<MessagesKey>(metadata = listPane) {
+                                    ConversationsRoute(
+                                        readerId,
+                                        onThread = statusNavigation::openThread,
+                                        onNew = { backStack.push(NewMessageKey(readerId)) },
+                                        navigationIcon = { placeButton(MessagesKey) },
+                                    )
+                                }
+                                entry<DiscoverKey>(metadata = listPane) {
+                                    Discover(SearchKey(readerId), statusNavigation, backStack) {
+                                        accountButton(accountLinks)
+                                    }
+                                }
+                                entry<FollowRequestsKey> { key ->
+                                    FollowRequestsRoute(
+                                        key,
+                                        onProfile = { statusNavigation.openProfile(it, null) },
+                                        onBack = { backStack.remove(key) },
                                     )
                                 }
                                 entry<NotificationPolicyKey>(metadata = ListDetailSceneStrategy.detailPane()) {
@@ -586,9 +541,7 @@ fun AlohaApp(
                                         statusNavigation,
                                         feed = TimelineFeed.List(key.listId, key.title),
                                         navigationIcon = {
-                                            IconButton(onClick = { backStack.remove(key) }) {
-                                                Icon(AlohaIcons.Back, stringResource(R.string.list_back))
-                                            }
+                                            BackButton { backStack.remove(key) }
                                         },
                                         toolbar = {
                                             IconButton(onClick = {
@@ -720,14 +673,6 @@ fun AlohaApp(
                                         onBack = { backStack.remove(key) },
                                     )
                                 }
-                                entry<ConversationsKey> { key ->
-                                    ConversationsRoute(
-                                        key,
-                                        onThread = statusNavigation::openThread,
-                                        onNew = { backStack.push(NewMessageKey(key.readerId)) },
-                                        onBack = { backStack.remove(key) },
-                                    )
-                                }
                                 entry<NewMessageKey> { key ->
                                     NewMessageRoute(
                                         key,
@@ -749,33 +694,7 @@ fun AlohaApp(
                                 entry<TagGroupKey> { key ->
                                     TagGroupRoute(key, statusNavigation, onBack = { backStack.remove(key) })
                                 }
-                                entry<SearchKey> { key ->
-                                    SearchRoute(key, statusNavigation, onBack = { backStack.remove(key) }) {
-                                        ExploreRoute(
-                                            key.readerId,
-                                            statusNavigation,
-                                            onOpen = { destination ->
-                                                backStack.push(
-                                                    when (destination) {
-                                                        ExploreDestination.FollowGraph -> FollowGraphKey(key.readerId)
-
-                                                        is ExploreDestination.LinkPosts ->
-                                                            LinkKey(key.readerId, destination.url, destination.title)
-
-                                                        is ExploreDestination.BlueskyFeed -> BlueskyFeedKey(
-                                                            key.readerId,
-                                                            destination.uri,
-                                                            destination.title,
-                                                        )
-
-                                                        is ExploreDestination.Search ->
-                                                            SearchKey(key.readerId, destination.query)
-                                                    },
-                                                )
-                                            },
-                                        )
-                                    }
-                                }
+                                entry<SearchKey> { key -> Discover(key, statusNavigation, backStack) }
                                 entry<SettingsKey>(
                                     metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = {
                                         SettingsPlaceholder()
@@ -913,9 +832,6 @@ fun AlohaApp(
                                 entry<WatchKey>(metadata = ListDetailSceneStrategy.detailPane()) {
                                     WatchRoute(it, statusNavigation, onBack = { backStack.remove(it) })
                                 }
-                                entry<PhotoExploreKey>(metadata = ListDetailSceneStrategy.detailPane()) {
-                                    PhotoExploreRoute(it, statusNavigation, onBack = { backStack.remove(it) })
-                                }
                                 entry<ThreadKey>(metadata = ListDetailSceneStrategy.detailPane()) {
                                     ThreadRoute(it, statusNavigation)
                                 }
@@ -948,6 +864,46 @@ fun AlohaApp(
         }
         OpenViewer(viewing, statusNavigation) { viewing = null }
     }
+}
+
+/**
+ * Search and Discover for [key], as the Discover destination with its [accountButton], else over the screen it was
+ * opened from.
+ */
+@Composable
+private fun Discover(
+    key: SearchKey,
+    navigation: StatusNavigation,
+    backStack: MutableList<NavKey>,
+    accountButton: (@Composable () -> Unit)? = null,
+) {
+    val start = key.discover ?: DiscoverTab.People
+    SearchRoute(
+        key,
+        navigation,
+        onBack = { backStack.remove(key) },
+        accountButton = accountButton,
+        trending = { recent -> TrendingPostsRoute(key.readerId, navigation, start = start, header = recent) },
+    ) {
+        ExploreRoute(
+            key.readerId,
+            navigation,
+            start = start,
+            onOpen = { backStack.push(it.key(key.readerId)) },
+        )
+    }
+}
+
+private fun ExploreDestination.key(readerId: String): NavKey = when (this) {
+    ExploreDestination.FollowGraph -> FollowGraphKey(readerId)
+    is ExploreDestination.LinkPosts -> LinkKey(readerId, url, title)
+    is ExploreDestination.BlueskyFeed -> BlueskyFeedKey(readerId, uri, title)
+    is ExploreDestination.Search -> SearchKey(readerId, query)
+}
+
+@Composable
+private fun BackButton(onBack: () -> Unit) {
+    IconButton(onClick = onBack) { Icon(AlohaIcons.Back, stringResource(R.string.list_back)) }
 }
 
 /** The media viewer over the shell, while one is open. */
@@ -985,9 +941,13 @@ private fun ModeTimeline(
     accountButton: @Composable () -> Unit,
 ) {
     // Shorts is a pager of its own rather than a timeline of rows
-    if (feed.mode == FeedMode.Shorts) return ShortsRoute(navigation, accountButton, allAccounts = links.allAccounts)
+    if (feed.mode == FeedMode.Shorts) {
+        return ShortsRoute(navigation, accountButton, allAccounts = links.allAccounts, toolbar = links.inbox)
+    }
     // and Audio a list to play from
-    if (feed.mode == FeedMode.Audio) return AudioRoute(navigation, accountButton, allAccounts = links.allAccounts)
+    if (feed.mode == FeedMode.Audio) {
+        return AudioRoute(navigation, accountButton, allAccounts = links.allAccounts, toolbar = links.inbox)
+    }
     // Home is the reader's pinned feeds, a page each
     if (feed == TimelineFeed.Home) {
         HomeRoute(
@@ -1000,7 +960,7 @@ private fun ModeTimeline(
                     GestureTips()
                 }
             },
-            onSearch = links.onSearch,
+            toolbar = links.inbox,
             onEditFeeds = links.onEditFeeds,
             onComposeAs = links.onComposeAs,
             onCatchUp = links.onCatchUp,
@@ -1013,6 +973,7 @@ private fun ModeTimeline(
         feed = feed,
         navigationIcon = accountButton,
         allAccounts = links.allAccounts,
+        toolbar = links.inbox,
         header = {
             when (feed.mode) {
                 FeedMode.Photos -> StoriesRail(
@@ -1056,9 +1017,10 @@ private fun AlohaAppPreview() {
     }
 }
 
-/** Where Home leads beyond its timeline: search, from its toolbar, and the server's announcements. */
+/** Where the feeds lead beyond their timelines: what their bars hold and Home's banners open. */
 data class HomeLinks(
-    val onSearch: () -> Unit = {},
+    /** Activities and Direct messages at the top right, where the navigation does not hold them. */
+    val inbox: @Composable () -> Unit = {},
     val onAnnouncements: () -> Unit = {},
     /** Looking back for the reader [readerId], which Home's cards open. */
     val onLookingBack: (readerId: String) -> Unit = {},
@@ -1070,32 +1032,6 @@ data class HomeLinks(
     /** Every account shows together: the modes read as lists of posts merge them. */
     val allAccounts: Boolean = false,
 )
-
-/** Where the account button's sheet leads, one [AccountPlace] at a time. */
-data class AccountLinks(val open: (AccountPlace) -> Unit = {})
-
-/** Where the account sheet leads; what the reader saved, drafted and counted is on their profile. */
-enum class AccountPlace {
-    Profile,
-    Messages,
-    Lists,
-    Hashtags,
-    Interests,
-    Filters,
-    Announcements,
-    Settings,
-}
-
-private fun AccountPlace.key(readerId: String, serverAccountId: String): NavKey = when (this) {
-    AccountPlace.Profile -> ownProfile(readerId, serverAccountId)
-    AccountPlace.Messages -> ConversationsKey(readerId)
-    AccountPlace.Lists -> ListsKey(readerId)
-    AccountPlace.Hashtags -> HashtagsKey(readerId)
-    AccountPlace.Interests -> InterestsKey(readerId)
-    AccountPlace.Filters -> FiltersKey(readerId)
-    AccountPlace.Announcements -> AnnouncementsKey(readerId)
-    AccountPlace.Settings -> SettingsKey
-}
 
 /** Opens [key] unless it is already on screen: a second copy would make back seem to do nothing. */
 internal fun MutableList<NavKey>.push(key: NavKey) {
@@ -1111,13 +1047,6 @@ private fun PushWhenAsked(destination: NavKey?, onTaken: () -> Unit, push: (NavK
             push(destination)
         }
     }
-}
-
-/** The unread notifications on their destination; nothing on the others, nor with none unread. */
-@Composable
-private fun DestinationBadge(key: TopLevelKey, unreadNotifications: Int) {
-    val shown = LocalReadingStyle.current.unreadBadge
-    if (shown && key == NotificationsKey && unreadNotifications > 0) Badge { Text(badgeCount(unreadNotifications)) }
 }
 
 /** Whether a thread or a profile can open in a window of its own: where there is room, or beside another app. */

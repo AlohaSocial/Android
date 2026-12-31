@@ -5,7 +5,7 @@
 -->
 <resources>
     <!-- Title of the hashtags the reader follows and their tag groups -->
-    <string name="hashtags_title">Hashtags</string>
+    <string name="hashtags_title">Followed hashtags</string>
     <!-- Leaves a hashtags screen -->
     <string name="hashtags_back">Back</string>
     <!-- Label of the field where a hashtag to follow is typed -->

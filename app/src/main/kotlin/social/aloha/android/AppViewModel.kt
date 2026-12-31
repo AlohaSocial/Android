@@ -34,6 +34,7 @@ import social.aloha.core.data.AccountRepository
 import social.aloha.core.data.AllAccounts
 import social.aloha.core.data.ReauthRequest
 import social.aloha.core.data.compose.Outbox
+import social.aloha.core.data.conversations.UnreadMessages
 import social.aloha.core.data.sync.UnreadCounts
 import social.aloha.core.data.timeline.CacheSweeper
 import social.aloha.core.datastore.AccountSettingsStore
@@ -84,6 +85,8 @@ data class SwitcherAccount(
     val needsReauth: Boolean,
     /** Whether its server is Aloha Social, whose archived posts and interests the sheet then offers. */
     val nextcloudSocial: Boolean = false,
+    /** Whether its server keeps collections. */
+    val collections: Boolean = false,
     /** Its unread notifications, which a dot beside it tells of. */
     val unread: Int = 0,
 )
@@ -100,6 +103,7 @@ class AppViewModel @Inject constructor(
     private val outbox: Outbox,
     private val queue: PostQueue,
     private val unread: UnreadCounts,
+    private val messages: UnreadMessages,
     private val shortcuts: AccountShortcuts,
     private val reauth: ReauthRequest,
     preferences: ModePreferences,
@@ -149,6 +153,7 @@ class AppViewModel @Inject constructor(
                 sweeper.sweep()
                 outbox.sweep(File(context.filesDir, Outbox.UPLOADS))
             }
+            viewModelScope.launch { messages.follow() }
         }
         // a sign-in that succeeded ends the request for one, and an added account becomes the active one
         // and what it queued while the sign-in lapsed goes out, as does anything left waiting since last time
@@ -184,10 +189,18 @@ class AppViewModel @Inject constructor(
         combine(accounts.accounts, accounts.activeAccount, reauth.requested, adding, ::sessionOf)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), AppSession.Loading)
 
-    /** The unread notifications of the accounts shown, as their servers last said. */
-    val unreadNotifications: StateFlow<Int> =
-        combine(allAccounts.shown, unread.all) { shown, counts -> shown.sumOf { counts[it.id] ?: 0 } }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), 0)
+    /**
+     * What waits unread, as the servers last said: the notifications of the accounts shown, which Activities
+     * lists together, and the direct messages of the account in use, whose alone Direct messages lists.
+     */
+    val waiting: StateFlow<Unread> = combine(
+        allAccounts.shown,
+        unread.all,
+        accounts.activeAccount,
+        messages.all,
+    ) { shown, notifications, active, conversations ->
+        Unread(shown.sumOf { notifications[it.id] ?: 0 }, active?.let { conversations[it.id] } ?: 0)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), Unread())
 
     /** Whether every account shows together, the first in use. */
     val showingAll: StateFlow<Boolean> =
@@ -207,6 +220,7 @@ class AppViewModel @Inject constructor(
                     active = account.id == active?.id,
                     needsReauth = account.needsReauth,
                     nextcloudSocial = account.capabilities.isNextcloudSocial,
+                    collections = account.capabilities.collections,
                     unread = counts[account.id] ?: 0,
                 )
             }

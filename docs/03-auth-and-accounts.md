@@ -59,7 +59,7 @@ The vault is excluded from backups and device transfers. When it cannot be decry
 
 `AccountRepository` (`core/data`) holds the accounts: their rows are in `accounts.db`, their secrets in the vault. There is no limit on the number. An account is identified by its host and the server's account id, so signing in to an account that is already there updates it rather than adding a second.
 
-- The avatar in the top bar opens the account sheet (`AccountSwitcher.kt`, `AccountSheet`): switch, own profile, add an account, sign out, and the accounts that need to sign in again.
+- The avatar in the top bar opens the account sheet (`AccountSwitcher.kt`, `AccountSheet`): the own profile and pages (`AccountPlaces.kt`), then the accounts to switch to, those that need to sign in again among them, adding one, and signing out.
 - Settings, Accounts reorders them (`AccountOrder`), and the order is the one the sheet, the launcher shortcuts and Direct Share use.
 - The active account is a preference; when it is removed, the next one becomes active.
 - With two accounts or more, every account shows together until the reader picks one (`AllAccounts`, `core/data`; the choice is `AccountViewPreferences`). "All accounts" heads the sheet, and the account button carries a mark while it is shown. Together, the first account in the order is the active one: posts are written, searched for and opened as it, and its theme is worn; `AllAccounts.keepFirstInUse` keeps it so when an account is added, signed out or moved to the top. Picking an account shows it alone. A notification, widget or shortcut for another account opens that account alone.

@@ -11,8 +11,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -24,7 +22,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -56,7 +53,6 @@ import social.aloha.core.datastore.AccountSettings
 import social.aloha.core.datastore.AccountSettingsStore
 import social.aloha.core.datastore.AppPreferences
 import social.aloha.core.datastore.ReadingPreferences
-import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.model.OutboxState
 import social.aloha.core.model.PinnedFeed
 import social.aloha.core.model.SignedInAccount
@@ -167,7 +163,7 @@ public fun HomeRoute(
     modifier: Modifier = Modifier,
     navigationIcon: @Composable () -> Unit = {},
     header: @Composable () -> Unit = {},
-    onSearch: (() -> Unit)? = null,
+    toolbar: @Composable () -> Unit = {},
     onEditFeeds: (() -> Unit)? = null,
     onComposeAs: ((accountId: String) -> Unit)? = null,
     onCatchUp: (() -> Unit)? = null,
@@ -180,7 +176,7 @@ public fun HomeRoute(
         HomeChrome(
             navigationIcon,
             header,
-            onSearch,
+            toolbar,
             onEditFeeds,
             { navigation.openComposer(null) },
             onComposeAs,
@@ -199,11 +195,11 @@ public fun HomeRoute(
     }
 }
 
-/** What the app puts around Home's pages: its button, what goes above them, search, editing, writing. */
+/** What the app puts around Home's pages: its buttons, what goes above them, editing, writing. */
 internal class HomeChrome(
     val navigationIcon: @Composable () -> Unit = {},
     val header: @Composable () -> Unit = {},
-    val onSearch: (() -> Unit)? = null,
+    val toolbar: @Composable () -> Unit = {},
     val onEditFeeds: (() -> Unit)? = null,
     val onCompose: () -> Unit = {},
     val onComposeAs: ((accountId: String) -> Unit)? = null,
@@ -260,9 +256,7 @@ internal fun HomeScreen(
                 navigationIcon = chrome.navigationIcon,
                 scrollBehavior = bar,
                 actions = {
-                    chrome.onSearch?.let {
-                        IconButton(onClick = it) { Icon(AlohaIcons.Search, stringResource(R.string.timeline_search)) }
-                    }
+                    chrome.toolbar()
                     ShowOptions(
                         state.showBoosts,
                         state.showReplies,

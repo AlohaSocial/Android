@@ -4,8 +4,14 @@
   ~ SPDX-License-Identifier: MIT
 -->
 <resources>
-    <!-- In the account sheet: opens the reader's direct conversations -->
-    <string name="accounts_messages">Direct messages</string>
+    <!-- In the account sheet: opens who asked to follow the reader -->
+    <string name="accounts_follow_requests">Follow requests</string>
+    <!-- In the account sheet: opens who the reader blocked and muted -->
+    <string name="accounts_blocked">Blocked and muted</string>
+    <!-- In the account sheet: opens the reader's collections, named sets of posts with pictures -->
+    <string name="accounts_collections">Collections</string>
+    <!-- In the account sheet: opens the server's rules, privacy policy and what else it says of itself -->
+    <string name="accounts_server">About this server</string>
     <!-- In the account sheet: opens the reader's filters, which hide or warn about posts by keyword -->
     <string name="accounts_filters">Filtered words</string>
     <!-- In the account sheet: opens what the reader's server announces to everyone on it -->
@@ -13,9 +19,9 @@
     <!-- In the account sheet: opens the hashtags the reader's Aloha Social server learnt they care about -->
     <string name="accounts_interests">Interests</string>
     <!-- In the account sheet: opens the reader's lists -->
-    <string name="accounts_lists">Lists</string>
+    <string name="accounts_lists">Your lists</string>
     <!-- In the account sheet: opens the hashtags the reader follows and their tag groups -->
-    <string name="accounts_hashtags">Hashtags</string>
+    <string name="accounts_hashtags">Followed hashtags</string>
     <!-- Leaves a list's timeline -->
     <string name="list_back">Back</string>
     <!-- Opens who is in a list, from its timeline -->
@@ -40,6 +46,20 @@
     <string name="destination_audio">Audio</string>
     <!-- Navigation item: Activities, the mentions, favorites, boosts and follows. -->
     <string name="destination_notifications">Activities</string>
+    <!-- Navigation item, and the button at the top of the feeds on a phone: the reader's direct conversations -->
+    <string name="destination_messages">Direct messages</string>
+    <!-- Navigation item: Discover, people, starter packs, photos, videos and hashtags to find, and search. Keep it short. -->
+    <string name="destination_discover">Discover</string>
+    <!-- Read aloud for the Activities button at the top of the feeds; %d is how many are unread -->
+    <plurals name="inbox_activities_unread">
+        <item quantity="one">Activities, %d unread</item>
+        <item quantity="other">Activities, %d unread</item>
+    </plurals>
+    <!-- Read aloud for the Direct messages button at the top of the feeds; %d is how many conversations are unread -->
+    <plurals name="inbox_messages_unread">
+        <item quantity="one">Direct messages, %d unread</item>
+        <item quantity="other">Direct messages, %d unread</item>
+    </plurals>
     <!-- Banner when the server no longer accepts this account's sign-in; %s is the account's handle -->
     <string name="reauth_banner">%s needs to sign in again. Nothing was lost.</string>
     <!-- Button on that banner that starts a new sign-in -->
@@ -131,7 +151,7 @@
     <!-- The assistant’s name for opening a new post, e.g. “Hey Google, new post in Aloha Social” -->
     <string name="assistant_compose">New post</string>
     <!-- The assistant’s name for opening the notifications and mentions -->
-    <string name="assistant_notifications">Notifications</string>
+    <string name="assistant_notifications">Activities</string>
     <!-- The assistant’s name for opening search -->
     <string name="assistant_search">Search</string>
     <!-- What a person may say to the assistant to open a new post; each item one way of saying it -->
@@ -142,6 +162,7 @@
     </string-array>
     <!-- What a person may say to the assistant to open notifications or mentions; each item one way of saying it -->
     <string-array name="assistant_notifications_names">
+        <item>activities</item>
         <item>notifications</item>
         <item>mentions</item>
         <item>my mentions</item>

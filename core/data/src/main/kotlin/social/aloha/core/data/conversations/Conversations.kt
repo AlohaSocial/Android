@@ -32,6 +32,7 @@ public data class ConversationPage(val conversations: List<Conversation>, val ne
 public class Conversations @Inject constructor(
     private val clients: ClientFactory,
     private val statuses: StatusRepository,
+    private val unread: UnreadMessages,
 ) {
     public suspend fun page(reader: SignedInAccount, next: HttpUrl? = null): Answer<ConversationPage> {
         val client = clients.forAccount(reader) ?: return Answer.Missed(ApiError.NotFound)
@@ -51,13 +52,19 @@ public class Conversations @Inject constructor(
     }
 
     public suspend fun read(reader: SignedInAccount, id: String): Answer<Conversation> =
-        clients.answer(reader, TimelineEndpoints.markConversationRead(id))
+        counted(reader, clients.answer(reader, TimelineEndpoints.markConversationRead(id)))
 
     public suspend fun readAll(reader: SignedInAccount): Answer<Unit> =
-        clients.answer(reader, TimelineEndpoints.markAllConversationsRead())
+        counted(reader, clients.answer(reader, TimelineEndpoints.markAllConversationsRead()))
 
     public suspend fun delete(reader: SignedInAccount, id: String): Answer<Unit> =
-        clients.answer(reader, TimelineEndpoints.deleteConversation(id))
+        counted(reader, clients.answer(reader, TimelineEndpoints.deleteConversation(id)))
+
+    /** [answer] as it is, the unread conversations asked for again where it changed something. */
+    private suspend fun <T> counted(reader: SignedInAccount, answer: Answer<T>): Answer<T> {
+        if (answer is Answer.Got) unread.refresh(reader)
+        return answer
+    }
 
     /** Those the reader and they follow each other with: whom a message is likeliest for. */
     public suspend fun mutuals(reader: SignedInAccount): Answer<List<Account>> =

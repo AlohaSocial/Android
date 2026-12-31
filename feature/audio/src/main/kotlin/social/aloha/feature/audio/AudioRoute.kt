@@ -68,6 +68,7 @@ public fun AudioRoute(
     accountButton: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     allAccounts: Boolean = false,
+    toolbar: @Composable () -> Unit = {},
 ) {
     val viewModel = hiltViewModel<AudioViewModel, AudioViewModel.Factory>(
         key = if (allAccounts) "audio-all" else "audio",
@@ -83,6 +84,7 @@ public fun AudioRoute(
         ),
         accountButton,
         modifier,
+        toolbar,
     )
 }
 
@@ -93,6 +95,7 @@ internal fun AudioScreen(
     actions: AudioScreenActions,
     accountButton: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    toolbar: @Composable () -> Unit = {},
 ) {
     val title = stringResource(R.string.audio_title)
     val list = rememberLazyListState()
@@ -105,7 +108,7 @@ internal fun AudioScreen(
     }
     Scaffold(
         modifier = modifier.semantics { paneTitle = title },
-        topBar = { TopAppBar(title = { Text(title) }, navigationIcon = accountButton) },
+        topBar = { TopAppBar(title = { Text(title) }, navigationIcon = accountButton, actions = { toolbar() }) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             if (state.sources.size > 1) Sources(state.source, state.sources, actions.onSource)

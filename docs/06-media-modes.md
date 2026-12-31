@@ -7,14 +7,14 @@ This is the Apple app's specification, carried over as the product contract for 
 | Topic | Android |
 |---|---|
 | Sourcing | Every mode but Home is filtered on the device, also where the server narrows (`only_media` lets video through, `only_video` every clip that is not a short); the ×3/×5/×8 budget always applies and a page stops once full. A clip the server did not describe counts as video until a player has seen it. |
-| Modes on a phone | The bar holds Home, Photos, Video, Shorts and Notifications. News or Audio, once on, takes the place of the one of Photos, Video or Shorts chosen in Settings; a rail or drawer adds them instead. |
+| Modes on a phone | The bar holds My Feed, Photos, Videos, Shorts and Discover, with Activities and Direct messages at the top right of each. News or Audio, once on, takes the place of the one of Photos, Video or Shorts chosen in Settings; a rail or drawer adds them instead. |
 | Player | Media3 ExoPlayer and the same three-rung source ladder (`LadderPlayback`), falling to the next rung at the position reached. The PeerTube playlist is asked for by the attachment's id, which is the document row the route takes. |
 | Captions | Server `video.captions` (WebVTT) through Media3 with the system caption style, **only those on the reader's own server**: Nextcloud Social hands out a federated video's captions at its origin and proxies none, so those are left out. |
 | Picture-in-picture | From the watch page: entered by the system from Android 12, by the app as the reader leaves before. The window lies over the app, which stays as it was beneath. |
 | Background play | One app-wide player per kind, video and audio, each with a Media3 `MediaSessionService` (lock screen, notification, headphones). Both sessions are exported and play-only: other apps may play, pause, seek and skip, never set what plays. An account switch or sign-out stops both. |
 | Shorts | One player and Media3's `DefaultPreloadManager` (next 3, previous 1; 1 ahead under battery saver or Data Saver) instead of a pool of three; the page being swiped in shows its poster. Each page decides play or pause: in front, revealed if sensitive, not paused by the reader. Without ffmpeg on the server `meta` is empty, so the deferred reclassification is required; the client-side first-frame poster is not built yet. |
 | Autoplay (§4) | Deliberately different from the policy below, which forbids a per-network setting: Settings, Media has *Play shorts on mobile data* (on by default; off, a short waits for a tap on mobile data and still plays by itself on Wi-Fi), *Loop shorts* and *Start shorts muted* (`ModePreferences`). There is no app-wide *Autoplay video* toggle. |
-| Photos | Feed (the default: picture first, text below) or grid of adaptive 112 dp squares (three on a phone), remembered per device. Explore uses Pixelfed's trending posts and Mastodon's `/trends/tags` (Pixelfed's hashtag route answers `[]`). |
+| Photos | Feed (the default: picture first, text below) or grid of adaptive 112 dp squares (three on a phone), remembered per device. What trends is in Discover's Photos tab, which the menu on the mode's bar opens: Pixelfed's trending posts, the network's under *On other servers*, else the photos among Mastodon's trending posts. Hashtags are Discover's own tab, from Mastodon's `/trends/tags` (Pixelfed's hashtag route answers `[]`). |
 | Stories | The rail heads Photos where the server has stories, led by "New story"; with no stories it shows that tile alone, never an empty-state text. It slides away once the posts are scrolled and back at the top, as everything atop a timeline does. The player is a full-screen dialog over the app; next, previous and pause are also screen-reader actions. A reply is kept beside the story for its poster, not sent as a direct message. Posting is the composer's "Share as a story" toggle. A profile has a Stories tab that lists the account's stories and opens each on the web; the in-app player is not reachable from a profile. |
 | News | No layout of its own: the timeline row already shows the poster's comment above a full-width link card. A tap on the card opens it in the app where the server finds the post or profile, else in a Custom Tab, with no reader mode for web pages; a long post found that way reads as an article from the thread menu, with its reading time. |
 | Audio | A list with a play button per post; playing one queues the list from it on. The mini player sits above the navigation on every screen. |
@@ -38,7 +38,7 @@ Each mode owns:
 - its own timeline key and cache (`mode:photos:home`, `mode:video:public`, …),
 - its own source selection (Home / Local / Global / a list / a hashtag),
 - its own layout, gestures and player behaviour,
-- its own Explore surface where the server has one.
+- its own tab in Discover, for photos and videos.
 
 What they share: the account list, the status model, the composer, the media
 viewer, the action set, and the moderation tools. A post boosted in Shorts is
@@ -283,7 +283,7 @@ backed by `/api/v1/collections`. Create, rename, delete, add and remove posts
 (`POST /api/v1/collections/{id}/items`). This is a real Nextcloud/Pixelfed
 feature and a good reason for the mode to exist.
 
-### Explore
+### In Discover
 
 Where the Pixelfed routes are present: trending posts
 (`/api/v1.1/discover/posts/trending`), trending hashtags

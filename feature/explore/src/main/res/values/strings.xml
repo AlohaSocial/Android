@@ -4,22 +4,36 @@
   ~ SPDX-License-Identifier: MIT
 -->
 <resources>
-    <!-- Explore tab: the posts trending on the reader's server -->
-    <string name="explore_posts">Posts</string>
-    <!-- Explore tab: the hashtags trending on the reader's server -->
-    <string name="explore_hashtags">Hashtags</string>
-    <!-- Explore tab: the links trending on the reader's server -->
-    <string name="explore_news">News</string>
-    <!-- Explore tab: who to follow -->
+    <!-- Discover tab: who to follow -->
     <string name="explore_people">People</string>
-    <!-- Explore tab: the accounts on the reader's server that chose to be listed -->
-    <string name="explore_directory">Directory</string>
+    <!-- Discover tab: the starter packs, sets of accounts followed all at once -->
+    <string name="explore_packs">Starter packs</string>
+    <!-- Discover tab: the photos trending on the reader's server -->
+    <string name="explore_photos">Photos</string>
+    <!-- Discover tab: the videos trending on the reader's server -->
+    <string name="explore_videos">Videos</string>
+    <!-- Discover tab: the hashtags and links trending on the reader's server -->
+    <string name="explore_hashtags">Hashtags</string>
+    <!-- Heading over the posts trending on the reader's server, on the search screen while nothing is typed -->
+    <string name="explore_posts_title">Trending posts</string>
+    <!-- Heading over the trending hashtags -->
+    <string name="explore_hashtags_title">Trending hashtags</string>
+    <!-- Heading over the links trending on the reader's server, under the hashtags -->
+    <string name="explore_links">Trending links</string>
+    <!-- Heading over the photos trending on other servers than the reader's -->
+    <string name="explore_elsewhere">On other servers</string>
+    <!-- Heading over the accounts on the reader's server that chose to be listed -->
+    <string name="explore_directory">The directory</string>
+    <!-- No photos are trending -->
+    <string name="explore_photos_none">No photos trending</string>
+    <!-- No videos are trending -->
+    <string name="explore_videos_none">No videos trending</string>
+    <!-- The server offers no starter packs -->
+    <string name="explore_packs_none">No starter packs</string>
     <!-- No posts are trending -->
     <string name="explore_posts_none">Nothing is trending right now.</string>
     <!-- No hashtags are trending -->
     <string name="explore_hashtags_none">No hashtags are trending right now.</string>
-    <!-- No links are trending -->
-    <string name="explore_news_none">No links are trending right now.</string>
     <!-- Nobody to suggest -->
     <string name="explore_people_none">Nobody to suggest right now.</string>
     <!-- How much a trending hashtag was used: %d is the number of times -->
@@ -38,11 +52,9 @@
     <!-- Trending over the last 10 days -->
     <string name="explore_period_ten_days">10 days</string>
     <!-- Heading over the accounts the server suggests to follow -->
-    <string name="explore_suggested">Suggested for you</string>
+    <string name="explore_suggested">People to follow</string>
     <!-- Stops suggesting an account: %s is its name -->
     <string name="explore_dismiss">Don’t suggest %s</string>
-    <!-- Heading over the starter packs, sets of accounts followed all at once -->
-    <string name="explore_packs">Starter packs</string>
     <!-- How many accounts a starter pack holds: %d is the number -->
     <plurals name="explore_pack_size">
         <item quantity="one">%d account</item>
@@ -92,23 +104,23 @@
     <!-- The directory, most recently active first -->
     <string name="explore_order_active">Recently active</string>
     <!-- The directory, most recently joined first -->
-    <string name="explore_order_new">New here</string>
+    <string name="explore_order_new">Newest here</string>
     <!-- Loads the next page of the directory -->
     <string name="explore_more">Show more</string>
     <!-- Under the directory: who is in it -->
     <string name="explore_directory_note">Only accounts on this server that chose to be listed appear here.</string>
-    <!-- Explore could not reach the server -->
+    <!-- Discover could not reach the server -->
     <string name="explore_offline">You are offline.</string>
     <!-- The server could not answer -->
     <string name="explore_error">This could not be loaded.</string>
     <!-- Tries loading again -->
     <string name="explore_retry">Try again</string>
-    <!-- Item at the top of Explore's people tab: opens who the people the reader follows follow -->
-    <string name="explore_follow_graph">Who your follows follow</string>
+    <!-- Item at the top of Discover's people tab: opens who the people the reader follows follow -->
+    <string name="explore_follow_graph">Followed by people you follow</string>
     <!-- Line under that item: what it shows -->
-    <string name="explore_follow_graph_note">People several of the accounts you follow also follow</string>
+    <string name="explore_follow_graph_note">Who several of the accounts you follow also follow</string>
     <!-- Title of the screen showing who the people the reader follows follow -->
-    <string name="follow_graph_title">Who your follows follow</string>
+    <string name="follow_graph_title">Followed by people you follow</string>
     <!-- Accessibility label of the back button on that screen -->
     <string name="follow_graph_back">Back</string>
     <!-- What the screen does, before the reader starts it -->

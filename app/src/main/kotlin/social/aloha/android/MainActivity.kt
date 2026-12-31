@@ -47,6 +47,7 @@ import kotlinx.coroutines.launch
 import social.aloha.core.data.AccountRepository
 import social.aloha.core.data.AppLockSettings
 import social.aloha.core.data.ServerCounts
+import social.aloha.core.data.conversations.UnreadMessages
 import social.aloha.core.datastore.ReadingPreferences
 import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.designsystem.ThemeSettings
@@ -70,6 +71,8 @@ open class MainActivity : ComponentActivity() {
     @Inject lateinit var drafts: DraftSync
 
     @Inject lateinit var counts: ServerCounts
+
+    @Inject lateinit var messages: UnreadMessages
 
     @Inject lateinit var playback: VideoPlayback
 
@@ -159,6 +162,7 @@ open class MainActivity : ComponentActivity() {
             lock.onBack()
             drafts.onForeground()
             counts.onForeground()
+            messages.onForeground()
         }
         started++
         sync.setForeground(true)

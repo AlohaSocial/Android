@@ -61,13 +61,30 @@ class ExploreTest {
         server.dispatcher = SuggestionsOnly()
         val people = (explore.people(fixture.signIn(server.url("/"))) as Answer.Got).value
         assertEquals(listOf("7"), people.suggestions.map { it.id })
-        assertTrue(people.packs.isEmpty() && people.popular.isEmpty())
+        assertTrue(people.popular.isEmpty())
     }
 
     @Test
     fun `only when every route fails is who to follow a failure`() = runBlocking {
         server.dispatcher = SuggestionsOnly(suggestions = false)
         assertTrue(explore.people(fixture.signIn(server.url("/"))) is Answer.Missed)
+    }
+
+    @Test
+    fun `the starter packs a server offers are listed, and a server without them says so`() = runBlocking {
+        val reader = fixture.signIn(server.url("/"))
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                if (request.url.encodedPath.endsWith("/api/v1/starter_packs")) {
+                    MockResponse.Builder().code(200).body("""[{"id":"surf","name":"Surf"}]""")
+                        .addHeader("content-type", "application/json").build()
+                } else {
+                    MockResponse.Builder().code(404).body("{}").build()
+                }
+        }
+        assertEquals(listOf("surf"), (explore.packs(reader) as Answer.Got).value.map { it.slug })
+        server.dispatcher = SuggestionsOnly()
+        assertEquals(Answer.Missed(ApiError.NotFound), explore.packs(reader))
     }
 
     @Test

@@ -4,6 +4,7 @@
 package social.aloha.feature.shorts
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,13 +12,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,9 +59,9 @@ import social.aloha.core.ui.shareLink
 import social.aloha.core.ui.sourceName
 
 /**
- * Shorts as a mode: the pager edge to edge, the account button and the choice of source over it. The
- * short at rest plays, looping, muted until the person turns sound on; leaving the app pauses it. With
- * [allAccounts], every account's shorts show together, each acting as the account that holds it.
+ * Shorts as a mode: the pager edge to edge, the account button, the choice of source and the app's [toolbar]
+ * over it. The short at rest plays, looping, muted until the person turns sound on; leaving the app pauses
+ * it. With [allAccounts], every account's shorts show together, each acting as the account that holds it.
  */
 @Composable
 public fun ShortsRoute(
@@ -65,6 +69,7 @@ public fun ShortsRoute(
     accountButton: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     allAccounts: Boolean = false,
+    toolbar: @Composable () -> Unit = {},
 ) {
     DarkScreenSystemBars()
     val viewModel = hiltViewModel<ShortsViewModel, ShortsViewModel.Factory>(
@@ -156,9 +161,13 @@ public fun ShortsRoute(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             accountButton()
-            state.sources.takeIf { it.size > 1 }?.forEach { source ->
-                SourceTab(source, selected = source == state.source) { viewModel.onSource(source) }
+            // beside the buttons, as many as fit; the rest a scroll away
+            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
+                state.sources.takeIf { it.size > 1 }?.forEach { source ->
+                    SourceTab(source, selected = source == state.source) { viewModel.onSource(source) }
+                }
             }
+            CompositionLocalProvider(LocalContentColor provides Color.White) { toolbar() }
         }
         SnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter))
     }

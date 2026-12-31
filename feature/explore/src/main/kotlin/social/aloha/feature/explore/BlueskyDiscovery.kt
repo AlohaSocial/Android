@@ -84,7 +84,7 @@ internal data class BlueskyDiscoveryUiState(
     val pack: BlueskyPackUi? = null,
 )
 
-/** Explore's Bluesky parts: what they show and what they ask for; nothing where Bluesky is not there. */
+/** Discover's Bluesky parts: what they show and what they ask for; nothing where Bluesky is not there. */
 internal class BlueskyParts(val state: BlueskyDiscoveryUiState, val actions: BlueskyDiscoveryActions) {
     companion object {
         val None = BlueskyParts(
@@ -100,7 +100,7 @@ internal class BlueskyParts(val state: BlueskyDiscoveryUiState, val actions: Blu
     }
 }
 
-/** What Explore's Bluesky parts ask for. */
+/** What Discover's Bluesky parts ask for. */
 internal interface BlueskyDiscoveryActions {
     fun onOpenPack(address: String)
 

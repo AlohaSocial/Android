@@ -107,9 +107,16 @@ public data class ReportKey(
     val remote: Boolean get() = handle.removePrefix("@").contains('@')
 }
 
-/** Search, as [readerId]: accounts, hashtags and posts, from anywhere by their address; [query] typed already. */
+/** The parts of Discover, in their order. */
 @Serializable
-public data class SearchKey(val readerId: String, val query: String = "") : NavKey
+public enum class DiscoverTab { People, Packs, Photos, Videos, Hashtags }
+
+/**
+ * Search, as [readerId], opened over another screen: people, hashtags and posts, from anywhere by their
+ * address; [query] typed already. With [discover], Discover opened on that part instead, the field at rest.
+ */
+@Serializable
+public data class SearchKey(val readerId: String, val query: String = "", val discover: DiscoverTab? = null) : NavKey
 
 /** [readerId]'s lists. */
 @Serializable
@@ -188,14 +195,6 @@ public data class LinkKey(val readerId: String, val url: String, val title: Stri
 @Serializable
 public data class FollowGraphKey(val readerId: String) : NavKey
 
-/** Photos' Explore: what is trending with pictures, hashtags and people, as [readerId] sees them. */
-@Serializable
-public data class PhotoExploreKey(val readerId: String) : NavKey
-
-/** [readerId]'s direct conversations. */
-@Serializable
-public data class ConversationsKey(val readerId: String) : NavKey
-
 /** Whom [readerId] starts a direct conversation with. */
 @Serializable
 public data class NewMessageKey(val readerId: String) : NavKey
@@ -219,6 +218,10 @@ public data class EventImportKey(val readerId: String, val statusId: String) : N
 /** One of [readerId]'s filters to put post [statusId] into. */
 @Serializable
 public data class FilterPostKey(val readerId: String, val statusId: String) : NavKey
+
+/** Who asked to follow [readerId] and waits for an answer. */
+@Serializable
+public data class FollowRequestsKey(val readerId: String) : NavKey
 
 /** Who [readerId] blocked and muted, and the servers they blocked. */
 @Serializable

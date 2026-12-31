@@ -47,6 +47,8 @@ import social.aloha.core.data.photos.Collections
 import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.model.Status
 import social.aloha.core.navigation.CollectionKey
+import social.aloha.core.ui.PostSquare
+import social.aloha.core.ui.PostSquareSize
 
 @Immutable
 internal data class CollectionUiState(
@@ -162,8 +164,8 @@ internal fun CollectionScreen(
         },
         snackbarHost = { SnackbarHost(snackbars) },
     ) { padding ->
-        LazyVerticalGrid(GridCells.Adaptive(CELL), Modifier.padding(padding).fillMaxSize()) {
-            items(state.posts, key = { it.id }) { post -> PhotoSquare(post, onOpen, onRemove) }
+        LazyVerticalGrid(GridCells.Adaptive(PostSquareSize), Modifier.padding(padding).fillMaxSize()) {
+            items(state.posts, key = { it.id }) { post -> PostSquare(post, onOpen, onRemove = onRemove) }
             item(span = { GridItemSpan(maxLineSpan) }, key = "footer") {
                 ListFooter(
                     loading = state.loading,

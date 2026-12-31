@@ -32,6 +32,13 @@ Phase 23, what Aloha Social serves that the app did not use yet, and what the Ap
 | 23k: Deleting an account's posts, hidden hashtags, report categories, the Activity tab | ✅ | On the branch |
 | Reader view | ✅ | On the branch: a long post or a self-thread reads as an article with its reading time; web pages stay in a Custom Tab |
 
+One navigation and one wording with the web and the Apple app (their code read at 1.0, not tried on a live instance), on a branch of its own:
+
+| Item | Status | Note |
+|---|---|---|
+| Discover, with search, as a main place; Activities and Direct messages at the top right of a phone's feeds, in the rail and drawer elsewhere | ✅ | [05-core-ui.md](05-core-ui.md) §7 |
+| Follow requests on a page of their own; the account sheet in the web's order | ✅ | A badge for waiting requests is not built |
+
 ## Built
 
 Each phase was one pull request into `main`.
@@ -79,7 +86,7 @@ Between the phases: CI artifact retention ([#3](https://github.com/AlohaSocial/A
 | Push through the Nextcloud push proxy (FCM) | [08-notifications-sync.md](08-notifications-sync.md) §2 | Push is UnifiedPush in both flavours. FCM would be `gplay` only and needs the push proxy to allow the app |
 | Encrypted direct messages bound to the app lock | [11-safety-privacy-appstore.md](11-safety-privacy-appstore.md) | The app lock guards the screen, not the data |
 | Not taken up from Phase 21 | [02-server-api.md](02-server-api.md) | Posting through `POST /api/v1/post` was removed in 0.26.294; the app never used it |
-| The badges route | [02-server-api.md](02-server-api.md) | `GET /api/v1/social/badges` (0.26.299) counts unread notifications like v1, the pending follow requests and their notice, and unread conversations in one request. The app's poll asks one count, v2's grouped unread count on servers that group notifications, which the route cannot replace, and nothing in the app keeps a conversations or follow-requests badge; it would swap one request for another. Worth taking up with such badges |
+| The badges route | [02-server-api.md](02-server-api.md) | `GET /api/v1/social/badges` (0.26.299) counts unread notifications like v1, the pending follow requests and their notice, and unread conversations in one request. The app's poll asks one count, v2's grouped unread count on servers that group notifications, which the route cannot replace. The badge on Direct messages asks `GET /api/v1/conversations/unread_count` when something may have moved it (`UnreadMessages`), on servers without that route the newest conversations; nothing keeps a follow-requests badge. Worth taking up with one |
 | For You v4 beyond the consent | [02-server-api.md](02-server-api.md) | The app has no For You feed: the ranked timeline (`/api/v1/recommendations/timeline`), its feedback with Undo, reading signals, reset and export have nothing to attach to. A For You feed is a product decision of its own. The consent the server keeps is built ([#146](https://github.com/AlohaSocial/Android/pull/146)) |
 | Not taken up from Phase 22 | [02-server-api.md](02-server-api.md) | The rest changed only Aloha Social's web app: one frame for link previews, quoted posts and events, a quieter action row on touch screens, Shorts, Photos, Videos and Discover without a visible title, posting from the sidebar only, the weekly recap naming the instance (the app's text says "your server" already), and search results kept readable while asked again (the app does not dim them). A link preview's image already keeps its shape before it loads |
 | Handoff and Spotlight counterparts | [00-overview.md](00-overview.md) §5 | No Android equivalent is planned yet |

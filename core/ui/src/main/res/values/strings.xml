@@ -376,4 +376,16 @@
     <string name="post_image_warned">The post is behind this warning.</string>
     <!-- On a post shared as a picture, where its picture is marked sensitive and left out -->
     <string name="post_image_sensitive">A sensitive picture is left out.</string>
+    <!-- A square in a grid of posts with pictures, read aloud: %s is who posted -->
+    <string name="square_post">Post by %s</string>
+    <!-- A square in a grid of posts whose first attachment is a video, read aloud: %s is who posted -->
+    <string name="square_video">Video by %s</string>
+    <!-- Read aloud for a square whose picture has no description -->
+    <string name="square_no_alt">no description</string>
+    <!-- Read aloud for a square whose picture is marked sensitive and hidden -->
+    <string name="square_sensitive">marked sensitive</string>
+    <!-- What tapping a square does, read aloud -->
+    <string name="square_open">open the post</string>
+    <!-- Takes a post out of the collection -->
+    <string name="square_remove">Remove from collection</string>
 </resources>

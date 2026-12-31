@@ -69,7 +69,7 @@ step "launcher shortcuts: New post, Search"
 shell am start -a social.aloha.action.COMPOSE -n "$app/.MainActivity"
 flow shortcut.yaml -e SCREEN="Post"
 shell am start -a social.aloha.action.SEARCH -n "$app/.MainActivity"
-flow shortcut.yaml -e SCREEN="Search"
+flow shortcut.yaml -e SCREEN="Search.*"
 
 step "Open in Aloha: a profile address from the share sheet"
 shell am start -a android.intent.action.SEND -t text/plain \

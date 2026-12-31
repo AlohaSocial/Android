@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -26,6 +25,7 @@ import social.aloha.core.data.Trouble
 import social.aloha.core.designsystem.AlohaSpacing
 import social.aloha.core.model.Account
 import social.aloha.core.model.StarterPack
+import social.aloha.core.navigation.DiscoverTab
 import social.aloha.core.network.endpoints.DirectoryOrder
 import social.aloha.core.ui.EmptyState
 import social.aloha.core.ui.RichLinkTarget
@@ -39,32 +39,30 @@ import social.aloha.core.ui.TroubleStrip
 import social.aloha.core.ui.rememberThreadRoutedActions
 
 /**
- * Explore, as [readerId]: what is trending (posts, hashtags, links), who to follow, and the directory
- * of the accounts here that chose to be in it. A post opens its thread, where it is acted on.
+ * Discover's tabs, as [readerId], opened on [start]: who to follow and the directory of the accounts here
+ * that chose to be in it, the starter packs, and the photos, videos and hashtags that are trending.
  */
 @Composable
 public fun ExploreRoute(
     readerId: String,
     navigation: StatusNavigation,
     modifier: Modifier = Modifier,
+    start: DiscoverTab = DiscoverTab.People,
     onOpen: (ExploreDestination) -> Unit = {},
 ) {
-    val viewModel = hiltViewModel<ExploreViewModel, ExploreViewModel.Factory>(key = "explore-$readerId") {
-        it.create(readerId)
-    }
+    val viewModel = exploreModel(readerId, start)
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val colors = RichTextColors.fromTheme()
     val mapper = remember(colors) { viewModel.mapper(colors) }
     val nav by rememberUpdatedState(navigation)
     val open by rememberUpdatedState(onOpen)
-    // a trending post is read here and acted on in its thread
     val rowActions = rememberThreadRoutedActions(navigation)
     val discovery = hiltViewModel<BlueskyDiscoveryViewModel, BlueskyDiscoveryViewModel.Factory>(
         key = "bluesky-$readerId",
     ) { it.create(readerId) }
     val actions = remember(viewModel, discovery) {
         object : ExploreActions {
-            override fun onTab(tab: ExploreTab) = viewModel.onTab(tab)
+            override fun onTab(tab: DiscoverTab) = viewModel.onTab(tab)
 
             override fun onRetry() {
                 viewModel.onRetry()
@@ -73,9 +71,9 @@ public fun ExploreRoute(
 
             override fun onPeriod(period: String) = viewModel.onPeriod(period)
 
-            override fun onOrder(order: DirectoryOrder) = viewModel.onOrder(order)
+            override fun onOrder(order: DirectoryOrder) = viewModel.directory.onOrder(order)
 
-            override fun onMoreDirectory() = viewModel.moreDirectory()
+            override fun onMoreDirectory() = viewModel.directory.more()
 
             override fun onDismiss(accountId: String) = viewModel.onDismiss(accountId)
 
@@ -94,13 +92,44 @@ public fun ExploreRoute(
             override fun onFollowMember(member: Account) = viewModel.packs.followMember(member)
 
             override fun onOpen(destination: ExploreDestination) = open(destination)
+
+            override fun onPhoto(statusId: String) = nav.openThread(statusId)
+
+            override fun onVideo(statusId: String) = nav.openVideo(statusId)
         }
     }
     val bluesky by discovery.uiState.collectAsStateWithLifecycle()
     ExploreScreen(state, mapper, actions, rowActions, modifier, BlueskyParts(bluesky, discovery))
 }
 
-/** A screen Explore opens beyond its own tabs. */
+/** One model for Discover's tabs and the trending posts of the same screen. */
+@Composable
+private fun exploreModel(readerId: String, start: DiscoverTab): ExploreViewModel =
+    hiltViewModel<ExploreViewModel, ExploreViewModel.Factory>(key = "explore-$readerId") { it.create(readerId, start) }
+
+/**
+ * The posts trending on the server of [readerId], under [header], for Search while nothing is typed; the
+ * header alone while the reader keeps trends out of sight.
+ */
+@Composable
+public fun TrendingPostsRoute(
+    readerId: String,
+    navigation: StatusNavigation,
+    modifier: Modifier = Modifier,
+    start: DiscoverTab = DiscoverTab.People,
+    header: @Composable () -> Unit = {},
+) {
+    val viewModel = exploreModel(readerId, start)
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val colors = RichTextColors.fromTheme()
+    val mapper = remember(colors) { viewModel.mapper(colors) }
+    LaunchedEffect(viewModel, state.trends) { if (state.trends) viewModel.onPosts() }
+    // a trending post is read here and acted on in its thread
+    val rowActions = rememberThreadRoutedActions(navigation)
+    TrendingPosts(state, mapper, rowActions, viewModel::onPosts, modifier, header)
+}
+
+/** A screen Discover opens beyond its own tabs. */
 public sealed interface ExploreDestination {
     /** Who the people the reader follows follow. */
     public data object FollowGraph : ExploreDestination
@@ -115,9 +144,24 @@ public sealed interface ExploreDestination {
     public data class Search(val query: String) : ExploreDestination
 }
 
-/** What Explore asks for. */
-internal interface ExploreActions {
-    fun onTab(tab: ExploreTab)
+/** What the starter packs ask for. */
+internal interface PackActions {
+    fun onFollowAll(slug: String)
+
+    fun onFollowFailedShown()
+
+    fun onOpenPack(pack: StarterPack)
+
+    fun onClosePack()
+
+    fun onRetryPack()
+
+    fun onFollowMember(member: Account)
+}
+
+/** What Discover asks for. */
+internal interface ExploreActions : PackActions {
+    fun onTab(tab: DiscoverTab)
 
     fun onRetry()
 
@@ -129,21 +173,13 @@ internal interface ExploreActions {
 
     fun onDismiss(accountId: String)
 
-    fun onFollowAll(slug: String)
-
-    fun onFollowFailedShown()
-
     fun onWeb(url: String)
 
-    fun onOpenPack(pack: StarterPack)
-
-    fun onClosePack()
-
-    fun onRetryPack()
-
-    fun onFollowMember(member: Account)
-
     fun onOpen(destination: ExploreDestination)
+
+    fun onPhoto(statusId: String)
+
+    fun onVideo(statusId: String)
 }
 
 @Composable
@@ -183,7 +219,6 @@ internal fun ExploreScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Pager(
     state: ExploreUiState,
@@ -192,46 +227,30 @@ private fun Pager(
     rowActions: StatusActions,
     bluesky: BlueskyParts,
 ) {
-    TabPager(
-        ExploreTab.entries.filter { state.trends || !it.trending },
-        state.tab,
-        actions::onTab,
-        { stringResource(tabName(it)) },
-        Modifier.fillMaxSize(),
-    ) { tab ->
+    TabPager(state.tabs, state.tab, actions::onTab, { stringResource(tabName(it)) }, Modifier.fillMaxSize()) { tab ->
         when (tab) {
-            ExploreTab.Posts -> Loading(state.posts, actions::onRetry) {
-                PostsTab(it, state.viewer, mapper, rowActions)
+            DiscoverTab.People -> Loading(state.people, actions::onRetry) {
+                PeopleTab(it, state, mapper, actions, rowActions, bluesky.state)
             }
 
-            ExploreTab.Hashtags -> Loading(state.hashtags, actions::onRetry) {
+            DiscoverTab.Packs -> Loading(state.packs, actions::onRetry) {
+                PacksTab(it, state.followed, actions, bluesky)
+            }
+
+            DiscoverTab.Photos -> Loading(state.photos, actions::onRetry) { PhotosTab(it, actions::onPhoto) }
+
+            DiscoverTab.Videos -> Loading(state.videos, actions::onRetry) { VideosTab(it, actions::onVideo) }
+
+            DiscoverTab.Hashtags -> Loading(state.hashtags, actions::onRetry) {
                 HashtagsTab(it, state, actions, rowActions, bluesky.state)
             }
-
-            ExploreTab.News -> Loading(state.news, actions::onRetry) {
-                NewsTab(it) { card ->
-                    if (state.periods) {
-                        actions.onOpen(
-                            ExploreDestination.LinkPosts(card.url, card.title),
-                        )
-                    } else {
-                        actions.onWeb(card.url)
-                    }
-                }
-            }
-
-            ExploreTab.People -> Loading(state.people, actions::onRetry) {
-                PeopleTab(it, state, mapper, actions, rowActions, bluesky)
-            }
-
-            ExploreTab.Directory -> DirectoryTab(state.directory, mapper, actions, rowActions)
         }
     }
 }
 
 /** What [load] holds once it is there; a spinner until then, and why it is not, with a retry. */
 @Composable
-private fun <T> Loading(load: Load<T>, onRetry: () -> Unit, content: @Composable (T) -> Unit) {
+internal fun <T> Loading(load: Load<T>, onRetry: () -> Unit, content: @Composable (T) -> Unit) {
     when (load) {
         Load.Waiting -> Skeleton()
         is Load.Failed -> Failed(load.trouble, onRetry, Modifier.fillMaxSize())
@@ -254,10 +273,10 @@ internal fun Failed(trouble: Trouble, onRetry: () -> Unit, modifier: Modifier = 
 @Composable
 internal fun Empty(text: Int) = EmptyState(stringResource(text))
 
-private fun tabName(tab: ExploreTab): Int = when (tab) {
-    ExploreTab.Posts -> R.string.explore_posts
-    ExploreTab.Hashtags -> R.string.explore_hashtags
-    ExploreTab.News -> R.string.explore_news
-    ExploreTab.People -> R.string.explore_people
-    ExploreTab.Directory -> R.string.explore_directory
+private fun tabName(tab: DiscoverTab): Int = when (tab) {
+    DiscoverTab.People -> R.string.explore_people
+    DiscoverTab.Packs -> R.string.explore_packs
+    DiscoverTab.Photos -> R.string.explore_photos
+    DiscoverTab.Videos -> R.string.explore_videos
+    DiscoverTab.Hashtags -> R.string.explore_hashtags
 }

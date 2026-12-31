@@ -55,6 +55,9 @@ import social.aloha.core.ui.fullDate
 import social.aloha.core.ui.openInBrowser
 import social.aloha.core.ui.toAnnotatedString
 
+/** The key About this server opens by from outside Settings. */
+public const val SERVER_SECTION_KEY: String = "server"
+
 /** The server of the account in use, and what it publishes about itself; null while it is asked. */
 @Immutable
 internal data class ServerState(val host: String = "", val about: ServerAbout? = null)
@@ -74,7 +77,7 @@ internal class ServerViewModel @Inject constructor(accounts: AccountRepository, 
 }
 
 internal object ServerSection : SettingsSection {
-    override val key: String = "server"
+    override val key: String = SERVER_SECTION_KEY
     override val order: Int = 990
     override val title: Int = R.string.server_title
     override val icon: ImageVector = AlohaIcons.Rules

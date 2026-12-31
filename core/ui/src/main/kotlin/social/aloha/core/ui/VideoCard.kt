@@ -140,7 +140,7 @@ private fun viewsLabel(row: StatusRowUi): String? = (row.videoCard?.views ?: row
     ?.takeIf { it > 0 && LocalReadingStyle.current.showCounts }
     ?.let { pluralStringResource(R.plurals.video_views, it, it) }
 
-private val AttachmentKind.isVideo: Boolean get() = this == AttachmentKind.Video || this == AttachmentKind.Gifv
+internal val AttachmentKind.isVideo: Boolean get() = this == AttachmentKind.Video || this == AttachmentKind.Gifv
 
 private const val WIDE = 16f / 9f
 private const val SCRIM = 0.7f

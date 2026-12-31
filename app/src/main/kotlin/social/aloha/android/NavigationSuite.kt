@@ -38,6 +38,9 @@ internal fun suiteTypeFor(adaptive: WindowAdaptiveInfo, height: Dp, railItems: I
 /** Whether a rail of [items] destinations, which does not scroll, fits a window [height] tall. */
 internal fun railFits(items: Int, height: Dp): Boolean = height >= RAIL_ITEM * items + RAIL_ROOM
 
+/** Whether this lies along the bottom rather than the side. */
+internal val NavigationSuiteType.isBar: Boolean get() = suiteInsetsSide(this) == WindowInsetsSides.Bottom
+
 /** The system bar edge [type] takes up: the bottom for a bar, the start for a rail or drawer. */
 @Composable
 internal fun suiteInsets(type: NavigationSuiteType): WindowInsets =

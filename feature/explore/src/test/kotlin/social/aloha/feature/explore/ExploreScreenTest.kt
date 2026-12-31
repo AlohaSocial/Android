@@ -5,17 +5,20 @@ package social.aloha.feature.explore
 
 import android.app.Application
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -34,14 +37,17 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import social.aloha.core.data.Trouble
 import social.aloha.core.data.explore.People
+import social.aloha.core.data.explore.TrendingPhotos
 import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.html.RichTextCache
 import social.aloha.core.model.Account
+import social.aloha.core.model.AttachmentKind
 import social.aloha.core.model.Card
 import social.aloha.core.model.StarterPack
 import social.aloha.core.model.Suggestion
 import social.aloha.core.model.Tag
 import social.aloha.core.model.TagHistory
+import social.aloha.core.navigation.DiscoverTab
 import social.aloha.core.network.endpoints.DirectoryOrder
 import social.aloha.core.testing.StatusSamples
 import social.aloha.core.testing.checkAccessibility
@@ -62,7 +68,7 @@ class ExploreScreenTest {
     private val asked = mutableListOf<String>()
 
     private val actions = object : ExploreActions {
-        override fun onTab(tab: ExploreTab) {
+        override fun onTab(tab: DiscoverTab) {
             asked += "tab:$tab"
         }
 
@@ -117,6 +123,14 @@ class ExploreScreenTest {
         override fun onOpen(destination: ExploreDestination) {
             asked += "open:$destination"
         }
+
+        override fun onPhoto(statusId: String) {
+            asked += "photo:$statusId"
+        }
+
+        override fun onVideo(statusId: String) {
+            asked += "video:$statusId"
+        }
     }
 
     private val rows = object : StatusActions {
@@ -153,32 +167,39 @@ class ExploreScreenTest {
 
     private val people = People(
         suggestions = listOf(Suggestion(StatusSamples.bob)),
-        packs = listOf(StarterPack("surfers", "Surfers", "People who surf", size = 12)),
         popular = listOf(StatusSamples.alice),
     )
+
+    private val packs = listOf(StarterPack("surfers", "Surfers", "People who surf", size = 12))
 
     private fun show(state: ExploreUiState) {
         compose.setContent { AlohaTheme { Surface { ExploreScreen(state, mapper, actions, rows) } } }
     }
 
     @Test
-    fun `a suggestion is dismissed, and a starter pack is followed only once asked`() {
-        show(ExploreUiState(tab = ExploreTab.People, people = Load.Loaded(people)))
+    fun `a suggestion is dismissed`() {
+        show(ExploreUiState(tab = DiscoverTab.People, people = Load.Loaded(people)))
         compose.onNodeWithContentDescription("Don’t suggest Bob").performClick()
+        assertEquals(listOf("dismiss:2"), asked)
+    }
+
+    @Test
+    fun `a starter pack is followed only once asked`() {
+        show(ExploreUiState(tab = DiscoverTab.Packs, aloha = true, packs = Load.Loaded(packs)))
         compose.onNodeWithText("Follow all").performClick()
         compose.onNodeWithText("Follow everyone in Surfers?").assertExists()
         compose.onNodeWithText("You will follow all 12 of its accounts.").assertExists()
         // nothing is followed before the dialog is answered
-        assertEquals(listOf("dismiss:2"), asked)
+        assertEquals(emptyList<String>(), asked)
         compose.onAllNodesWithText("Follow all").onLast().performClick()
-        assertEquals(listOf("dismiss:2", "follow:surfers"), asked)
+        assertEquals(listOf("follow:surfers"), asked)
     }
 
     @Test
     fun `a starter pack read in says who curated it and links to where it lives`() {
         val pack =
             StarterPack("surf", "Surf", size = 3, curator = "kai@waves.example", url = "https://waves.example/c/1")
-        show(ExploreUiState(tab = ExploreTab.People, people = Load.Loaded(People(packs = listOf(pack)))))
+        show(ExploreUiState(tab = DiscoverTab.Packs, aloha = true, packs = Load.Loaded(listOf(pack))))
         compose.onNodeWithText("By @kai@waves.example · 3 accounts").assertExists()
         compose.onNodeWithText("Follow all").performClick()
         compose.onNodeWithText("See it on its server").performClick()
@@ -187,7 +208,7 @@ class ExploreScreenTest {
 
     @Test
     fun `a starter pack that could not be followed says so`() {
-        show(ExploreUiState(tab = ExploreTab.People, people = Load.Loaded(people), followFailed = true))
+        show(ExploreUiState(tab = DiscoverTab.Packs, aloha = true, packs = Load.Loaded(packs), followFailed = true))
         compose.onNodeWithText("Couldn’t follow anyone in that pack. Try again later.").assertExists()
         // cleared once it was said, not before
         assertEquals(emptyList<String>(), asked)
@@ -198,7 +219,7 @@ class ExploreScreenTest {
 
     @Test
     fun `a starter pack opens when tapped`() {
-        show(ExploreUiState(tab = ExploreTab.People, people = Load.Loaded(people)))
+        show(ExploreUiState(tab = DiscoverTab.Packs, aloha = true, packs = Load.Loaded(packs)))
         compose.onNodeWithText("Surfers").performClick()
         assertEquals(listOf("open:surfers"), asked)
     }
@@ -207,8 +228,9 @@ class ExploreScreenTest {
 
     // Alice is followed, Kai is not, Bob is the reader, and one handle is not reachable yet
     private val opened = ExploreUiState(
-        tab = ExploreTab.People,
-        people = Load.Loaded(people),
+        tab = DiscoverTab.Packs,
+        aloha = true,
+        packs = Load.Loaded(packs),
         viewer = "2",
         following = mapOf("1" to true, "7" to false),
         sheet = PackSheet(
@@ -287,7 +309,7 @@ class ExploreScreenTest {
     fun hashtags() {
         compose.enableAccessibilityChecks()
         val tags = trending
-        show(ExploreUiState(tab = ExploreTab.Hashtags, hashtags = Load.Loaded(tags), periods = true))
+        show(ExploreUiState(tab = DiscoverTab.Hashtags, hashtags = Load.Loaded(tags), aloha = true))
         compose.onRoot().checkAccessibility()
         compose.onNodeWithText("Used 12 times").assertExists()
         compose.onRoot().captureRoboImage("src/test/screenshots/explore-hashtags.png")
@@ -300,7 +322,7 @@ class ExploreScreenTest {
     fun hashtagsLargeFont() {
         compose.enableAccessibilityChecks()
         val tags = trending
-        show(ExploreUiState(tab = ExploreTab.Hashtags, hashtags = Load.Loaded(tags), periods = true))
+        show(ExploreUiState(tab = DiscoverTab.Hashtags, hashtags = Load.Loaded(tags), aloha = true))
         compose.onRoot().checkAccessibility()
         compose.onNodeWithText("Used 12 times").assertExists()
         compose.onRoot().captureRoboImage("src/test/screenshots/explore-hashtags-font200.png")
@@ -310,13 +332,18 @@ class ExploreScreenTest {
 
     @Test
     fun `a trending link opens its posts on Aloha Social, and the page itself elsewhere`() {
-        val news = Load.Loaded(listOf(Card(url = "https://news.example/a", title = "Surf report")))
+        val links = listOf(Card(url = "https://news.example/a", title = "Surf report"))
         var aloha by mutableStateOf(true)
         compose.setContent {
             AlohaTheme {
                 Surface {
                     ExploreScreen(
-                        ExploreUiState(tab = ExploreTab.News, news = news, periods = aloha),
+                        ExploreUiState(
+                            tab = DiscoverTab.Hashtags,
+                            hashtags = Load.Loaded(trending),
+                            links = links,
+                            aloha = aloha,
+                        ),
                         mapper,
                         actions,
                         rows,
@@ -336,27 +363,121 @@ class ExploreScreenTest {
         )
     }
 
+    private val found = ExploreUiState(
+        tab = DiscoverTab.People,
+        aloha = true,
+        people = Load.Loaded(people),
+        directory = Directory(accounts = listOf(StatusSamples.alice, StatusSamples.bob)),
+        packs = Load.Loaded(packs + StarterPack("birds", "Birds", "Who posts about birds", size = 4)),
+        followed = setOf("birds"),
+        photos = Load.Loaded(
+            TrendingPhotos(here = listOf(photo("p1"), photo("p2")), elsewhere = listOf(photo("p3"))),
+        ),
+        videos = Load.Loaded(listOf(photo("v1", AttachmentKind.Video), photo("v2", AttachmentKind.Video))),
+        hashtags = Load.Loaded(trending),
+        links = listOf(
+            Card(url = "https://news.example/a", title = "Surf report", description = "Waves all week"),
+        ),
+    )
+
+    private fun photo(id: String, type: AttachmentKind = AttachmentKind.Image) = StatusSamples.post("<p>Reef</p>").copy(
+        id = id,
+        mediaAttachments = listOf(StatusSamples.image(id).copy(type = type)),
+    )
+
     @Test
-    fun people() {
+    fun people() = capture(found, "discover-people")
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun peopleDark() = capture(found, "discover-people-dark")
+
+    @Test
+    @Config(fontScale = 2f)
+    fun peopleLargeFont() = capture(found, "discover-people-font200")
+
+    @Test
+    fun packs() = capture(found.copy(tab = DiscoverTab.Packs), "discover-packs")
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun packsDark() = capture(found.copy(tab = DiscoverTab.Packs), "discover-packs-dark")
+
+    @Test
+    fun photos() = capture(found.copy(tab = DiscoverTab.Photos), "discover-photos")
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun photosDark() = capture(found.copy(tab = DiscoverTab.Photos), "discover-photos-dark")
+
+    @Test
+    fun videos() = capture(found.copy(tab = DiscoverTab.Videos), "discover-videos")
+
+    private fun capture(state: ExploreUiState, name: String) {
         compose.enableAccessibilityChecks()
-        show(ExploreUiState(tab = ExploreTab.People, people = Load.Loaded(people)))
+        show(state)
         compose.onRoot().checkAccessibility()
-        compose.onRoot().captureRoboImage("src/test/screenshots/explore-people.png")
+        compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 
     @Test
-    fun `the directory says who is in it, and pages on`() {
-        show(
-            ExploreUiState(
-                tab = ExploreTab.Directory,
-                directory = Directory(accounts = listOf(StatusSamples.alice, StatusSamples.bob)),
-            ),
+    fun `the tabs are the web's, in its order`() {
+        assertEquals(
+            listOf("People", "Packs", "Photos", "Videos", "Hashtags"),
+            ExploreUiState(aloha = true).tabs.map { it.name },
         )
+        // starter packs are Aloha Social's own
+        assertEquals(listOf("People", "Photos", "Videos", "Hashtags"), ExploreUiState().tabs.map { it.name })
+        // with trends kept out of sight, whom to follow stays
+        assertEquals(listOf("People", "Packs"), ExploreUiState(aloha = true, trends = false).tabs.map { it.name })
+    }
+
+    @Test
+    fun `a photo opens its post, a video its watch page`() {
+        var tab by mutableStateOf(DiscoverTab.Photos)
+        compose.setContent {
+            AlohaTheme { Surface { ExploreScreen(found.copy(tab = tab), mapper, actions, rows) } }
+        }
+        compose.onNodeWithText("On other servers").assertExists()
+        compose.onAllNodes(hasContentDescription("Alice", substring = true)).onFirst().performClick()
+        tab = DiscoverTab.Videos
+        compose.waitForIdle()
+        compose.onAllNodes(hasContentDescription("Alice", substring = true)).onFirst().performClick()
+        assertEquals(listOf("photo:p1", "video:v1"), asked)
+    }
+
+    @Test
+    fun `nothing trending says so`() {
+        show(found.copy(tab = DiscoverTab.Photos, photos = Load.Loaded(TrendingPhotos(emptyList(), emptyList()))))
+        compose.onNodeWithText("No photos trending").assertExists()
+    }
+
+    @Test
+    fun `the directory ends the people, says who is in it, and pages on`() {
+        show(ExploreUiState(tab = DiscoverTab.People, people = Load.Loaded(People()), directory = found.directory))
+        compose.onNode(hasText("The directory") and isHeading()).assertExists()
         compose.onNodeWithText("Only accounts on this server that chose to be listed appear here.").assertExists()
         compose.onNodeWithText("Show more").performClick()
-        compose.onNodeWithText("New here").performClick()
+        compose.onNodeWithText("Newest here").performClick()
         assertEquals(listOf("more", "order:New"), asked)
-        compose.onRoot().captureRoboImage("src/test/screenshots/explore-directory.png")
+    }
+
+    @Test
+    fun `search lists what is trending under its own header, and nothing of it once trends are off`() {
+        var trends by mutableStateOf(true)
+        compose.setContent {
+            AlohaTheme {
+                Surface {
+                    val state = ExploreUiState(posts = Load.Loaded(listOf(StatusSamples.linked)), trends = trends)
+                    TrendingPosts(state, mapper, rows, onRetry = {}) { Text("Recent") }
+                }
+            }
+        }
+        compose.onNodeWithText("Recent").assertExists()
+        compose.onNode(hasText("Trending posts") and isHeading()).assertExists()
+        trends = false
+        compose.onNodeWithText("Trending posts").assertDoesNotExist()
+        compose.onNodeWithText("Recent").assertExists()
     }
 }
 

@@ -6,7 +6,6 @@ package social.aloha.feature.explore
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,24 +14,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,36 +46,57 @@ import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.designsystem.AlohaSpacing
 import social.aloha.core.model.Account
 import social.aloha.core.model.Card
-import social.aloha.core.model.StarterPack
-import social.aloha.core.model.Status
 import social.aloha.core.model.Tag
 import social.aloha.core.network.endpoints.DirectoryOrder
 import social.aloha.core.ui.AccountRow
 import social.aloha.core.ui.LocalSensitiveMediaPolicy
 import social.aloha.core.ui.PostDivider
 import social.aloha.core.ui.RichLinkTarget
+import social.aloha.core.ui.Skeleton
 import social.aloha.core.ui.Sparkline
 import social.aloha.core.ui.StatusActions
 import social.aloha.core.ui.StatusCard
 import social.aloha.core.ui.StatusRowMapper
+import social.aloha.core.ui.rememberTopScroll
 
+/** Search's trending posts under [header], or why there are none. */
 @Composable
-internal fun PostsTab(posts: List<Status>, viewer: String, mapper: StatusRowMapper, rowActions: StatusActions) {
-    if (posts.isEmpty()) return Empty(R.string.explore_posts_none)
-    val rows = remember(posts, mapper) { posts.map { mapper.map(it, viewer) } }
-    val now = remember { Instant.now() }
-    LazyColumn(Modifier.fillMaxSize()) {
-        items(rows, key = { it.rowId }) { row ->
-            StatusCard(row, now, LocalSensitiveMediaPolicy.current, rowActions, showActions = false)
-            PostDivider()
+internal fun TrendingPosts(
+    state: ExploreUiState,
+    mapper: StatusRowMapper,
+    rowActions: StatusActions,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    header: @Composable () -> Unit = {},
+) {
+    val posts = (state.posts as? Load.Loaded)?.value.orEmpty()
+    val rows = remember(posts, mapper, state.viewer) { posts.map { mapper.map(it, state.viewer) } }
+    val now = remember(posts) { Instant.now() }
+    LazyColumn(modifier.fillMaxSize()) {
+        item(key = "header") { header() }
+        if (state.trends) {
+            item(key = "title") { SectionTitle(R.string.explore_posts_title) }
+            when (state.posts) {
+                Load.Waiting -> item(key = "waiting") { Skeleton(rows = WAITING_ROWS) }
+
+                is Load.Failed -> item(key = "failed") {
+                    Failed(state.posts.trouble, onRetry, Modifier.fillMaxWidth())
+                }
+
+                is Load.Loaded -> if (rows.isEmpty()) item(key = "none") { Empty(R.string.explore_posts_none) }
+            }
+            items(rows, key = { "p:${it.rowId}" }) { row ->
+                StatusCard(row, now, LocalSensitiveMediaPolicy.current, rowActions, showActions = false)
+                PostDivider()
+            }
         }
     }
 }
 
 /**
  * Trending hashtags, each with how much it was used today and its use over the days the server keeps, as a
- * small curve. Aloha Social keeps one day of history and no count of people, so no curve is drawn and
- * no number of people is claimed.
+ * small curve; then what trends on Bluesky, and the trending links. Aloha Social keeps one day of history and
+ * no count of people, so no curve is drawn and no number of people is claimed.
  */
 @Composable
 internal fun HashtagsTab(
@@ -90,8 +106,10 @@ internal fun HashtagsTab(
     rowActions: StatusActions,
     bluesky: BlueskyDiscoveryUiState = BlueskyDiscoveryUiState(),
 ) {
-    LazyColumn(Modifier.fillMaxSize()) {
-        if (state.periods) {
+    val list = rememberLazyListState()
+    rememberTopScroll(list)
+    LazyColumn(Modifier.fillMaxSize(), list) {
+        if (state.aloha) {
             stickyHeader(key = "periods") {
                 Chips {
                     Explore.PERIODS.forEach { period ->
@@ -104,6 +122,7 @@ internal fun HashtagsTab(
                 }
             }
         }
+        item(key = "h:tags") { SectionTitle(R.string.explore_hashtags_title) }
         if (tags.isEmpty()) item(key = "none") { Empty(R.string.explore_hashtags_none) }
         items(tags, key = { it.name }) { tag ->
             // a tag the server sent no history for says nothing of its use, rather than none
@@ -128,14 +147,16 @@ internal fun HashtagsTab(
             }
             actions.onOpen(destination)
         }
+        trendingLinks(state.links) { url, title ->
+            // Aloha Social lists the posts that share a link; elsewhere the page itself opens
+            if (state.aloha) actions.onOpen(ExploreDestination.LinkPosts(url, title)) else actions.onWeb(url)
+        }
     }
 }
 
-@Composable
-internal fun NewsTab(links: List<Card>, onOpen: (OpenedCard) -> Unit) {
-    if (links.isEmpty()) return Empty(R.string.explore_news_none)
-    LazyColumn(Modifier.fillMaxSize()) {
-        items(links, key = { it.url ?: it.title }) { card ->
+private fun LazyListScope.trendingLinks(links: List<Card>, onOpen: (url: String, title: String) -> Unit) {
+    section(R.string.explore_links, links.isNotEmpty()) {
+        items(links, key = { "l:${it.url ?: it.title}" }) { card ->
             ListItem(
                 overlineContent = { Text(card.displayProvider, maxLines = 1) },
                 supportingContent = card.description.takeIf { it.isNotBlank() }?.let {
@@ -152,7 +173,7 @@ internal fun NewsTab(links: List<Card>, onOpen: (OpenedCard) -> Unit) {
                     }
                 },
                 modifier = Modifier.clickable(enabled = card.url != null) {
-                    card.url?.let { onOpen(OpenedCard(it, card.title)) }
+                    card.url?.let { onOpen(it, card.title) }
                 },
             ) { Text(card.title, maxLines = 2, overflow = TextOverflow.Ellipsis) }
             HorizontalDivider()
@@ -160,10 +181,10 @@ internal fun NewsTab(links: List<Card>, onOpen: (OpenedCard) -> Unit) {
     }
 }
 
-/** A trending link tapped: its address and its title. */
-internal data class OpenedCard(val url: String, val title: String)
-
-/** Who to follow: those suggested, which can be dismissed, the starter packs, and those popular here. */
+/**
+ * Who to follow: who the reader's follows follow, those suggested, which can be dismissed, those popular here,
+ * and last the server's own directory, only the accounts here that chose to be found, as far as it is paged.
+ */
 @Composable
 internal fun PeopleTab(
     people: People,
@@ -171,12 +192,13 @@ internal fun PeopleTab(
     mapper: StatusRowMapper,
     actions: ExploreActions,
     rowActions: StatusActions,
-    bluesky: BlueskyParts = BlueskyParts.None,
+    bluesky: BlueskyDiscoveryUiState = BlueskyDiscoveryUiState(),
 ) {
-    if (people.isEmpty && !state.periods) return Empty(R.string.explore_people_none)
-    var asking by remember { mutableStateOf<StarterPack?>(null) }
-    LazyColumn(Modifier.fillMaxSize()) {
-        if (state.periods) {
+    val directory = state.directory
+    val list = rememberLazyListState()
+    rememberTopScroll(list)
+    LazyColumn(Modifier.fillMaxSize(), list) {
+        if (state.aloha) {
             item(key = "graph") {
                 ListItem(
                     leadingContent = { Icon(AlohaIcons.Members, contentDescription = null) },
@@ -185,6 +207,9 @@ internal fun PeopleTab(
                 ) { Text(stringResource(R.string.explore_follow_graph)) }
                 HorizontalDivider()
             }
+        }
+        if (people.isEmpty && directory.end && directory.accounts.isEmpty()) {
+            item(key = "none") { Empty(R.string.explore_people_none) }
         }
         section(R.string.explore_suggested, people.suggestions.isNotEmpty()) {
             items(people.suggestions, key = { "s:${it.id}" }) { suggestion ->
@@ -198,99 +223,32 @@ internal fun PeopleTab(
                 }
             }
         }
-        blueskyPeople(bluesky.state) { rowActions.onLink(RichLinkTarget.Mention(null, it)) }
-        if (bluesky.state.available) item(key = "bluesky-pack") { BlueskyPackField(bluesky.actions) }
-        section(R.string.explore_packs, people.packs.isNotEmpty()) {
-            items(people.packs, key = { "k:${it.slug}" }) { pack ->
-                Pack(pack, followed = pack.slug in state.followed, { actions.onOpenPack(pack) }) { asking = pack }
-            }
-        }
+        blueskyPeople(bluesky) { rowActions.onLink(RichLinkTarget.Mention(null, it)) }
         section(R.string.explore_popular, people.popular.isNotEmpty()) {
             items(people.popular, key = { "p:${it.id}" }) { Person(it, mapper, rowActions) }
         }
-    }
-    asking?.let { pack ->
-        AlertDialog(
-            onDismissRequest = { asking = null },
-            title = { Text(stringResource(R.string.explore_follow_all_title, pack.name)) },
-            text = {
-                Column {
-                    Text(pluralStringResource(R.plurals.explore_follow_all_body, pack.size, pack.size))
-                    pack.url?.let { url ->
-                        TextButton(onClick = { actions.onWeb(url) }) {
-                            Text(stringResource(R.string.explore_pack_source))
-                        }
+        section(R.string.explore_directory, true) {
+            item(key = "order") {
+                Chips {
+                    DirectoryOrder.entries.forEach { order ->
+                        FilterChip(
+                            selected = order == directory.order,
+                            onClick = { actions.onOrder(order) },
+                            label = { Text(stringResource(orderName(order))) },
+                        )
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    asking = null
-                    actions.onFollowAll(pack.slug)
-                }) { Text(stringResource(R.string.explore_follow_all)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { asking = null }) { Text(stringResource(android.R.string.cancel)) }
-            },
-        )
-    }
-}
-
-@Composable
-private fun Pack(pack: StarterPack, followed: Boolean, onOpen: () -> Unit, onFollowAll: () -> Unit) {
-    ListItem(
-        supportingContent = { Text(packLine(pack), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-        trailingContent = {
-            if (followed) {
-                Text(stringResource(R.string.explore_pack_followed), style = MaterialTheme.typography.labelLarge)
-            } else {
-                OutlinedButton(onClick = onFollowAll) { Text(stringResource(R.string.explore_follow_all)) }
             }
-        },
-        modifier = Modifier.clickable(onClickLabel = stringResource(R.string.explore_pack_open), onClick = onOpen),
-    ) { Text(pack.name) }
-}
-
-/** Who curated [pack], where it says, what it is about and how many it holds. */
-@Composable
-internal fun packLine(pack: StarterPack): String = listOfNotNull(
-    pack.curator?.let { stringResource(R.string.explore_pack_curator, "@$it") },
-    pack.description.takeIf { it.isNotBlank() },
-    pluralStringResource(R.plurals.explore_pack_size, pack.size, pack.size),
-).joinToString(" · ")
-
-/**
- * The server's own directory: only the accounts here that chose to be found, by most recently active
- * or most recently joined, as far as the reader pages it. The footer says who is in it.
- */
-@Composable
-internal fun DirectoryTab(
-    directory: Directory,
-    mapper: StatusRowMapper,
-    actions: ExploreActions,
-    rowActions: StatusActions,
-) {
-    LazyColumn(Modifier.fillMaxSize()) {
-        stickyHeader(key = "order") {
-            Chips {
-                DirectoryOrder.entries.forEach { order ->
-                    FilterChip(
-                        selected = order == directory.order,
-                        onClick = { actions.onOrder(order) },
-                        label = { Text(stringResource(orderName(order))) },
-                    )
-                }
-            }
+            items(directory.accounts, key = { "d:${it.id}" }) { Person(it, mapper, rowActions) }
+            item(key = "footer") { DirectoryFooter(directory, actions) }
         }
-        items(directory.accounts, key = { it.id }) { Person(it, mapper, rowActions) }
-        item(key = "footer") { DirectoryFooter(directory, actions) }
     }
 }
 
 @Composable
 private fun DirectoryFooter(directory: Directory, actions: ExploreActions) {
     when {
-        directory.trouble != null -> Failed(directory.trouble, actions::onMoreDirectory, Modifier.fillMaxSize())
+        directory.trouble != null -> Failed(directory.trouble, actions::onMoreDirectory, Modifier.fillMaxWidth())
 
         !directory.end && !directory.loading -> TextButton(
             onClick = actions::onMoreDirectory,
@@ -336,16 +294,19 @@ private fun Chips(content: @Composable () -> Unit) {
 /** A heading and what is under it, where there is anything. */
 internal fun LazyListScope.section(heading: Int, shown: Boolean, content: LazyListScope.() -> Unit) {
     if (!shown) return
-    item(key = "h:$heading") {
-        Text(
-            stringResource(heading),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = AlohaSpacing.m, vertical = AlohaSpacing.s)
-                .semantics { heading() },
-        )
-    }
+    item(key = "h:$heading") { SectionTitle(heading) }
     content()
+}
+
+@Composable
+internal fun SectionTitle(title: Int) {
+    Text(
+        stringResource(title),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = AlohaSpacing.m, vertical = AlohaSpacing.s)
+            .semantics { heading() },
+    )
 }
 
 private fun periodName(period: String): Int = when (period) {
@@ -362,3 +323,4 @@ private fun orderName(order: DirectoryOrder): Int = when (order) {
 }
 
 private val THUMBNAIL = 64.dp
+private const val WAITING_ROWS = 3

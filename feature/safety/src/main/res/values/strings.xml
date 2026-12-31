@@ -150,6 +150,24 @@
     <string name="interests_reset_title">Forget all interests?</string>
     <!-- Body of the dialog asking before all interests are forgotten -->
     <string name="interests_reset_body">Everything your server learned from your reading goes. Hashtags you follow stay among your interests.</string>
+    <!-- Title of the screen listing who asked to follow the reader, and its entry in the account sheet -->
+    <string name="follow_requests_title">Follow requests</string>
+    <!-- Button on a follow request -->
+    <string name="follow_requests_accept">Accept</string>
+    <!-- That button read aloud: %s is who asked -->
+    <string name="follow_requests_accept_from">Accept %s</string>
+    <!-- Button on a follow request -->
+    <string name="follow_requests_decline">Decline</string>
+    <!-- That button read aloud: %s is who asked -->
+    <string name="follow_requests_decline_from">Decline %s</string>
+    <!-- What tapping who asked to follow does, read aloud -->
+    <string name="follow_requests_profile">open the profile</string>
+    <!-- Shown when nobody waits for an answer -->
+    <string name="follow_requests_none">No follow requests</string>
+    <!-- Under that: when there would be some -->
+    <string name="follow_requests_none_why">When your account is locked, people asking to follow you wait here.</string>
+    <!-- Asks for the follow requests again after a failure -->
+    <string name="follow_requests_retry">Try again</string>
     <!-- Title of the screen listing who the reader blocked and muted, and its entry in Settings -->
     <string name="blocked_title">Blocked and muted</string>
     <!-- Content description of the back button -->

@@ -7,11 +7,13 @@ This is the Apple app's specification, carried over as the product contract for 
 | Topic | Android |
 |---|---|
 | Onboarding | The terms first, once per version, with Accept and Decline (Decline leaves the app); before the first account a welcome that says what the fediverse is, names Nextcloud Social first and links to a list of servers that take new accounts; after it, the optional modes (News, Audio) offered once in a sheet on Home. Adding a further account goes straight to the server's address. |
-| Navigation | `NavigationSuiteScaffold` with at most five items (Material 3); Profile is reached through the account avatar. On a phone, News or Audio, once on, takes the place of the one of Photos, Video or Shorts chosen in Settings; a rail or drawer adds them. Audio's mini player sits between the screens and the navigation. |
+| Navigation | `NavigationSuiteScaffold` (`Destinations.kt`), as the Apple app has it. A phone's bar holds My Feed, three modes and Discover, five at most as Material 3 allows; Activities and Direct messages stand at the top right of every feed, each with its unread count. News or Audio, once on, takes the place of the one of Photos, Videos or Shorts chosen in Settings. A rail or drawer holds every place in the web's order: My Feed, Photos, Videos, Shorts, News and Audio where on, Activities, Direct messages, Discover; a window wide enough for a rail but too short for all of them keeps the bar's five. Profile is reached through the account avatar. Audio's mini player sits between the screens and the navigation. |
 | Colour | The server's theming colour seeds a Material 3 scheme (tonal spot); Android dynamic colour is an opt-in; boost, favourite and bookmark stay fixed (`SemanticContrastTest`). |
 | Themes | Mode × contrast × Black instead of seven named themes; no Dim. |
 | Accessibility | TalkBack semantics, 48 dp targets, 200 % font with non-linear scaling. |
-| Account sheet | Where the iPad sidebar lists them, the sheet behind the account avatar leads to My profile, Direct messages, Lists, Hashtags, Filtered words, Announcements and Settings, and on Nextcloud Social to Interests too. Search is on My Feed's toolbar; while announcements are unread, My Feed says how many above its timeline. |
+| Account sheet | The sheet behind the account avatar lists, in the web's order, My profile, Follow requests, Blocked and muted, Your lists, Collections (where the server keeps them), Followed hashtags, Interests (on Aloha Social), Filtered words, Announcements, About this server and Settings, then focus mode, the accounts, Add an account and Sign out. Activities, Direct messages and Discover are main places, so it does not list them. While announcements are unread, My Feed says how many above its timeline. |
+| Discover and search | One place (`SearchRoute`, `ExploreRoute`), as on the iPhone (§7). |
+| Follow requests | A page of its own (`FollowRequestsRoute`), from the account sheet: who asked, with Accept and Decline, a profile a tap away. An answer takes the row away at once, and a refused one puts it back where it was. |
 | Own profile | As on the web, the reader's own profile adds the tabs Saved (Favorites and Bookmarks behind a switch), Drafts (the drafts and posts waiting to go out, the scheduled posts, and on Nextcloud Social the archived posts) and, on Nextcloud Social, Statistics, after its other tabs. Each is drawn by the feature that keeps it (`OwnProfileTabs`, `ListSection`) in the profile's one list. The composer's Drafts, and the drafts a notification or shortcut opens, are that Drafts tab; a draft opened from it after the composer takes the composer's place. The account sheet, Settings and the composer's menu no longer list the other places. The web's Waiting for review has no counterpart: the app keeps no list of posts held for a moderator. |
 | App icon | One adaptive icon, the mark from AlohaSocial/Logos on its sand, with a one-colour layer for themed icons; no icon variants. The splash screen shows the same mark on sand, or on the deep sea at night. |
 | Keyboard, windows, shortcuts | The keyboard keys, "Open in new window", drag and drop, the foldable watch page, launcher shortcuts, Direct Share and "Open in Aloha" are in [09-platform-integrations.md](09-platform-integrations.md). |
@@ -33,25 +35,22 @@ This is the Apple app's specification, carried over as the product contract for 
 
 Six modes, one shared chrome.
 
-**iPhone** — `TabView` with a bottom bar. Default tabs: **Home**, **Photos**,
-**Video**, **Shorts**, **Notifications**, **Profile**. Search and Settings are
-reached from Home's toolbar. The mode set and its order are user-configurable;
+**iPhone** — `TabView` with a bottom bar, five tabs at most: **My Feed**, up to
+three modes, by default **Photos**, **Videos** and **Shorts**, and **Discover**,
+which is search too. **Activities** and **Direct messages** stand at the top
+right of every feed, each with its unread count. The modes are user-configurable;
 News and Audio are off by default and enabled in Settings. A compose button
 floats above the tab bar on Home, Photos and News.
 
 **iPad, Mac, Vision Pro** — `NavigationSplitView`, three columns.
 
-- *Sidebar*: the modes, then Direct messages and Discover; then Lists, My
+- *Sidebar*: the modes, then Activities, Direct messages and Discover; then Lists, My
   interests and Subscriptions. The search field is at the top, as it is on the
   web, and the account drawer is at the bottom.
-- *Account drawer*: My profile, **Activities**, Follow requests, Liked posts,
-  Bookmarks, Archived posts, Statistics, Blocking, Settings, and the other
-  accounts to switch to.
-
-  Activities lives here rather than in the sidebar above: the sidebar is feeds —
-  things to read — and Activities is about you, like everything else in the
-  drawer. It is the one row that answers "what happened to me", so it sits
-  directly under the profile it happened to.
+- *Account drawer*: My profile, Follow requests, Blocked and muted, Your lists,
+  Collections, Followed hashtags, About this server, Settings, and the other
+  accounts to switch to. Saved posts, drafts and statistics are tabs of My
+  profile.
 - *Content*: the selected timeline.
 - *Detail*: the selected status's thread, or a profile, or a media viewer.
 
@@ -378,30 +377,41 @@ exist undocumented.
   sender with their count and latest post, with Accept / Dismiss, and bulk
   accept/dismiss for a screenful. Unknown senders must be easy to clear.
 
-## 7. Search and Explore
+## 7. Search and Discover
 
-One screen, segmented.
+One screen, the search field on top. While the field is at rest, Discover's
+tabs show under it, in the web's order: People, Starter packs, Photos, Videos,
+Hashtags. The field in use and still empty shows the recent searches and the
+trending posts; once typed in, the results. Back, or Discover tapped again,
+leaves a search for the tabs.
 
 - **Search** — `/api/v2/search` with `type` narrowing, `resolve=true` when the
   query looks like a URL or a handle. While a query is typed, rows above the
   results say what it could be: an address to open (in the browser when it
   names neither a post nor a person), a person to go to (looked up directly,
   fetched from their server only when that fails), a hashtag's posts, or the
-  posts or accounts matching it. Results in three sections: Accounts,
+  posts or accounts matching it. Results in three sections: People,
   Hashtags, Posts. Recent searches stored locally and clearable.
   `/api/v1/accounts/search` is used for the composer's `@` autocomplete, since
   no other route substitutes for it.
-- **Explore** — Trending hashtags (`/trends/tags`, with the period selector the
-  server supports: `1h`, `12h`, `1d`, `3d`, `10d`), trending posts
-  (`/trends/statuses`), trending links (`/trends/links`), suggested accounts
-  (`/api/v2/suggestions`, dismissible via `DELETE /suggestions/{id}`), and the
-  directory (`/api/v1/directory`).
+- **People** — who the people the reader follows follow (Aloha Social),
+  suggested accounts (`/api/v2/suggestions`, dismissible via
+  `DELETE /suggestions/{id}`), who is popular here, and last the directory
+  (`/api/v1/directory`), paged.
+- **Photos** and **Videos** — trending posts with a picture or a video, as
+  squares: the Pixelfed routes where the server has them
+  ([06-media-modes.md](06-media-modes.md) §5), else those among
+  `/trends/statuses`. A photo opens its post, a video its watch page.
+- **Hashtags** — trending hashtags (`/trends/tags`, with the period selector the
+  server supports: `1h`, `12h`, `1d`, `3d`, `10d`), then trending links
+  (`/trends/links`). Trending posts (`/trends/statuses`) are under the empty
+  search field.
   Each trending hashtag with more than a day of history draws it as a
   sparkline. Nextcloud Social's `Tag.history` carries a single bucket and
   `accounts` is always `0` — the UI draws no sparkline from one point and
   claims no participant count. Show uses only. Reading's Trends switch, and
-  focus mode, leave Explore its people and directory alone.
-- **Starter packs** (`/api/v1/starter_packs`), in People, each followed whole
+  focus mode, leave Discover its people and starter packs alone.
+- **Starter packs** (`/api/v1/starter_packs`, on Aloha Social), each followed whole
   after a confirmation (`POST /starter_packs/{slug}/follow`). A pack read in
   from another server names its curator in its row, and the confirmation links
   to the pack on its own server (https only). The follow answers `followed`,

@@ -6,6 +6,8 @@
 <resources>
     <!-- Name of the search screen, read aloud when it opens -->
     <string name="search_title">Search</string>
+    <!-- Name of the same screen while the field is at rest over Discover's tabs, read aloud when it opens -->
+    <string name="search_discover">Discover</string>
     <!-- Hint in the empty search field -->
     <string name="search_hint">Search, or paste an address</string>
     <!-- Leaves the search screen -->
@@ -18,8 +20,8 @@
     <string name="search_recent_clear">Clear</string>
     <!-- Filter chip above the search results: every part of the answer -->
     <string name="search_all">All</string>
-    <!-- Heading over the accounts found -->
-    <string name="search_accounts">Accounts</string>
+    <!-- Heading over the people found -->
+    <string name="search_accounts">People</string>
     <!-- Heading over the hashtags found -->
     <string name="search_hashtags">Hashtags</string>
     <!-- Heading over the posts found -->
@@ -38,6 +40,6 @@
     <string name="search_intent_person">Go to %1$s</string>
     <!-- Row above the results: only the posts found; %1$s is what was typed -->
     <string name="search_intent_posts">Posts matching “%1$s”</string>
-    <!-- Row above the results: only the accounts found; %1$s is what was typed -->
-    <string name="search_intent_accounts">Accounts matching “%1$s”</string>
+    <!-- Row above the results: only the people found; %1$s is what was typed -->
+    <string name="search_intent_accounts">People matching “%1$s”</string>
 </resources>

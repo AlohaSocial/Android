@@ -10,6 +10,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,35 +22,28 @@ import social.aloha.core.data.AccountRepository
 import social.aloha.core.data.Answer
 import social.aloha.core.data.Trouble
 import social.aloha.core.data.explore.Explore
+import social.aloha.core.data.explore.MediaDiscovery
 import social.aloha.core.data.explore.People
+import social.aloha.core.data.explore.TrendingPhotos
 import social.aloha.core.data.profile.FollowedAuthors
 import social.aloha.core.data.profile.ProfileRepository
 import social.aloha.core.data.trouble
 import social.aloha.core.datastore.ReadingPreferences
 import social.aloha.core.html.RichTextCache
-import social.aloha.core.model.Account
 import social.aloha.core.model.Card
 import social.aloha.core.model.SignedInAccount
+import social.aloha.core.model.StarterPack
 import social.aloha.core.model.Status
 import social.aloha.core.model.Tag
-import social.aloha.core.network.endpoints.DirectoryOrder
+import social.aloha.core.navigation.DiscoverTab
 import social.aloha.core.ui.RichTextColors
 import social.aloha.core.ui.StatusRowMapper
 
-/** The parts of Explore, one tab each. */
-internal enum class ExploreTab {
-    Posts,
-    Hashtags,
-    News,
-    People,
-    Directory,
-    ;
+/** Whether the tab shows what is trending, which the reader may keep out of sight. */
+internal val DiscoverTab.trending: Boolean get() =
+    this == DiscoverTab.Photos || this == DiscoverTab.Videos || this == DiscoverTab.Hashtags
 
-    /** Whether the tab shows what is trending, which the reader may keep out of sight. */
-    val trending: Boolean get() = this == Posts || this == Hashtags || this == News
-}
-
-/** Something Explore loads: on its way, loaded, or not, and why. */
+/** Something Discover loads: on its way, loaded, or not, and why. */
 internal sealed interface Load<out T> {
     data object Waiting : Load<Nothing>
 
@@ -58,28 +52,24 @@ internal sealed interface Load<out T> {
     data class Failed(val trouble: Trouble) : Load<Nothing>
 }
 
-/** The directory as far as it was paged, in [order]; [end] once the server sent a short page. */
-@Immutable
-internal data class Directory(
-    val order: DirectoryOrder = DirectoryOrder.Active,
-    val accounts: List<Account> = emptyList(),
-    /** Where the next page starts: as many as the server sent, which the accounts read may be fewer than. */
-    val offset: Int = 0,
-    val loading: Boolean = false,
-    val end: Boolean = false,
-    val trouble: Trouble? = null,
-)
-
 @Immutable
 internal data class ExploreUiState(
-    val tab: ExploreTab = ExploreTab.Posts,
+    val tab: DiscoverTab = DiscoverTab.People,
+    /** The trending posts, which Search lists under its empty field. */
     val posts: Load<List<Status>> = Load.Waiting,
     val hashtags: Load<List<Tag>> = Load.Waiting,
     val period: String = Explore.PERIODS[2],
-    /** Whether the server measures trending hashtags over a period the reader picks: Aloha Social. */
-    val periods: Boolean = false,
-    val news: Load<List<Card>> = Load.Waiting,
+    /** The trending links, listed under the hashtags; without them their section is left out. */
+    val links: List<Card> = emptyList(),
+    /**
+     * Whether the server is Aloha Social, which alone has starter packs and the follow graph, and measures
+     * trending hashtags over a period the reader picks.
+     */
+    val aloha: Boolean = false,
     val people: Load<People> = Load.Waiting,
+    val packs: Load<List<StarterPack>> = Load.Waiting,
+    val photos: Load<TrendingPhotos> = Load.Waiting,
+    val videos: Load<List<Status>> = Load.Waiting,
     /** The starter packs followed here, which say so rather than offer it again. */
     val followed: Set<String> = emptySet(),
     /** A starter pack could not be followed, said once. */
@@ -94,20 +84,26 @@ internal data class ExploreUiState(
     val memberFailed: String? = null,
     val directory: Directory = Directory(),
     val viewer: String = "",
-    /** Whether what is trending shows; off, Explore is its people and directory. */
+    /** Whether what is trending shows; off, Discover is its people and starter packs. */
     val trends: Boolean = true,
-)
+) {
+    /** The tabs there are, in their order. */
+    val tabs: List<DiscoverTab>
+        get() = DiscoverTab.entries.filter { (trends || !it.trending) && (aloha || it != DiscoverTab.Packs) }
+}
 
 /**
- * Explore as one account: each tab loads the first time it is shown, and again on a retry. A
+ * Discover as one account: each tab loads the first time it is shown, and again on a retry. A
  * suggestion dismissed goes at once, and comes back if the server would not forget it. A starter pack
  * opens with its members, each saying whether the reader follows them.
  */
 @HiltViewModel(assistedFactory = ExploreViewModel.Factory::class)
 internal class ExploreViewModel @AssistedInject constructor(
     @Assisted private val readerId: String,
+    @Assisted start: DiscoverTab,
     private val accounts: AccountRepository,
     private val explore: Explore,
+    private val media: MediaDiscovery,
     private val cache: RichTextCache,
     reading: ReadingPreferences,
     private val profiles: ProfileRepository,
@@ -115,28 +111,33 @@ internal class ExploreViewModel @AssistedInject constructor(
 ) : ViewModel() {
     @AssistedFactory
     interface Factory {
-        fun create(readerId: String): ExploreViewModel
+        fun create(readerId: String, start: DiscoverTab): ExploreViewModel
     }
 
-    private val state = MutableStateFlow(ExploreUiState())
+    private val state = MutableStateFlow(ExploreUiState(tab = start))
     val uiState: StateFlow<ExploreUiState> = state.asStateFlow()
 
+    /** The directory under the people, paged. */
+    val directory = DirectoryPages(state, viewModelScope, explore) { reader }
+
     private var reader: SignedInAccount? = null
+    private var postsAsked = false
 
     init {
         viewModelScope.launch {
             val account = accounts.byId(readerId) ?: return@launch
             reader = account
-            state.update { it.copy(periods = account.capabilities.isNextcloudSocial, viewer = account.serverAccountId) }
-            // the tab shown by now, which may have been picked before the account was known
+            state.update { it.copy(aloha = account.capabilities.isNextcloudSocial, viewer = account.serverAccountId) }
+            // what is shown by now, which may have been picked before the account was known
             load(state.value.tab)
+            if (postsAsked) loadPosts()
         }
         viewModelScope.launch {
             reading.style.map { it.showTrends }.distinctUntilChanged().collect { trends ->
                 state.update {
                     it.copy(
                         trends = trends,
-                        tab = it.tab.takeUnless { tab -> !trends && tab.trending } ?: ExploreTab.People,
+                        tab = it.tab.takeUnless { tab -> !trends && tab.trending } ?: DiscoverTab.People,
                     )
                 }
                 if (reader != null && waiting(state.value.tab)) load(state.value.tab)
@@ -153,46 +154,30 @@ internal class ExploreViewModel @AssistedInject constructor(
     /** The posts as rows, drawn in [colors]. */
     fun mapper(colors: RichTextColors): StatusRowMapper = StatusRowMapper(cache, colors)
 
-    fun onTab(tab: ExploreTab) {
+    fun onTab(tab: DiscoverTab) {
         state.update { it.copy(tab = tab) }
         if (waiting(tab)) load(tab)
     }
 
     fun onRetry() = load(state.value.tab)
 
+    /** The trending posts are shown: asked for once, and again on a retry. */
+    fun onPosts() {
+        postsAsked = true
+        if (state.value.posts !is Load.Loaded) loadPosts()
+    }
+
+    private fun loadPosts() {
+        val account = reader ?: return
+        viewModelScope.launch {
+            val answer = explore.posts(account).load()
+            state.update { it.copy(posts = answer) }
+        }
+    }
+
     fun onPeriod(period: String) {
         state.update { it.copy(period = period, hashtags = Load.Waiting) }
-        load(ExploreTab.Hashtags)
-    }
-
-    fun onOrder(order: DirectoryOrder) {
-        state.update { it.copy(directory = Directory(order = order)) }
-        moreDirectory()
-    }
-
-    /** The next page of the directory, unless one is on its way or there is none. */
-    fun moreDirectory() {
-        val account = reader ?: return
-        val now = state.value.directory
-        if (now.loading || now.end) return
-        state.update { it.copy(directory = now.copy(loading = true, trouble = null)) }
-        viewModelScope.launch {
-            val answer = explore.directory(account, now.order, now.offset)
-            state.update { current ->
-                if (current.directory.order != now.order) return@update current
-                val page = (answer as? Answer.Got)?.value
-                current.copy(
-                    // an account that moved up while paging comes once: a key used twice crashes the list
-                    directory = current.directory.copy(
-                        accounts = (current.directory.accounts + page?.accounts.orEmpty()).distinctBy { it.id },
-                        offset = current.directory.offset + (page?.sent ?: 0),
-                        loading = false,
-                        end = page?.done == true,
-                        trouble = (answer as? Answer.Missed)?.error?.trouble,
-                    ),
-                )
-            }
-        }
+        load(DiscoverTab.Hashtags)
     }
 
     fun onDismiss(accountId: String) {
@@ -225,34 +210,51 @@ internal class ExploreViewModel @AssistedInject constructor(
 
     fun onFollowFailedShown() = state.update { it.copy(followFailed = false, memberFailed = null) }
 
-    private fun waiting(tab: ExploreTab): Boolean = when (tab) {
-        ExploreTab.Posts -> state.value.posts !is Load.Loaded
-        ExploreTab.Hashtags -> state.value.hashtags !is Load.Loaded
-        ExploreTab.News -> state.value.news !is Load.Loaded
-        ExploreTab.People -> state.value.people !is Load.Loaded
-        ExploreTab.Directory -> state.value.directory.accounts.isEmpty()
+    private fun waiting(tab: DiscoverTab): Boolean = when (tab) {
+        DiscoverTab.People -> state.value.people !is Load.Loaded
+        DiscoverTab.Packs -> state.value.packs !is Load.Loaded
+        DiscoverTab.Photos -> state.value.photos !is Load.Loaded
+        DiscoverTab.Videos -> state.value.videos !is Load.Loaded
+        DiscoverTab.Hashtags -> state.value.hashtags !is Load.Loaded
     }
 
-    private fun load(tab: ExploreTab) {
+    private fun load(tab: DiscoverTab) {
         val account = reader ?: return
-        if (tab == ExploreTab.Directory) return moreDirectory()
+        // the directory ends the people, a page of its own that pages on
+        if (tab == DiscoverTab.People && state.value.directory.accounts.isEmpty()) directory.more()
         viewModelScope.launch {
             when (tab) {
-                ExploreTab.Posts -> state.update { it.copy(posts = explore.posts(account).load()) }
-
-                ExploreTab.Hashtags -> {
-                    val period = state.value.period
-                    val answer = explore.hashtags(account, period).load()
-                    state.update { if (it.period == period) it.copy(hashtags = answer) else it }
+                DiscoverTab.People -> explore.people(account).load().let { people ->
+                    state.update { it.copy(people = people) }
                 }
 
-                ExploreTab.News -> state.update { it.copy(news = explore.links(account).load()) }
+                DiscoverTab.Packs -> explore.packs(account).load().let { packs ->
+                    state.update { it.copy(packs = packs) }
+                }
 
-                ExploreTab.People -> state.update { it.copy(people = explore.people(account).load()) }
+                DiscoverTab.Photos -> media.photos(account).load().let { found ->
+                    state.update { it.copy(photos = found) }
+                }
 
-                ExploreTab.Directory -> Unit
+                DiscoverTab.Videos -> media.videos(account).load().let { found ->
+                    state.update { it.copy(videos = found) }
+                }
+
+                DiscoverTab.Hashtags -> hashtags(account)
             }
         }
+    }
+
+    private suspend fun hashtags(account: SignedInAccount) = coroutineScope {
+        if (state.value.links.isEmpty()) {
+            launch {
+                val links = (explore.links(account) as? Answer.Got)?.value ?: return@launch
+                state.update { it.copy(links = links) }
+            }
+        }
+        val period = state.value.period
+        val answer = explore.hashtags(account, period).load()
+        state.update { if (it.period == period) it.copy(hashtags = answer) else it }
     }
 }
 

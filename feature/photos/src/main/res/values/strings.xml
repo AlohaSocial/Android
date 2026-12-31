@@ -49,28 +49,6 @@
     <string name="collections_change_failed">The collection could not be changed.</string>
     <!-- Shown in a collection without posts -->
     <string name="collection_empty">No posts in this collection yet.</string>
-    <!-- A post in a collection, read aloud: %s is who posted it -->
-    <string name="collection_post">Post by %s</string>
-    <!-- Read aloud for a post in a collection whose picture has no description -->
-    <string name="collection_post_no_alt">no description</string>
-    <!-- Read aloud for a post whose picture is marked sensitive and hidden behind its blur -->
-    <string name="collection_post_sensitive">marked sensitive</string>
-    <!-- What tapping a post in a collection does, read aloud -->
-    <string name="collection_open">open the post</string>
-    <!-- Takes a post out of a collection -->
-    <string name="collection_remove">Remove from collection</string>
-    <!-- Title of Photos' Explore, what is trending with pictures and who is popular -->
-    <string name="explore_title">Explore</string>
-    <!-- Heading of the pictures trending on the reader's server -->
-    <string name="explore_trending">Trending</string>
-    <!-- Heading of the pictures trending across the servers the reader's server knows -->
-    <string name="explore_network">Across the network</string>
-    <!-- Heading of the trending hashtags -->
-    <string name="explore_tags">Hashtags</string>
-    <!-- Heading of the popular accounts -->
-    <string name="photos_people">People</string>
-    <!-- Shown when nothing is trending -->
-    <string name="explore_empty">Nothing is trending right now.</string>
     <!-- Title of the screen that puts a post into a collection -->
     <string name="add_to_collection_title">Add to collection</string>
     <!-- Read aloud for a collection the post was just added to -->

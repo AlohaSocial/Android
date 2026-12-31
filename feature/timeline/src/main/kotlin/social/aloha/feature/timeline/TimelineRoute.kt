@@ -47,7 +47,6 @@ public fun TimelineRoute(
     feed: TimelineFeed,
     navigationIcon: @Composable () -> Unit = {},
     header: @Composable () -> Unit = {},
-    onSearch: (() -> Unit)? = null,
     toolbar: @Composable () -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
     onCatchUp: (() -> Unit)? = null,
@@ -123,8 +122,7 @@ public fun TimelineRoute(
         // on Home's pages the button is Home's own; the keyboard's new post is the page's
         onCompose = if (feed is TimelineFeed.Pinned) ({ nav.openComposer(null) }) else null,
         onCollections = if (feed.mode == FeedMode.Photos && state.hasCollections) ({ nav.openCollections() }) else null,
-        onExplore = if (feed.mode == FeedMode.Photos) ({ nav.openPhotoExplore() }) else null,
-        onSearch = onSearch,
+        onDiscover = if (feed.mode == FeedMode.Photos) ({ nav.openDiscoverPhotos() }) else null,
         toolbar = toolbar,
         header = header,
         onVideo = { nav.openVideoOf(it, items) },

@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * A top-level content destination. Each mode owns its timeline key and cache, its source selection,
- * its layout and gestures, and its Explore surface; modes are not filters over one list.
+ * and its layout and gestures; modes are not filters over one list.
  */
 @Serializable
 public enum class FeedMode {

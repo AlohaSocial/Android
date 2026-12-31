@@ -34,7 +34,6 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -116,8 +115,7 @@ internal fun TimelineScreen(
     showOptions: Boolean = true,
     onCompose: (() -> Unit)? = null,
     onCollections: (() -> Unit)? = null,
-    onExplore: (() -> Unit)? = null,
-    onSearch: (() -> Unit)? = null,
+    onDiscover: (() -> Unit)? = null,
     toolbar: @Composable () -> Unit = {},
     header: @Composable () -> Unit = {},
     onVideo: (String) -> Unit = {},
@@ -141,7 +139,7 @@ internal fun TimelineScreen(
                     title = { TopBarTitle(title, scrollToTop) },
                     scrollBehavior = behaviour,
                     navigationIcon = navigationIcon,
-                    actions = { BarButtons(state, actions, onSearch, toolbar, onCollections, onExplore, showOptions) },
+                    actions = { BarButtons(state, actions, toolbar, onCollections, onDiscover, showOptions) },
                 )
             }
         },
@@ -174,20 +172,18 @@ internal fun TimelineScreen(
     if (state.grid != true && state.watched == null) ListEffects(state, actions, listState)
 }
 
-/** The bar's buttons: search, what the feature adds, the photo grid's, and Home's ⋮. */
+/** The bar's buttons: what the app or the feature adds, the photo grid's, and Home's ⋮. */
 @Composable
 private fun BarButtons(
     state: TimelineUiState,
     actions: TimelineScreenActions,
-    onSearch: (() -> Unit)?,
     toolbar: @Composable () -> Unit,
     onCollections: (() -> Unit)?,
-    onExplore: (() -> Unit)?,
+    onDiscover: (() -> Unit)?,
     showOptions: Boolean,
 ) {
-    onSearch?.let { IconButton(onClick = it) { Icon(AlohaIcons.Search, stringResource(R.string.timeline_search)) } }
     toolbar()
-    PhotosButtons(state.grid, actions::onGrid, onCollections, onExplore)
+    PhotosButtons(state.grid, actions::onGrid, onCollections, onDiscover)
     if (showOptions) ShowOptions(state.showBoosts, state.showReplies, actions::onShowBoosts, actions::onShowReplies)
 }
 

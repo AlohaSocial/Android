@@ -90,8 +90,8 @@ public interface StatusNavigation {
     /** The reader's own collections. */
     public fun openCollections() {}
 
-    /** What is trending with pictures, and who, from Photos. */
-    public fun openPhotoExplore() {}
+    /** Discover, on its photos. */
+    public fun openDiscoverPhotos() {}
 
     /** Collection [collectionId], called [title]; the reader changes it when it is their [own]. */
     public fun openCollection(collectionId: String, title: String, own: Boolean) {}

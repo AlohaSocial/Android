@@ -39,7 +39,6 @@ class ConversationsScreenTest {
         onReadAll = { asked += "read-all" },
         onMore = {},
         onNew = { asked += "new" },
-        onBack = {},
     )
 
     private val state = ConversationsUiState(
@@ -58,7 +57,7 @@ class ConversationsScreenTest {
 
     @Test
     fun `a conversation opens, is removed after asking, and everything is marked read`() {
-        compose.setContent { AlohaTheme { ConversationsScreen(state, actions, {}, now = StatusSamples.NOW) } }
+        compose.setContent { AlohaTheme { ConversationsScreen(state, actions, {}, {}, now = StatusSamples.NOW) } }
         compose.onNodeWithText("Bob").performClick()
         compose.onNodeWithContentDescription("Remove conversation with Bob").performClick()
         compose.onNodeWithText("Remove").performClick()
@@ -69,14 +68,14 @@ class ConversationsScreenTest {
 
     @Test
     fun `a message behind a content warning shows only the warning`() {
-        compose.setContent { AlohaTheme { ConversationsScreen(state, actions, {}, now = StatusSamples.NOW) } }
+        compose.setContent { AlohaTheme { ConversationsScreen(state, actions, {}, {}, now = StatusSamples.NOW) } }
         compose.onNodeWithText("Spoilers for the finale").assertExists()
     }
 
     @Test
     fun conversations() {
         compose.enableAccessibilityChecks()
-        compose.setContent { AlohaTheme { ConversationsScreen(state, actions, {}, now = StatusSamples.NOW) } }
+        compose.setContent { AlohaTheme { ConversationsScreen(state, actions, {}, {}, now = StatusSamples.NOW) } }
         compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/conversations.png")
     }
@@ -85,7 +84,7 @@ class ConversationsScreenTest {
     @Config(fontScale = 2f)
     fun conversationsLargeFont() {
         compose.enableAccessibilityChecks()
-        compose.setContent { AlohaTheme { ConversationsScreen(state, actions, {}, now = StatusSamples.NOW) } }
+        compose.setContent { AlohaTheme { ConversationsScreen(state, actions, {}, {}, now = StatusSamples.NOW) } }
         compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/conversations-font200.png")
     }

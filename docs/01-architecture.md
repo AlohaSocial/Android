@@ -45,7 +45,7 @@ How the Android app is put together: its modules and the rules between them, the
 Four modules hold nothing but a `build.gradle.kts`: `:core:nextcloud`, `:core:platform`, `:feature:news` and `:feature:share`. They come from the first module plan and were never filled, because the code found a home elsewhere:
 
 - The Nextcloud connection is in `:core:data` (`core/data/.../nextcloud/NextcloudConnection.kt`) and its routes in `:core:network` (`NextcloudEndpoints.kt`).
-- News is a mode of `:feature:timeline` (`FeedMode.News`, mapped in `AlohaApp.kt`), and Explore's News tab is in `:feature:explore`.
+- News is a mode of `:feature:timeline` (`FeedMode.News`, mapped in `AlohaApp.kt`), and the trending links in Discover's Hashtags tab are in `:feature:explore`.
 - The share target, Direct Share and "Open in Aloha" are in `:app` (`SharedContent.kt`, `OutsideRequest.kt`, `AccountShortcuts.kt`).
 - `:core:platform` is the one library module with the product flavours applied. The first flavour-specific code went into `:app` instead (`app/src/gplay`), because a flavoured library cannot be used by the unflavoured feature modules without each of them choosing a flavour. `:app` depends on it.
 
@@ -92,9 +92,9 @@ Unidirectional. A repository in `:core:data` exposes a `Flow` over Room and Data
 
 ## Navigation
 
-Navigation 3 (`androidx.navigation3`) in `AlohaApp.kt`: one back stack of serializable keys from `:core:navigation` (`HomeKey`, the modes, `NotificationsKey`, `ProfileKey` at the top; some three dozen detail keys such as `ThreadKey`). Choosing a destination in the navigation clears the stack and pushes its key.
+Navigation 3 (`androidx.navigation3`) in `AlohaApp.kt`: one back stack of serializable keys from `:core:navigation` (`HomeKey`, the modes, `NotificationsKey`, `MessagesKey`, `DiscoverKey`, `ProfileKey` at the top; some three dozen detail keys such as `ThreadKey`). Choosing a destination in the navigation clears the stack and pushes its key. `Destinations.kt` says which destinations each window shows. Activities and Direct messages, which a bar leaves out, open over the feed they were tapped on, so back returns to it and the feed stays selected.
 
-- `NavigationSuiteScaffold` turns the destinations into a bar, rail or drawer by window size: the drawer from 1200 dp wide, below that Material's choice, but the bar where a window is too short for the rail to hold every destination, as it does not scroll.
+- `NavigationSuiteScaffold` turns the destinations into a bar, rail or drawer by window size: the drawer from 1200 dp wide, below that Material's choice, but where a window is too short for the rail, which does not scroll, to hold every destination, it holds a bar's five, and where not even those fit the bar takes its place.
 - `NavDisplay` uses the list-detail scene strategy from the Material 3 adaptive library: top-level screens are list panes, and threads, profiles, hashtags and settings sections are detail panes, so a wide window shows both side by side and a phone one at a time.
 - Each entry keeps its own saved state and `ViewModelStore`.
 

@@ -24,8 +24,10 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Collections
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Pause
@@ -45,7 +47,9 @@ import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.ContentCut
@@ -73,8 +77,10 @@ import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.HistoryToggleOff
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.HowToReg
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Interests
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lightbulb
@@ -149,6 +155,10 @@ public object AlohaIcons {
     public val AudioSelected: ImageVector = Icons.Filled.Headphones
     public val Notifications: ImageVector = Icons.Outlined.Notifications
     public val NotificationsSelected: ImageVector = Icons.Filled.Notifications
+    public val Messages: ImageVector = Icons.Outlined.Mail
+    public val MessagesSelected: ImageVector = Icons.Filled.Mail
+    public val Explore: ImageVector = Icons.Outlined.Explore
+    public val ExploreSelected: ImageVector = Icons.Filled.Explore
     public val Profile: ImageVector = Icons.Outlined.AccountCircle
     public val ProfileSelected: ImageVector = Icons.Filled.AccountCircle
 
@@ -206,8 +216,6 @@ public object AlohaIcons {
     /** A collection, Pixelfed's collection of posts with pictures. */
     public val Collection: ImageVector = Icons.Outlined.PhotoAlbum
 
-    /** What is trending, and who is popular. */
-    public val Explore: ImageVector = Icons.Outlined.Explore
     public val Sensitive: ImageVector = Icons.Outlined.VisibilityOff
 
     /** A post holding more than one picture, on its square in a grid. */
@@ -248,6 +256,10 @@ public object AlohaIcons {
     public val ArrowDownward: ImageVector = Icons.Filled.ArrowDownward
     public val Timeline: ImageVector = Icons.Outlined.ViewAgenda
     public val AddAccount: ImageVector = Icons.Outlined.PersonAdd
+    public val FollowRequests: ImageVector = Icons.Outlined.HowToReg
+    public val Announcements: ImageVector = Icons.Outlined.Campaign
+    public val Blocked: ImageVector = Icons.Outlined.Block
+    public val Interests: ImageVector = Icons.Outlined.Interests
     public val SignOut: ImageVector = Icons.AutoMirrored.Outlined.Logout
 
     // writing a post

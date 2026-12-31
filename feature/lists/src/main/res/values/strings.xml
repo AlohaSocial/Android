@@ -5,7 +5,7 @@
 -->
 <resources>
     <!-- Title of the reader's lists -->
-    <string name="lists_title">Lists</string>
+    <string name="lists_title">Your lists</string>
     <!-- Makes a new list -->
     <string name="lists_new">New list</string>
     <!-- The reader has no lists -->

@@ -87,7 +87,7 @@ private fun Shell(
         if (current.needsReauth) ReauthBanner(current.handle, onSignInAgain = viewModel::signInAgain)
         val pending by viewModel.pendingLink.collectAsStateWithLifecycle()
         val destination by viewModel.pendingDestination.collectAsStateWithLifecycle()
-        val unread by viewModel.unreadNotifications.collectAsStateWithLifecycle()
+        val unread by viewModel.waiting.collectAsStateWithLifecycle()
         val modes by viewModel.modes.collectAsStateWithLifecycle()
         val sharing by viewModel.pendingShare.collectAsStateWithLifecycle()
         val switcher by viewModel.switcher.collectAsStateWithLifecycle()
@@ -109,7 +109,7 @@ private fun Shell(
                 // only the shell of the account it belongs to takes it, not the one switched away from
                 pendingDestination = destination?.takeIf { it.first == current.accountId }?.second,
                 onPendingDestinationTaken = viewModel::destinationHandled,
-                unreadNotifications = unread,
+                unread = unread,
                 resolveLink = viewModel::destination,
                 accountButton = { links -> AccountSwitcher(viewModel, links) },
                 modes = modes,

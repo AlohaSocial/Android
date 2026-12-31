@@ -402,10 +402,10 @@
         <item quantity="one">%d new account</item>
         <item quantity="other">%d new accounts</item>
     </plurals>
-    <!-- Reading setting: what is trending shows in Explore -->
+    <!-- Reading setting: what is trending shows in Discover -->
     <string name="reading_trends">Trends</string>
     <!-- Explains that setting -->
-    <string name="reading_trends_summary">Trending posts, hashtags and news in Explore</string>
+    <string name="reading_trends_summary">Trending posts, photos, videos, hashtags and links in Discover</string>
     <!-- Settings section for the on-device features: alt text drafts, rewriting, summaries -->
     <string name="settings_intelligence_title">Intelligence</string>
     <!-- Intelligence settings: the line above the switches -->

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -53,31 +54,33 @@ import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.designsystem.AlohaSpacing
 import social.aloha.core.html.StatusHtmlParser
 import social.aloha.core.model.Conversation
-import social.aloha.core.navigation.ConversationsKey
 import social.aloha.core.ui.Avatar
 import social.aloha.core.ui.EmptyState
 import social.aloha.core.ui.PostTime
 import social.aloha.core.ui.Skeleton
+import social.aloha.core.ui.TopBarTitle
 import social.aloha.core.ui.openInBrowser
+import social.aloha.core.ui.rememberTopScroll
 
 /**
- * The reader's direct conversations: who with, the last message, and whether it is unread. One opens
- * the thread of its last message; a new one starts with someone chosen in [onNew].
+ * [readerId]'s direct conversations: who with, the last message, and whether it is unread. One opens the
+ * thread of its last message; a new one starts with someone chosen in [onNew]. [navigationIcon] is the account
+ * button where this is a destination of the navigation, and the way back where it lies over a feed.
  */
 @Composable
 public fun ConversationsRoute(
-    key: ConversationsKey,
+    readerId: String,
     onThread: (statusId: String) -> Unit,
     onNew: () -> Unit,
-    onBack: () -> Unit,
+    navigationIcon: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val viewModel = hiltViewModel<ConversationsViewModel, ConversationsViewModel.Factory>(key = key.toString()) {
-        it.create(key.readerId)
+    val viewModel = hiltViewModel<ConversationsViewModel, ConversationsViewModel.Factory>(key = readerId) {
+        it.create(readerId)
     }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val calls = hiltViewModel<TalkCallViewModel, TalkCallViewModel.Factory>(key = "talk:$key") {
-        it.create(key.readerId)
+    val calls = hiltViewModel<TalkCallViewModel, TalkCallViewModel.Factory>(key = "talk:$readerId") {
+        it.create(readerId)
     }
     val call by calls.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -104,10 +107,9 @@ public fun ConversationsRoute(
             onReadAll = viewModel::onReadAll,
             onMore = viewModel::onMore,
             onNew = onNew,
-            onBack = onBack,
         )
     }
-    ConversationsScreen(state, actions, viewModel::onChangeFailureShown, modifier, call = call)
+    ConversationsScreen(state, actions, viewModel::onChangeFailureShown, navigationIcon, modifier, call = call)
 }
 
 /** The call's web link, which Talk's app takes where installed; not the in-app browser, as a call needs the camera. */
@@ -128,7 +130,6 @@ internal class ConversationsActions(
     val onReadAll: () -> Unit,
     val onMore: () -> Unit,
     val onNew: () -> Unit,
-    val onBack: () -> Unit,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -137,11 +138,14 @@ internal fun ConversationsScreen(
     state: ConversationsUiState,
     actions: ConversationsActions,
     onChangeFailureShown: () -> Unit,
+    navigationIcon: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     now: Instant = remember { Instant.now() },
     call: TalkCallUiState = TalkCallUiState(),
 ) {
     val title = stringResource(R.string.conversations_title)
+    val list = rememberLazyListState()
+    val scrollToTop = rememberTopScroll(list)
     val snackbars = remember { SnackbarHostState() }
     val refused = stringResource(R.string.conversations_change_failed)
     LaunchedEffect(state.changeFailed) {
@@ -157,12 +161,8 @@ internal fun ConversationsScreen(
         modifier = modifier.semantics { paneTitle = title },
         topBar = {
             TopAppBar(
-                title = { Text(title) },
-                navigationIcon = {
-                    IconButton(onClick = actions.onBack) {
-                        Icon(AlohaIcons.Back, stringResource(R.string.conversations_back))
-                    }
-                },
+                title = { TopBarTitle(title, scrollToTop) },
+                navigationIcon = navigationIcon,
                 actions = {
                     if (state.conversations.any { it.unread }) {
                         IconButton(onClick = actions.onReadAll) {
@@ -189,7 +189,7 @@ internal fun ConversationsScreen(
                     stringResource(if (state.failed) R.string.conversations_failed else R.string.conversations_none),
                 )
 
-                else -> LazyColumn(Modifier.fillMaxSize()) {
+                else -> LazyColumn(Modifier.fillMaxSize(), list) {
                     items(state.conversations, key = { it.id }) { conversation ->
                         val onCall = { calling = conversation.id }.takeIf { call.available && !call.calling }
                         ConversationRow(conversation, now, actions.onOpen, onCall) { deleting = conversation.id }

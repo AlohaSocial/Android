@@ -4,10 +4,15 @@
 package social.aloha.android
 
 import android.app.Application
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -21,6 +26,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import social.aloha.core.designsystem.AlohaIcons
 import social.aloha.core.designsystem.AlohaTheme
 import social.aloha.core.designsystem.ThemeMode
 import social.aloha.core.designsystem.ThemeSettings
@@ -63,22 +69,37 @@ class AppShellScreenshotTest {
     fun shellOnPhoneShortsSelected() = capture("shell-phone-shorts", select = "Shorts")
 
     /** The sheet is a window of its own, which only a capture of the whole screen includes. */
-    @OptIn(ExperimentalRoborazziApi::class)
     @Test
     @Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)
-    fun accounts() {
+    fun accounts() = captureAccounts("shell-accounts", ThemeMode.Light)
+
+    @Test
+    @Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)
+    fun accountsDark() = captureAccounts("shell-accounts-dark", ThemeMode.Dark)
+
+    @OptIn(ExperimentalRoborazziApi::class)
+    private fun captureAccounts(name: String, mode: ThemeMode) {
         val accounts = listOf(
-            SwitcherAccount("a", "Alice Example", "@alice@cloud.example", null, active = true, needsReauth = false),
+            SwitcherAccount(
+                "a",
+                "Alice Example",
+                "@alice@cloud.example",
+                null,
+                active = true,
+                needsReauth = false,
+                nextcloudSocial = true,
+                collections = true,
+            ),
             SwitcherAccount("b", "Alice at work", "@alice@mastodon.example", null, active = false, needsReauth = true),
         )
         compose.enableAccessibilityChecks()
         compose.setContent {
-            AlohaTheme(ThemeSettings(mode = ThemeMode.Light)) {
+            AlohaTheme(ThemeSettings(mode = mode)) {
                 AccountSheet(accounts, {}, AccountLinks(), {}, {}, {}, focus = false, onFocus = {})
             }
         }
         compose.waitForIdle()
-        captureScreenRoboImage("src/test/screenshots/shell-accounts.png")
+        captureScreenRoboImage("src/test/screenshots/$name.png")
     }
 
     @Test
@@ -94,16 +115,54 @@ class AppShellScreenshotTest {
         org.junit.Assert.assertEquals(2, asked)
     }
 
+    @Test
+    @Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)
+    fun `Activities and Direct messages say how much is unread, from each feed of a phone`() {
+        shell()
+        compose.onNodeWithContentDescription("Activities, 3 unread").assertExists()
+        compose.onNodeWithContentDescription("Direct messages, 1 unread").assertExists()
+        compose.onNodeWithText("Videos").performClick()
+        compose.onNodeWithContentDescription("Activities, 3 unread").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = RobolectricDeviceQualifiers.MediumTablet)
+    fun `a rail has them itself, so the feeds do not repeat them`() {
+        shell()
+        compose.onNodeWithText("Activities").assertExists()
+        compose.onNodeWithText("Direct messages").assertExists()
+        compose.onNodeWithContentDescription("Activities, 3 unread").assertDoesNotExist()
+    }
+
+    private fun shell(mode: ThemeMode = ThemeMode.Light) = compose.setContent {
+        AlohaTheme(ThemeSettings(mode = mode)) {
+            AlohaApp(
+                "a",
+                "1",
+                unread = Unread(notifications = 3, messages = 1),
+                accountButton = { Icon(AlohaIcons.Profile, contentDescription = null) },
+                timeline = { feed, _, links, button -> Feed(feed.label(), button, links.inbox) },
+                nowPlaying = {},
+            )
+        }
+    }
+
     private fun capture(name: String, mode: ThemeMode = ThemeMode.Light, select: String? = null) {
         compose.enableAccessibilityChecks()
-        compose.setContent {
-            AlohaTheme(ThemeSettings(mode = mode)) {
-                AlohaApp("a", "1", timeline = { feed, _, _, _ -> Placeholder(feed.label()) }, nowPlaying = {})
-            }
-        }
+        shell(mode)
         select?.let { compose.onNodeWithText(it).performClick() }
         compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
+    }
+}
+
+/** The stand-in for a timeline: its bar with the account button and what the shell puts at the top right. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Feed(name: String, accountButton: @Composable () -> Unit, inbox: @Composable () -> Unit) {
+    Column {
+        TopAppBar(title = {}, navigationIcon = accountButton, actions = { inbox() })
+        Placeholder(name)
     }
 }
 

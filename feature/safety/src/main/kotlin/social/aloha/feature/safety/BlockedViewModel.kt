@@ -22,7 +22,7 @@ import social.aloha.core.data.safety.Blocking
 import social.aloha.core.model.Account
 import social.aloha.core.model.SignedInAccount
 
-/** Someone blocked or muted, as a row shows them. */
+/** Someone blocked, muted or asking to follow, as a row shows them. */
 @Immutable
 internal data class Kept(val id: String, val name: String, val handle: String, val avatarUrl: String?)
 
@@ -118,10 +118,10 @@ internal class BlockedViewModel @AssistedInject constructor(
             }
         }
     }
-
-    private fun kept(account: Account) =
-        Kept(account.id, account.bestDisplayName, account.qualifiedHandle, account.smallAvatar)
 }
+
+internal fun kept(account: Account): Kept =
+    Kept(account.id, account.bestDisplayName, account.qualifiedHandle, account.smallAvatar)
 
 /** One of the three lists, to take a row out of and put it back in. */
 private class Rows<T>(val get: (BlockedState) -> List<T>?, val put: (BlockedState, List<T>?) -> BlockedState)
@@ -131,5 +131,5 @@ private val MUTED = Rows({ it.muted }, { state, list -> state.copy(muted = list)
 private val SERVERS = Rows({ it.servers }, { state, list -> state.copy(servers = list) })
 
 /** [row] back at [at], unless it is there again already. */
-private fun <T> List<T>.putBack(row: T, at: Int): List<T> =
+internal fun <T> List<T>.putBack(row: T, at: Int): List<T> =
     if (row in this) this else toMutableList().apply { add(at.coerceIn(0, size), row) }

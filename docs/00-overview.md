@@ -101,8 +101,8 @@ Full treatment in [06-media-modes.md](06-media-modes.md).
   report, lists membership, featured tags, endorsements, account notes.
 - Notifications: v2 grouped where available, v1 otherwise, policy and requests
   inbox, markers, unread counts.
-- Search and Explore: accounts, hashtags, statuses, trends (tags/statuses/links),
-  suggestions, directory.
+- Search and Discover: people, hashtags, posts, trends (photos, videos, hashtags,
+  links, posts), suggestions, starter packs, directory.
 - Composer: text with autocomplete, content warnings, visibility, language,
   replies, threads, polls, media with alt text, video and short-video capture
   and upload, drafts, scheduled posts.

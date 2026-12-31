@@ -28,15 +28,11 @@ import social.aloha.core.network.endpoints.DiscoveryEndpoints
 import social.aloha.core.network.endpoints.SearchEndpoints
 
 /**
- * Who to follow: those the server suggests, the starter packs that follow many at once, and those
- * popular here. Each comes from a route of its own, and one a server does not serve is left empty.
+ * Who to follow: those the server suggests and those popular here. Each comes from a route of its own, and
+ * one a server does not serve is left empty.
  */
-public data class People(
-    val suggestions: List<Suggestion> = emptyList(),
-    val packs: List<StarterPack> = emptyList(),
-    val popular: List<Account> = emptyList(),
-) {
-    val isEmpty: Boolean get() = suggestions.isEmpty() && packs.isEmpty() && popular.isEmpty()
+public data class People(val suggestions: List<Suggestion> = emptyList(), val popular: List<Account> = emptyList()) {
+    val isEmpty: Boolean get() = suggestions.isEmpty() && popular.isEmpty()
 }
 
 /** A page of the directory: [accounts] as read, [sent] as many as the server sent, and whether it was the last. */
@@ -66,10 +62,9 @@ public class Explore @Inject constructor(private val clients: ClientFactory, pri
     /** Who to follow; the answer of the first route that failed when all of them did. */
     public suspend fun people(reader: SignedInAccount): Answer<People> = coroutineScope {
         val suggestions = async { clients.answer(reader, SearchEndpoints.suggestions()) }
-        val packs = async { clients.answer(reader, DiscoveryEndpoints.starterPacks()) }
         val popular = async { clients.answer(reader, DiscoveryEndpoints.popularAccounts()) }
-        val answers = listOf(suggestions.await(), packs.await(), popular.await())
-        val people = People(suggestions.await().orEmpty(), packs.await().orEmpty(), popular.await().orEmpty())
+        val answers = listOf(suggestions.await(), popular.await())
+        val people = People(suggestions.await().orEmpty(), popular.await().orEmpty())
         val failed = answers.filterIsInstance<Answer.Missed>()
         if (people.isEmpty && failed.size == answers.size) failed.first() else Answer.Got(people)
     }
@@ -101,6 +96,10 @@ public class Explore @Inject constructor(private val clients: ClientFactory, pri
     /** Stops suggesting [accountId]. */
     public suspend fun dismiss(reader: SignedInAccount, accountId: String): Answer<Unit> =
         clients.answer(reader, SearchEndpoints.dismissSuggestion(accountId))
+
+    /** The starter packs the server offers, sets of accounts followed at once. */
+    public suspend fun packs(reader: SignedInAccount): Answer<List<StarterPack>> =
+        clients.answer(reader, DiscoveryEndpoints.starterPacks())
 
     /**
      * The starter pack [slug] with its members as the server holds them. Nobody is fetched from another

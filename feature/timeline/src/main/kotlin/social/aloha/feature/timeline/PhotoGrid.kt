@@ -18,13 +18,19 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -146,23 +152,38 @@ private fun Cell(row: StatusRowUi, onOpen: () -> Unit) {
 }
 
 /**
- * Photos' own toolbar buttons, each where it applies: Explore, the reader's collections, and the switch
- * between grid and feed ([grid] is null for a timeline that is always a list).
+ * Photos' own toolbar buttons, each where it applies: the switch between grid and feed ([grid] is null for
+ * a timeline that is always a list), and a menu with Discover's photos and the reader's collections.
  */
 @Composable
 internal fun PhotosButtons(
     grid: Boolean?,
     onGrid: (Boolean) -> Unit,
     onCollections: (() -> Unit)?,
-    onExplore: (() -> Unit)?,
+    onDiscover: (() -> Unit)?,
 ) {
-    onExplore?.let {
-        IconButton(onClick = it) { Icon(AlohaIcons.Explore, stringResource(R.string.photos_explore)) }
-    }
-    onCollections?.let {
-        IconButton(onClick = it) { Icon(AlohaIcons.Collection, stringResource(R.string.photos_collections)) }
-    }
     grid?.let { LayoutToggle(it, onGrid) }
+    val entries = listOfNotNull(
+        onDiscover?.let { Triple(R.string.photos_discover, AlohaIcons.Explore, it) },
+        onCollections?.let { Triple(R.string.photos_collections, AlohaIcons.Collection, it) },
+    )
+    if (entries.isEmpty()) return
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) { Icon(AlohaIcons.More, stringResource(R.string.photos_more)) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            entries.forEach { (label, icon, go) ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(label)) },
+                    leadingIcon = { Icon(icon, contentDescription = null) },
+                    onClick = {
+                        open = false
+                        go()
+                    },
+                )
+            }
+        }
+    }
 }
 
 /** Switches Photos between its grid and its feed, naming what a tap switches to. */

@@ -31,7 +31,7 @@ internal data class PackSheet(
 )
 
 /**
- * Explore's starter packs, as [reader]: one opened in its sheet with its members and whom of them the
+ * Discover's starter packs, as [reader]: one opened in its sheet with its members and whom of them the
  * reader follows, a member followed on their own, and a pack followed whole, from its sheet or its row.
  */
 internal class PackSheets(

@@ -4,14 +4,19 @@
 package social.aloha.feature.search
 
 import android.app.Application
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
+import kotlinx.coroutines.flow.MutableSharedFlow
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -24,6 +29,7 @@ import social.aloha.core.html.RichTextCache
 import social.aloha.core.model.Tag
 import social.aloha.core.testing.StatusSamples
 import social.aloha.core.testing.checkAccessibility
+import social.aloha.core.ui.LocalReselections
 import social.aloha.core.ui.RichLinkTarget
 import social.aloha.core.ui.RichTextColors
 import social.aloha.core.ui.StatusActions
@@ -137,4 +143,58 @@ class SearchScreenTest {
         }
         compose.onRoot().captureRoboImage("src/test/screenshots/search-recent.png")
     }
+
+    private val place = SearchPlace(
+        rests = true,
+        accountButton = { Text("Account") },
+        trending = { recent ->
+            Column {
+                recent()
+                Text("Trending posts")
+            }
+        },
+        discover = { Text("Tabs") },
+    )
+
+    @Test
+    fun `Discover rests on its tabs, and an empty field shows the recent searches and what trends`() {
+        compose.setContent {
+            AlohaTheme { SearchScreen(SearchUiState(recent = listOf("surf")), actions, rows, place = place) }
+        }
+        compose.onNodeWithText("Account").assertExists()
+        compose.onNodeWithText("Tabs").assertExists()
+        compose.onNodeWithText("Recent").assertDoesNotExist()
+        compose.onNodeWithText(HINT).performClick()
+        compose.onNodeWithText("Tabs").assertDoesNotExist()
+        compose.onNodeWithText("Recent").assertExists()
+        compose.onNodeWithText("Trending posts").assertExists()
+        // back leaves the search for the tabs, not the destination
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText("Tabs").assertExists()
+        assertEquals(listOf("query:"), asked)
+    }
+
+    @Test
+    fun `Discover tapped again leaves the search for the tabs`() {
+        val reselections = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+        compose.setContent {
+            CompositionLocalProvider(LocalReselections provides reselections) {
+                AlohaTheme { SearchScreen(SearchUiState(), actions, rows, place = place) }
+            }
+        }
+        compose.onNodeWithText(HINT).performClick()
+        compose.onNodeWithText("Tabs").assertDoesNotExist()
+        reselections.tryEmit(Unit)
+        compose.waitForIdle()
+        compose.onNodeWithText("Tabs").assertExists()
+    }
+
+    @Test
+    fun `search over another screen starts in the field, and back leaves it`() {
+        compose.setContent { AlohaTheme { SearchScreen(SearchUiState(), actions, rows) } }
+        compose.onNodeWithContentDescription("Back").performClick()
+        assertEquals(listOf("back"), asked)
+    }
 }
+
+private const val HINT = "Search, or paste an address"
