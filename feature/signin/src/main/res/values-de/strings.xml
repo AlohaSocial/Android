@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Aloha Social contributors
+  ~ SPDX-License-Identifier: MIT
+-->
+<!-- What each text is for stands above it in values/strings.xml. -->
+<resources>
+    <string name="signin_title">Konto hinzufügen</string>
+    <string name="signin_cancel">Abbrechen</string>
+    <string name="signin_server_label">Dein Server</string>
+    <string name="signin_server_supporting">Eine Nextcloud mit Aloha Social oder ein beliebiger Mastodon-Server</string>
+    <string name="signin_server_invalid">Das sieht nicht nach einer Serveradresse aus. Versuche etwas wie cloud.example.com.</string>
+    <string name="signin_server_not_secure">Aloha Social verbindet sich nur über eine sichere Verbindung (https://), und diese Adresse benutzt keine.</string>
+    <string name="signin_continue">Weiter</string>
+    <string name="signin_probing">Dein Server wird gesucht …</string>
+    <string name="signin_rules">Regeln des Servers</string>
+    <plurals name="signin_user_count">
+        <item quantity="one">%s Person</item>
+        <item quantity="other">%s Personen</item>
+    </plurals>
+    <string name="signin_aloha_social">Aloha Social</string>
+    <string name="signin_sign_in">Anmelden</string>
+    <string name="signin_create_account">Konto erstellen</string>
+    <string name="signin_approval">Neue Konten werden zuerst von der Administration freigegeben.</string>
+    <string name="signin_approval_then_email">Neue Konten werden zuerst von der Administration freigegeben. Der Knopf „Anmelden“ in der Willkommens-E-Mail schließt dann die Anmeldung hier ab.</string>
+    <string name="signin_other_server">Anderen Server verwenden</string>
+    <string name="signin_waiting">Warten auf deinen Server …</string>
+    <string name="signin_waiting_detail">Schließe die Anmeldung im Browser ab, dann kommst du direkt hierher zurück.</string>
+    <string name="signin_open_browser_again">Browser erneut öffnen</string>
+    <string name="signin_finishing">Dein Konto wird eingerichtet …</string>
+    <string name="signin_failure_nothing_answered">Dort wurde keine Mastodon-API gefunden. Wenn das eine Nextcloud ist, muss ihre Administration vielleicht noch die Webserver-Regeln hinzufügen.</string>
+    <string name="signin_failure_refused">Die Anmeldung wurde abgelehnt: %s</string>
+    <string name="signin_failure_refused_no_reason">Die Anmeldung wurde abgelehnt.</string>
+    <string name="signin_failure_offline">Dein Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es noch einmal.</string>
+    <string name="signin_failure_server">Dein Server hatte ein Problem: %s</string>
+    <string name="signin_failure_server_no_detail">Dein Server hatte ein Problem. Versuche es gleich noch einmal.</string>
+    <string name="signin_attempted">Was versucht wurde</string>
+    <string name="signin_attempt_discovery">vom Server genannt</string>
+    <string name="signin_attempt_domain_root">die Hauptadresse der Domain</string>
+    <string name="signin_attempt_app_path">Aloha Social ohne die Webserver-Regeln</string>
+    <string name="signin_attempt_pretty_app_path">Aloha Social mit kurzen URLs</string>
+    <string name="signin_attempt_typed_path">die Adresse, die du eingegeben hast</string>
+    <string name="signin_attempt_typed_app_path">Aloha Social in diesem Ordner</string>
+    <string name="signin_attempt_manual">die API-Adresse, die du eingegeben hast</string>
+    <string name="signin_try_again">Erneut versuchen</string>
+    <string name="signin_copy_instructions">Anleitung für deine Administration kopieren</string>
+    <string name="signin_copied">Anleitung kopiert</string>
+    <string name="signin_admin_instructions">Die App Aloha Social konnte die Mastodon-Client-API von Aloha Social auf %1$s nicht finden. Mastodon-Apps erwarten sie direkt unter der Domain (/api/v1/…), wofür Nextcloud die Webserver-Regeln braucht, die mit Aloha Social kommen. Die Regeln für Apache und nginx, mit Hinweisen zu Proxys und zum Authorization-Header, stehen hier: %2$s</string>
+    <string name="signin_advanced">Erweitert</string>
+    <string name="signin_expanded">Ausgeklappt</string>
+    <string name="signin_collapsed">Eingeklappt</string>
+    <string name="signin_client_certificate">Client-Zertifikat verwenden</string>
+    <string name="signin_client_certificate_chosen">Client-Zertifikat: %s</string>
+    <string name="signin_api_address_label">API-Adresse</string>
+    <string name="signin_use_api_address">Diese Adresse verwenden</string>
+    <string name="signin_certificate_title">Dem Zertifikat dieses Servers wird nicht vertraut</string>
+    <string name="signin_certificate_detail">%s hat ein Zertifikat vorgelegt, dem dein Telefon nicht vertraut. Vertraue ihm nur, wenn du weißt, dass dieser Server ein eigenes Zertifikat verwendet, und der Fingerabdruck unten mit dem übereinstimmt, den dir seine Administration genannt hat.</string>
+    <string name="signin_certificate_subject">Ausgestellt für</string>
+    <string name="signin_certificate_issuer">Ausgestellt von</string>
+    <string name="signin_certificate_valid_until">Gültig bis</string>
+    <string name="signin_certificate_fingerprint">SHA-256-Fingerabdruck</string>
+    <string name="signin_certificate_trust">Für diesen Server vertrauen</string>
+    <string name="signin_certificate_cancel">Nicht vertrauen</string>
+    <string name="terms_title">Bevor du anfängst</string>
+    <string name="terms_accept">Zustimmen und weiter</string>
+    <string name="terms_decline">Ablehnen</string>
+    <string name="welcome_subtitle">Texte, Fotos, Videos und Shorts aus dem ganzen Fediverse, in einer App.</string>
+    <string name="welcome_fediverse_title">Was ist das Fediverse?</string>
+    <string name="welcome_fediverse_body">Viele unabhängige Server, betrieben von Menschen und Organisationen, die miteinander reden. Dein Konto liegt auf einem davon, und du folgst Leuten auf allen anderen.</string>
+    <string name="welcome_nextcloud">Aloha Social bringt einen solchen Server in eine Nextcloud. Wenn deine ihn hat, meldest du dich mit deinem Nextcloud-Konto an; wenn nicht, kann ihre Administration ihn hinzufügen.</string>
+    <string name="welcome_add_account">Konto hinzufügen</string>
+    <string name="welcome_find_server">Noch kein Konto? Finde einen Server</string>
+    <string name="welcome_footnote">Funktioniert mit Aloha Social, Mastodon und allem anderen, das die Mastodon-API spricht.</string>
+    <string name="signin_preview_loading">%1$s wird nachgeschlagen …</string>
+    <string name="signin_languages">Sprachen: %1$s</string>
+    <string name="signin_invite">Du hast eine Einladung zu %1$s kopiert.</string>
+    <string name="signin_invite_use">Einladung öffnen</string>
+    <string name="signin_invite_dismiss">Nicht jetzt</string>
+</resources>
