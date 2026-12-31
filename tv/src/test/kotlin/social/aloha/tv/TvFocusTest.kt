@@ -38,6 +38,7 @@ import social.aloha.tv.home.HomeLinks
 import social.aloha.tv.home.HomeScreen
 import social.aloha.tv.signin.TvSignInScreen
 import social.aloha.tv.signin.TvSignInState
+import social.aloha.tv.signin.TvWelcomeScreen
 import social.aloha.tv.watch.ReportReason
 import social.aloha.tv.watch.ShortsScreen
 import social.aloha.tv.watch.WatchScreen
@@ -163,5 +164,23 @@ class TvFocusTest {
         focused("Sign in")
         press(Key.DirectionRight)
         focused("Use another server")
+    }
+
+    @Test
+    fun `the first screen's three choices are reached by the D-pad, and a page for the phone leads back`() {
+        var signIn = 0
+        show { TvWelcomeScreen(onSignIn = { signIn++ }) }
+        focused("I have an account")
+        press(Key.DirectionCenter)
+        assertEquals(1, signIn)
+        press(Key.DirectionDown)
+        focused("Find a server with free accounts")
+        press(Key.DirectionDown)
+        focused("Run your own server")
+        press(Key.DirectionCenter)
+        compose.onNode(hasContentDescription("QR code of https://aloha.social/docs/admin/")).assertExists()
+        focused("Back")
+        press(Key.DirectionCenter)
+        focused("I have an account")
     }
 }

@@ -19,14 +19,15 @@ appId: social.aloha.android
           commands:
             - tapOn: "Wait"
       - extendedWaitUntil:
-          visible: "Before you start"
+          visible: "A calmer and better social network"
           timeout: 20000
+- tapOn: "I have an account.*"
+- assertVisible: "Before you start"
 # below the terms on a small screen
 - scrollUntilVisible:
     element: "Agree and continue"
 - tapOn: "Agree and continue"
-- tapOn: "Add your account"
-- assertVisible: "Add account"
+- assertVisible: "Sign in to your server"
 - stopApp
 - launchApp
 - retry:
@@ -38,6 +39,8 @@ appId: social.aloha.android
           commands:
             - tapOn: "Wait"
       - extendedWaitUntil:
-          visible: "Add your account"
+          visible: "A calmer and better social network"
           timeout: 20000
+- tapOn: "I have an account.*"
+- assertVisible: "Sign in to your server"
 - assertNotVisible: "Before you start"

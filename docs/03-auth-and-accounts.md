@@ -43,6 +43,15 @@ The server card offers Create an account under Sign in while the instance says i
 - With `approval_required` the card says an administrator approves new accounts first and that Log in in the welcome email finishes the sign-in. The attempt stays in the vault until a callback for it arrives or the person picks another server; closing the tab clears nothing, so the email's Log in, days later, still finishes it.
 - Elsewhere the page the server names opens in the browser without `return`, and the person signs in afterwards.
 
+### Finding a server
+
+Find a server with free accounts on the first screen, and Don't have an account yet? under the address, open `FindServerScreen`: the servers of the Aloha Directory (`https://directory.aloha.social`) that have free accounts. The directory's address and its offline root key are built in; no server's is.
+
+- `ServerDirectory` (`core/network`) reads `lists/v1/keys.json` and `lists/v1/servers.json`, signed as the directory's `docs/lists.md` says: the root key signs the keys, a key signs the servers, and the Ed25519 signature is checked over the payload's exact bytes before they are read (`Ed25519`, on `BigInteger`, because Android's own arrived after API 26). The signed files are kept in the cache and checked again on every use; an older `serial` never replaces a newer one, and offline a list serves until it is 90 days old. An entry the app cannot read is left out.
+- The list is asked for only when someone opens this screen, and the request carries nothing about them. Servers come in the directory's order: those that speak the person's language first, featured ones before the rest, then by chance in the measure of their weights, doubled for the person's own country (`DirectoryList.offer`). The order is worked out on the device.
+- A server's page shows its country, languages, who runs it, contact, the terms of a free account, its rules and its terms and privacy pages. The contact, today's rules and whether the sign-up is open come from the server's own `/api/v2/instance`, asked when the page opens.
+- Create an account here finds the server and opens its sign-up as below, without a stop at its card; a server that has closed since says so. All of it is other people's text, shown as plain text, and the pages open in the browser only when tapped.
+
 ### The admin scopes
 
 Sign-in never asks for `admin:read admin:write`, so nobody who cannot moderate sees moderation permissions on the consent page. Whether an account may moderate comes from the `role` in `verify_credentials`. When the moderation console's first call answers 403 for lack of the scope, the console offers to allow moderation: a second authorisation of the same account with the admin scopes added (`SignInCoordinator.beginModeration`). A server refuses an authorisation for more than the app registered with, so the app first registers again with the admin scopes when the stored registration lacks them. Each account keeps the client its token was issued to, so signing out still revokes the token with the right client. The console itself is described in [11-safety-privacy-appstore.md](11-safety-privacy-appstore.md) §7.

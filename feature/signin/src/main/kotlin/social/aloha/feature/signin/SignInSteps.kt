@@ -126,8 +126,13 @@ internal fun InstanceFacts(card: InstanceCard) {
 }
 
 @Composable
-internal fun WaitingForBrowser(actions: SignInActions) {
-    StatusMessage(stringResource(R.string.signin_waiting), stringResource(R.string.signin_waiting_detail))
+internal fun WaitingForBrowser(state: SignInUiState, actions: SignInActions) {
+    StatusMessage(
+        stringResource(R.string.signin_waiting),
+        stringResource(
+            if (state.creatingAccount) R.string.signin_waiting_new_account else R.string.signin_waiting_detail,
+        ),
+    )
     OutlinedButton(onClick = actions::onOpenBrowserAgain, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.signin_open_browser_again))
     }
@@ -184,6 +189,7 @@ internal fun FailureContent(state: SignInUiState, failure: SignInFailure, action
 private fun failureMessage(failure: SignInFailure): String = when (failure) {
     is SignInFailure.NothingAnswered -> stringResource(R.string.signin_failure_nothing_answered)
     is SignInFailure.Problem -> problemMessage(failure.problem)
+    is SignInFailure.SignUpClosed -> stringResource(R.string.signin_failure_sign_up_closed, failure.server)
 }
 
 @Composable

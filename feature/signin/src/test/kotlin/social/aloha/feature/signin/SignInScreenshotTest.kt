@@ -120,6 +120,12 @@ class SignInScreenshotTest {
     fun waitingForBrowser() = capture("signin-waiting", SignInUiState(step = SignInStep.WaitingForBrowser))
 
     @Test
+    fun waitingForNewAccount() = capture(
+        "signin-waiting-new-account",
+        SignInUiState(step = SignInStep.WaitingForBrowser, creatingAccount = true),
+    )
+
+    @Test
     fun nothingAnswered() = capture(
         "signin-failed",
         SignInUiState(
@@ -162,7 +168,7 @@ class SignInScreenshotTest {
     @Test
     fun welcome() {
         compose.enableAccessibilityChecks()
-        compose.setContent { AlohaTheme { WelcomeScreen(onAddAccount = {}, onFindServer = {}) } }
+        compose.setContent { AlohaTheme { WelcomeScreen(onHaveAccount = {}, onFindServer = {}, onHostServer = {}) } }
         compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/signin-welcome.png")
     }
@@ -171,7 +177,7 @@ class SignInScreenshotTest {
     @Config(fontScale = 2f)
     fun welcomeLargeFont() {
         compose.enableAccessibilityChecks()
-        compose.setContent { AlohaTheme { WelcomeScreen(onAddAccount = {}, onFindServer = {}) } }
+        compose.setContent { AlohaTheme { WelcomeScreen(onHaveAccount = {}, onFindServer = {}, onHostServer = {}) } }
         compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/signin-welcome-font200.png")
     }
@@ -186,7 +192,7 @@ class SignInScreenshotTest {
         compose.setContent {
             // Robolectric does not apply the locale's direction to Compose by itself
             CompositionLocalProvider(LocalLayoutDirection provides direction) {
-                AlohaTheme(ThemeSettings(mode = mode)) { SignInScreen(state, NoActions) }
+                AlohaTheme(ThemeSettings(mode = mode)) { SignInScreen(state, NoActions, onFindServer = {}) }
             }
         }
         compose.onRoot().checkAccessibility()
