@@ -37,14 +37,28 @@ public class ReadingPreferences(private val store: DataStore<Preferences>) {
         store.edit { it[TITLE_NEXT_FEED] = next }
     }
 
-    /** How posts read: density, face, line spacing, avatar shape, counts, the unread badge. */
+    /**
+     * The numbers shown or hidden on this device for every account at once, as it was kept before each account
+     * had its own; null where nothing was stored. An account that keeps no choice of its own falls back to it.
+     */
+    public val countsOnDevice: Flow<Boolean?> = store.data.map { it[SHOW_COUNTS] }
+
+    /** Puts [countsOnDevice] back to shown. */
+    public suspend fun showCountsOnDevice() {
+        store.edit { it[SHOW_COUNTS] = true }
+    }
+
+    /**
+     * How posts read: density, face, line spacing, avatar shape, the unread badge. Whether they show their
+     * numbers is each account's own ([AccountSettings.countsHidden]), so [ReadingStyle.showCounts] is neither
+     * read nor stored here.
+     */
     public val style: Flow<ReadingStyle> = store.data.map {
         ReadingStyle(
             compact = it[COMPACT] ?: false,
             serif = it[SERIF] ?: false,
             relaxed = it[RELAXED] ?: false,
             roundedAvatars = it[ROUNDED_AVATARS] ?: false,
-            showCounts = it[SHOW_COUNTS] ?: true,
             unreadBadge = it[UNREAD_BADGE] ?: true,
             haptics = it[HAPTICS] ?: true,
             fullPicturesOnMobileData = it[FULL_PICTURES] ?: true,
@@ -68,7 +82,6 @@ public class ReadingPreferences(private val store: DataStore<Preferences>) {
             it[SERIF] = style.serif
             it[RELAXED] = style.relaxed
             it[ROUNDED_AVATARS] = style.roundedAvatars
-            it[SHOW_COUNTS] = style.showCounts
             it[UNREAD_BADGE] = style.unreadBadge
             it[HAPTICS] = style.haptics
             it[FULL_PICTURES] = style.fullPicturesOnMobileData

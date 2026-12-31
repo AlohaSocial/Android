@@ -62,8 +62,13 @@ public data class AccountSettings(
     val explainedFeeds: Set<String> = emptySet(),
     /** Whose notifications this account gets, on the device and in what its server pushes. */
     val notificationsFrom: NotificationsFrom = NotificationsFrom.Anyone,
-    /** Whether this account's server last took the numbers as hidden; null until it took either. */
+    /**
+     * Whether this account hides the popularity numbers: as its Aloha Social server last said, or as chosen on
+     * this device where the server keeps no such setting. Null until either is known.
+     */
     val countsHidden: Boolean? = null,
+    /** The same as the person chose it on this device, until this account's server took it; null without one. */
+    val countsToSend: Boolean? = null,
     /** Whether this phone handed the account to a watch with its token, so the watch hears of each renewed one. */
     val handedToWatch: Boolean = false,
     /** Whether this account's drafts are kept in step with its Nextcloud, once one is connected. */

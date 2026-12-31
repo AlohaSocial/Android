@@ -93,10 +93,12 @@ internal object ReadingSection : SettingsSection {
     override fun Content() {
         val viewModel: ReadingViewModel = hiltViewModel()
         val style by viewModel.style.collectAsStateWithLifecycle()
+        val numbersViewModel: NumbersSettingViewModel = hiltViewModel()
+        val numbers by numbersViewModel.state.collectAsStateWithLifecycle()
         val breaks: BreakReminderSettingViewModel = hiltViewModel()
         val breakReminder by breaks.state.collectAsStateWithLifecycle()
         Column {
-            ReadingContent(style, viewModel::change)
+            ReadingContent(style, viewModel::change, numbers) { numbersViewModel.choose(it) }
             BreakReminderRows(breakReminder, breaks::choose)
         }
     }
@@ -104,7 +106,12 @@ internal object ReadingSection : SettingsSection {
 
 /** How posts read, each a switch, as every timeline then shows them. */
 @Composable
-internal fun ReadingContent(style: ReadingStyle, onChange: ((ReadingStyle) -> ReadingStyle) -> Unit) {
+internal fun ReadingContent(
+    style: ReadingStyle,
+    onChange: ((ReadingStyle) -> ReadingStyle) -> Unit,
+    numbers: NumbersState,
+    onNumbers: (Boolean) -> Unit,
+) {
     Column {
         SwitchRow(stringResource(R.string.reading_compact), style.compact, { on ->
             onChange { it.copy(compact = on) }
@@ -120,9 +127,7 @@ internal fun ReadingContent(style: ReadingStyle, onChange: ((ReadingStyle) -> Re
         SwitchRow(stringResource(R.string.reading_rounded), style.roundedAvatars, { on ->
             onChange { it.copy(roundedAvatars = on) }
         })
-        SwitchRow(stringResource(R.string.reading_counts), style.showCounts, { on ->
-            onChange { it.copy(showCounts = on) }
-        }, stringResource(R.string.reading_counts_summary))
+        NumbersRow(numbers, onNumbers)
         SwitchRow(stringResource(R.string.reading_absolute_times), style.absoluteTimes, { on ->
             onChange { it.copy(absoluteTimes = on) }
         }, stringResource(R.string.reading_absolute_times_summary))

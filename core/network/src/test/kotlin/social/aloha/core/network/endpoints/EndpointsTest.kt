@@ -312,6 +312,8 @@ class EndpointsTest {
         assertEquals("api/v1/social/counts", endpoint.path)
         assertEquals(HttpMethod.PATCH, endpoint.method)
         assertEquals(listOf(QueryItem("hide", "0")), endpoint.form())
+        assertEquals("api/v1/social/counts", CountsEndpoints.hidden().endpoint.path)
+        assertEquals(HttpMethod.GET, CountsEndpoints.hidden().endpoint.method)
     }
 
     @Test

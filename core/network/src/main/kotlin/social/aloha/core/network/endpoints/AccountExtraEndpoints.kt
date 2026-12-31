@@ -4,6 +4,7 @@
 package social.aloha.core.network.endpoints
 
 import java.io.File
+import kotlinx.serialization.Serializable
 import social.aloha.core.model.Account
 import social.aloha.core.model.AccountField
 import social.aloha.core.model.AuthorizedApp
@@ -137,6 +138,9 @@ public object SocialAccountEndpoints {
     )
 }
 
+@Serializable
+internal data class CountsSwitchDto(val hide: Boolean? = null)
+
 /**
  * Aloha Social's switch for the numbers it zeroes on every post for a reader who hides them, and the
  * numbers of several posts at once.
@@ -145,9 +149,16 @@ public object CountsEndpoints {
     /** How many posts one [of] request names: the most the server reads. */
     public const val MAXIMUM_COUNTED: Int = 20
 
-    public fun hide(hide: Boolean): ApiRequest<Unit> = unitRequest(
-        Endpoint("api/v1/social/counts", HttpMethod.PATCH, body = Body.Form(listOf(QueryItem("hide", hide.asFlag())))),
-    )
+    private const val COUNTS = "api/v1/social/counts"
+
+    /** Whether the server zeroes the numbers for this reader; null for an answer that does not say. */
+    public fun hidden(): ApiRequest<Boolean?> = request(Endpoint(COUNTS), CountsSwitchDto.serializer()) { it.hide }
+
+    /** Keeps [hide] for this reader; answers what the server kept, null where the answer does not say. */
+    public fun hide(hide: Boolean): ApiRequest<Boolean?> = request(
+        Endpoint(COUNTS, HttpMethod.PATCH, body = Body.Form(listOf(QueryItem("hide", hide.asFlag())))),
+        CountsSwitchDto.serializer(),
+    ) { it.hide }
 
     /**
      * The counts of the first [MAXIMUM_COUNTED] of [ids] (`status_counts`, Aloha Social from 0.26.284):

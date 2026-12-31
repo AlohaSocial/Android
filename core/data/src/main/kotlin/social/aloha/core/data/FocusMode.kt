@@ -19,10 +19,11 @@ import social.aloha.core.model.Digest
 
 /**
  * The calm set, on or off together on this device: the numbers off, boosts folded, trends hidden and
- * notifications held for the digest. Turned off, each goes back to what it was before, so a setting the
- * reader had chosen already stays chosen; one the reader changed while focus was on, in Reading or the
- * notification settings, stays as they changed it. One change at a time: two taps at once cannot both
- * take the calm set for what was there before.
+ * notifications held for the digest. The numbers are hidden by [FocusPreferences.holdsNumbers] alone: no
+ * account's own choice changes, so none reaches a server. Turned off, each goes back to what it was before,
+ * so a setting the reader had chosen already stays chosen; one the reader changed while focus was on, in
+ * Reading or the notification settings, stays as they changed it. One change at a time: two taps at once
+ * cannot both take the calm set for what was there before.
  */
 @Singleton
 public class FocusMode @Inject constructor(
@@ -40,18 +41,18 @@ public class FocusMode @Inject constructor(
         val style = reading.style.first()
         val digest = notifications.digest.first()
         if (before == null) {
-            focus.remember(FocusBefore(style.showCounts, style.boostCarousel, style.showTrends, digest != null))
-            reading.setStyle(style.copy(showCounts = false, boostCarousel = true, showTrends = false))
+            focus.remember(FocusBefore(style.boostCarousel, style.showTrends, digest != null))
+            reading.setStyle(style.copy(boostCarousel = true, showTrends = false))
             if (digest == null) notifications.setDigest(Digest.Default)
         } else {
             // only what is still as focus mode set it goes back
             reading.setStyle(
                 style.copy(
-                    showCounts = if (style.showCounts) true else before.counts,
                     boostCarousel = if (style.boostCarousel) before.carousel else false,
                     showTrends = if (style.showTrends) true else before.trends,
                 ),
             )
+            if (before.counts == true) reading.showCountsOnDevice()
             if (!before.digest && digest == Digest.Default) notifications.setDigest(null)
             focus.remember(null)
         }

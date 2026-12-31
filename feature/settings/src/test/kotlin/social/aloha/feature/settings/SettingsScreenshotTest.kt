@@ -147,7 +147,8 @@ class SettingsScreenshotTest {
 
     @Test
     fun reading() = capture("settings-reading") {
-        ReadingContent(ReadingStyle(compact = true, showCounts = false), onChange = {})
+        val numbers = NumbersState(shown = false)
+        ReadingContent(ReadingStyle(compact = true), onChange = {}, numbers = numbers, onNumbers = {})
     }
 
     /** A length set elsewhere joins the usual ones, and a refused change says so. */

@@ -254,6 +254,10 @@
     <string name="reading_counts">Show the numbers</string>
     <!-- Summary of the Show numbers switch -->
     <string name="reading_counts_summary">How many replied, boosted, liked or follow, on posts, profiles and activities. Off, the people stay and the numbers go.</string>
+    <!-- Added to the summary above where several accounts are signed in; the placeholder is the handle of the account the switch is about -->
+    <string name="reading_counts_account">For %1$s.</string>
+    <!-- Under the Show numbers switch, once the server refused the change -->
+    <string name="reading_counts_failed">Your server didn’t take the change. Try again later.</string>
     <!-- Reading switch: a thin line between one post and the next in every list of posts -->
     <string name="reading_lines">Lines between posts</string>
     <!-- Reading switch: no animation anywhere in the app -->

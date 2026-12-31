@@ -98,7 +98,7 @@ open class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) deliver(intent)
-        counts.start()
+        counts.start(conditions.online)
         // while the lock is on, the recents screen shows no picture of the app, and nothing can capture it
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.CREATED) {
@@ -116,10 +116,12 @@ open class MainActivity : ComponentActivity() {
             val opened by lock.opened.collectAsStateWithLifecycle()
             val theme by app.theme.collectAsStateWithLifecycle()
             val style by reading.style.collectAsStateWithLifecycle(ReadingStyle())
+            // hidden until read, so numbers a reader hides never show for a moment
+            val numbers by counts.shown.collectAsStateWithLifecycle(false)
             AlohaTheme(theme ?: ThemeSettings()) {
                 // ponytail: read as the window composes; a move onto mobile data counts from the next recomposition
                 CompositionLocalProvider(
-                    LocalReadingStyle provides style,
+                    LocalReadingStyle provides style.copy(showCounts = numbers),
                     LocalOnMobileData provides conditions.metered,
                 ) {
                     Window(locked, opened)
@@ -156,6 +158,7 @@ open class MainActivity : ComponentActivity() {
         if (started == 0) {
             lock.onBack()
             drafts.onForeground()
+            counts.onForeground()
         }
         started++
         sync.setForeground(true)

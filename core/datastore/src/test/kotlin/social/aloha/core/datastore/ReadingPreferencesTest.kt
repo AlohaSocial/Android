@@ -11,8 +11,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import social.aloha.core.model.ReadingStyle
 
 class ReadingPreferencesTest {
     private class Memory(initial: Preferences) : DataStore<Preferences> {
@@ -32,5 +34,13 @@ class ReadingPreferencesTest {
         reading.setNewPostsPill(false)
         assertFalse(reading.restorePosition.first())
         assertFalse(reading.newPostsPill.first())
+    }
+
+    @Test
+    fun `how posts read is stored without a word on their numbers, which each account keeps`() = runTest {
+        val reading = ReadingPreferences(Memory(emptyPreferences()))
+        reading.setStyle(ReadingStyle(compact = true, showCounts = false))
+        assertTrue(reading.style.first().compact)
+        assertNull(reading.countsOnDevice.first())
     }
 }
