@@ -46,7 +46,7 @@ internal sealed interface ServerAnswer {
 
     /**
      * @property contact an email address, else the handle of who to write to; null where the server names no one.
-     * @property open whether it takes new people now.
+     * @property open whether it takes new people now, on a page of its own.
      */
     data class Answered(val contact: String?, val rules: List<String>, val open: Boolean) : ServerAnswer
 }
@@ -78,7 +78,7 @@ internal class FindServerViewModel @Inject constructor(
                 is ServerLookup.Found -> ServerAnswer.Answered(
                     found.server.contact,
                     found.server.rules,
-                    open = found.server.toCard().signUp != null,
+                    open = found.server.toCard().signUpAt(finder.hostOf(server.domain)) != null,
                 )
 
                 else -> ServerAnswer.Silent

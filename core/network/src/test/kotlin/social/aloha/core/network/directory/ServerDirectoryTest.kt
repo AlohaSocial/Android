@@ -30,7 +30,10 @@ import social.aloha.core.model.DirectoryServer
 import social.aloha.core.network.HttpExchange
 import social.aloha.core.network.RateLimiter
 
-/** With the files every Aloha client tests its reader with, signed with keys made for them. */
+/**
+ * With the files every Aloha client tests its reader with, signed with keys made for them, and with those of
+ * `/directory`: the lists of a test directory, and what directory.aloha.social published on 31 December 2026.
+ */
 class ServerDirectoryTest {
     @TempDir
     lateinit var folder: File
@@ -39,13 +42,16 @@ class ServerDirectoryTest {
         MapSerializer(String.serializer(), String.serializer()),
         checkNotNull(javaClass.getResource("/directory-vectors.json")).readText(),
     )
+
+    /** What a test signed itself, by name. */
+    private val signed = mutableMapOf<String, String>()
     private var keys = "keys"
     private var servers = "servers"
     private val web = MockWebServer().apply {
         dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val name = if (request.url.encodedPath.endsWith("/keys.json")) keys else servers
-                return vectors[name]?.let { MockResponse.Builder().body(it).build() }
+                return content(name)?.let { MockResponse.Builder().body(it).build() }
                     ?: MockResponse.Builder().code(503).build()
             }
         }
@@ -66,6 +72,13 @@ class ServerDirectoryTest {
             web.url("/lists/v1/"),
             roots,
         )
+
+    /** The file called [name]: signed in the test, of `/directory`, or of the shared vectors. */
+    private fun content(name: String): String? =
+        signed[name] ?: javaClass.getResource("/$name.json")?.readText() ?: vectors[name]
+
+    /** What the test directory's lists come to, minutes after they were made. */
+    private suspend fun testDirectory() = directory(TEST_NOW, TEST_ROOT).servers()
 
     private suspend fun domains() = directory().servers()?.servers?.map { it.domain }
 
@@ -166,7 +179,98 @@ class ServerDirectoryTest {
         assertEquals(emptyList<String>(), domains())
     }
 
+    @Test
+    fun `the test directory's servers say whether they work with Bluesky`() = runTest {
+        keys = "directory/keys"
+        servers = "directory/servers"
+        assertEquals(
+            mapOf(
+                "atelier.example.com" to true,
+                "full.example.org" to false,
+                "hallo.example.org" to true,
+                "reef.example.net" to false,
+            ),
+            testDirectory()?.servers?.associate { it.domain to it.bluesky },
+        )
+        for (refused in listOf("directory/servers-tampered", "directory/servers-older")) {
+            servers = refused
+            assertEquals(1_794_621_724, testDirectory()?.serial, refused)
+        }
+    }
+
+    @Test
+    fun `revoking the only key drops the list kept, for good`() = runTest {
+        keys = "directory/keys"
+        servers = "directory/servers"
+        assertEquals(4, testDirectory()?.servers?.size)
+        keys = "directory/keys-revoked"
+        assertNull(testDirectory())
+        keys = "gone"
+        servers = "gone"
+        assertNull(testDirectory())
+        // the key set from before the revocation does not bring the list back
+        keys = "directory/keys"
+        servers = "directory/servers"
+        assertNull(testDirectory())
+    }
+
+    @Test
+    fun `a forged list does not outlive its key's last day, however high its serial`() = runTest {
+        val root = TestSigner("root")
+        val stolen = TestSigner("stolen")
+        val next = TestSigner("next")
+        val until = """"keys":[${stolen.listed(""","not_after":"2026-12-21T00:00:00Z"""")},${next.listed()}]"""
+        signed["keys-until"] = root.sign("keys", until)
+        signed["forged"] = stolen.sign("servers", """"entries":[{"domain":"forged.example"}]""", Long.MAX_VALUE)
+        signed["real"] = next.sign("servers", """"entries":[{"domain":"real.example"}]""", serial = 2)
+        val roots = mapOf("root" to root.encodedKey)
+        suspend fun domains(now: Instant) = directory(now, roots).servers()?.servers?.map { it.domain }
+        keys = "keys-until"
+        servers = "forged"
+        assertEquals(listOf("forged.example"), domains(NOW))
+        servers = "real"
+        assertEquals(listOf("forged.example"), domains(NOW))
+        assertEquals(listOf("real.example"), domains(NOW + Duration.ofDays(1)))
+    }
+
+    @Test
+    fun `a list serves for ninety days, fetched or kept`() = runTest {
+        val made = checkNotNull(directory().servers()).issuedAt
+        for (answering in listOf(true, false)) {
+            if (!answering) servers = "gone"
+            assertEquals(5L, directory(made + Duration.ofDays(90)).servers()?.serial)
+            assertNull(directory(made + Duration.ofDays(90) + Duration.ofSeconds(1)).servers())
+        }
+    }
+
+    @Test
+    fun `the directory's own lists verify with the root key the app has`() = runTest {
+        keys = "directory/live-keys"
+        servers = "directory/live-servers"
+        val directory = ServerDirectory(
+            HttpExchange(OkHttpClient(), RateLimiter(nowMillis = { 0L }), Dispatchers.IO),
+            File(folder, "live.json"),
+            Clock.fixed(Instant.parse("2026-12-31T12:00:00Z"), ZoneOffset.UTC),
+            Dispatchers.IO,
+            web.url("/lists/v1/"),
+        )
+        assertEquals(1_798_622_881, directory.servers()?.serial)
+        // signed by a stranger to that key
+        keys = "directory/keys"
+        File(folder, "live.json").delete()
+        assertNull(directory.servers())
+    }
+
+    @Test
+    fun `an answer over the size limit is not read`() = runTest {
+        signed["large"] = " ".repeat(8_000_001)
+        servers = "large"
+        assertNull(directory().servers())
+    }
+
     private companion object {
         val NOW: Instant = Instant.parse("2026-12-20T00:00:00Z")
+        val TEST_NOW: Instant = Instant.parse("2026-11-14T02:02:04Z")
+        val TEST_ROOT = mapOf("test-root" to "gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q")
     }
 }

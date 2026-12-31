@@ -218,6 +218,21 @@ class SignInViewModelTest {
     }
 
     @Test
+    fun `an account on a server from the directory is never created on another host`() = runBlocking<Unit> {
+        mock.pin(
+            "GET",
+            "/api/v2/instance",
+            200,
+            """{"domain":"nextcloud.local","title":"Example",""" +
+                """"registrations":{"enabled":true,"url":"https://elsewhere.example/signup"}}""",
+        )
+        viewModel.createAccount(mock.origin.toString())
+        val failed = awaitStep { it is SignInStep.Failed } as SignInStep.Failed
+        assertEquals(SignInFailure.SignUpClosed("Example"), failed.failure)
+        assertNull(viewModel.pendingBrowserUrl.value)
+    }
+
+    @Test
     fun `a closed sign-up offers no account to create, even where it names a page`() = runBlocking<Unit> {
         val signup = mock.origin.resolve("/index.php/apps/social/signup").toString()
         mock.pin(

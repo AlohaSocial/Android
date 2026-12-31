@@ -92,7 +92,7 @@ internal class SignInViewModel @Inject constructor(
         savedState[SERVER] = domain
         previewing?.cancel()
         state.update { it.copy(server = domain, preview = null, clientCertificate = null) }
-        look(newAccount = true) { finder.find(domain) }
+        look(newAccountAt = finder.hostOf(domain)) { finder.find(domain) }
     }
 
     /** An invite link found on the clipboard, offered while no server is typed yet. */
@@ -216,18 +216,20 @@ internal class SignInViewModel @Inject constructor(
         work = viewModelScope.launch { block() }
     }
 
-    private fun look(newAccount: Boolean = false, lookup: suspend () -> ServerLookup) {
+    /** With [newAccountAt], a host, the server found there opens its sign-up page at once. */
+    private fun look(newAccountAt: String? = null, lookup: suspend () -> ServerLookup) {
         show(SignInStep.Probing)
         start {
             when (val found = lookup()) {
                 is ServerLookup.Found -> {
                     discovered = found.server
                     val card = found.server.toCard()
-                    if (newAccount && card.signUp == null) {
+                    val signUp = newAccountAt?.let(card::signUpAt)
+                    if (newAccountAt != null && signUp == null) {
                         show(SignInStep.Failed(SignInFailure.SignUpClosed(card.title)))
                     } else {
                         show(SignInStep.Instance(card))
-                        if (newAccount) authorize(found.server, card.signUp)
+                        signUp?.let { authorize(found.server, it) }
                     }
                 }
 

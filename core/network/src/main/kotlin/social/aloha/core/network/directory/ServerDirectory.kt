@@ -29,8 +29,9 @@ import timber.log.Timber
  * The Aloha Directory's list of servers, for someone who has no account yet. It is asked only when someone looks
  * for a server, and the request says nothing about them.
  *
- * @param file keeps the lists as they were signed. They are checked again on every use, so a list whose key has been
- *   revoked since is dropped, and offline the last one still serves.
+ * @param file keeps the lists as they were signed, and with them the serials nothing older may replace, so not in a
+ *   cache. They are checked again on every use: a list whose key has been revoked since is dropped, and offline the
+ *   last one still serves.
  * @param roots the directory's offline keys, base64url by key id.
  */
 public class ServerDirectory(

@@ -34,6 +34,9 @@ internal fun signUpOf(page: String?, apiBase: String, alohaSocial: Boolean, appr
     return SignUp(url.toString(), continuesSignIn = alohaSocial, approvalRequired = approval)
 }
 
+/** The sign-up of a server picked from the directory: only a page on its [host], as the directory names no other. */
+internal fun InstanceCard.signUpAt(host: String?): SignUp? = signUp?.takeIf { it.page.toHttpUrlOrNull()?.host == host }
+
 /**
  * [page] with the app's [authorization] request as `return`, for Aloha Social to sign the new account in
  * and continue it, and the [invite] token where there is one.

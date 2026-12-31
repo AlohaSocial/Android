@@ -21,7 +21,7 @@ Sign in to your Aloha Social server and the app takes on its color, attaches you
 • An optional app lock with your fingerprint, face or screen lock
 
 <b>Private by design</b>
-The app collects nothing about you and sends nothing to its developers: no analytics, no crash reporting, no advertising. It talks only to the servers you sign in to, and your sign-in stays on the device, encrypted.
+The app collects nothing about you and sends nothing to its developers: no analytics, no crash reporting, no advertising. It talks only to the servers you sign in to and, when you look for a server, to the Aloha Directory and the server you open there. Your sign-in stays on the device, encrypted.
 
 <b>Free and open</b>
 Aloha Social is free software under the MIT license. Learn more at https://aloha.social/

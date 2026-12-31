@@ -111,7 +111,7 @@ internal object NetworkModule {
         exchange: HttpExchange,
         clock: Clock,
         @IoDispatcher io: CoroutineDispatcher,
-    ): ServerDirectory = ServerDirectory(exchange, File(context.cacheDir, "server-directory.json"), clock, io)
+    ): ServerDirectory = ServerDirectory(exchange, File(context.noBackupFilesDir, "server-directory.json"), clock, io)
 
     @Provides
     @Singleton

@@ -34,6 +34,16 @@ class SignInMappingTest {
     }
 
     @Test
+    fun `a server picked from the directory offers its sign-up only on its own host`() {
+        fun offered(page: String) = card(page).signUpAt("cloud.example")
+        assertEquals(SignUp(page, true, false), offered(page))
+        for (elsewhere in listOf("https://join.cloud.example/", "https://cloud.example@elsewhere.example/signup")) {
+            assertNull(offered(elsewhere))
+        }
+        assertNull(card(page).signUpAt(null))
+    }
+
+    @Test
     fun `the sign-up page carries the authorization request and the invite, each encoded whole`() {
         val authorization = "https://cloud.example/apps/social/oauth/authorize?response_type=code&client_id=abc" +
             "&redirect_uri=alohasocial%3A%2F%2Foauth-callback%2F&scope=read+write&state=s1"
@@ -44,6 +54,16 @@ class SignInMappingTest {
         assertEquals(listOf("return", "invite"), url.queryParameterNames.toList())
         assertNull(signUpUrl(page, authorization, null).toHttpUrl().queryParameter("invite"))
     }
+
+    private fun card(page: String) = InstanceCard(
+        title = "Example",
+        domain = "cloud.example",
+        description = "",
+        userCount = null,
+        rules = emptyList(),
+        isNextcloudSocial = true,
+        signUp = signUpOf(page, BASE, alohaSocial = true, approval = false),
+    )
 }
 
 private const val BASE = "https://cloud.example/"

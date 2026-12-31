@@ -22,7 +22,9 @@ import mockwebserver3.RecordedRequest
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -137,6 +139,19 @@ class FindServerViewModelTest {
         )
         viewModel.onClose()
         assertNull(viewModel.uiState.value.opened)
+    }
+
+    @Test
+    fun `an opened server is open only with a sign-up page of its own`() = runBlocking {
+        suspend fun open(page: String): Boolean {
+            val registrations = """{"enabled":true,"url":"$page"}"""
+            val body = """{"domain":"nextcloud.local","registrations":$registrations}"""
+            mock.pin("GET", "/api/v2/instance", 200, body)
+            viewModel.onOpen(DirectoryServer(mock.origin.toString()))
+            return await { it.opened?.answer as? ServerAnswer.Answered }.open
+        }
+        assertTrue(open(mock.origin.resolve("/signup").toString()))
+        assertFalse(open("https://elsewhere.example/signup"))
     }
 
     @Test

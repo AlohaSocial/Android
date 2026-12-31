@@ -5,6 +5,7 @@ package social.aloha.core.network.directory
 
 import java.time.Duration
 import java.time.Instant
+import java.time.OffsetDateTime
 import java.time.format.DateTimeParseException
 import java.util.Base64
 import java.util.Locale
@@ -32,7 +33,7 @@ internal object SignedList {
         val payload = open(file, roots) ?: return null
         val header = header(payload, "keys", now) ?: return null
         val active = decode(KeysPayload.serializer(), payload).keys.filter { key ->
-            key.alg == ALGORITHM && key.status == "active" && key.notAfter?.let { Instant.parse(it) > now } != false
+            key.alg == ALGORITHM && key.status == "active" && key.countsAt(now)
         }
         DirectoryKeys(header.serial, active.associate { it.kid to bytes(it.publicKey) })
     }
@@ -80,6 +81,13 @@ internal object SignedList {
         null
     } catch (_: DateTimeParseException) {
         null
+    }
+
+    /** Until its last day, if it has one. A date that cannot be read does not prove that the key still counts. */
+    private fun KeysPayload.Key.countsAt(now: Instant): Boolean = try {
+        notAfter == null || OffsetDateTime.parse(notAfter).toInstant() > now
+    } catch (_: DateTimeParseException) {
+        false
     }
 
     private const val ALGORITHM = "Ed25519"
@@ -201,10 +209,11 @@ private class ServerDto(
 
     private fun positive(factor: Double) = if (factor > 0) factor else 1.0
 
-    /** Only a web page: the directory's word is no reason to open anything else. */
-    private fun webPage(url: String?): String? = url?.toHttpUrlOrNull()?.toString()
+    /** Only an https page: the directory's word is no reason to open anything else. */
+    private fun webPage(url: String?): String? = url?.toHttpUrlOrNull()?.takeIf { it.isHttps }?.toString()
 
     companion object {
-        val HOST_NAME = Regex("""([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z0-9-]*[a-z0-9]""")
+        /** The last label starts with a letter, which no IP address has. */
+        val HOST_NAME = Regex("""([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]([a-z0-9-]*[a-z0-9])?""")
     }
 }
