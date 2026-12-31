@@ -15,7 +15,7 @@ This is the Apple app's specification, carried over as the product contract for 
 | Shorts | One player and Media3's `DefaultPreloadManager` (next 3, previous 1; 1 ahead under battery saver or Data Saver) instead of a pool of three; the page being swiped in shows its poster. Each page decides play or pause: in front, revealed if sensitive, not paused by the reader. Without ffmpeg on the server `meta` is empty, so the deferred reclassification is required; the client-side first-frame poster is not built yet. |
 | Autoplay (§4) | Deliberately different from the policy below, which forbids a per-network setting: Settings, Media has *Play shorts on mobile data* (on by default; off, a short waits for a tap on mobile data and still plays by itself on Wi-Fi), *Loop shorts* and *Start shorts muted* (`ModePreferences`). There is no app-wide *Autoplay video* toggle. |
 | Photos | Feed (the default: picture first, text below) or grid of adaptive 112 dp squares (three on a phone), remembered per device. What trends is in Discover's Photos tab, which the menu on the mode's bar opens: Pixelfed's trending posts, the network's under *On other servers*, else the photos among Mastodon's trending posts. Hashtags are Discover's own tab, from Mastodon's `/trends/tags` (Pixelfed's hashtag route answers `[]`). |
-| Stories | The rail heads Photos where the server has stories, led by "New story"; with no stories it shows that tile alone, never an empty-state text. It slides away once the posts are scrolled and back at the top, as everything atop a timeline does. The player is a full-screen dialog over the app; next, previous and pause are also screen-reader actions. A reply is kept beside the story for its poster, not sent as a direct message. Posting is the composer's "Share as a story" toggle. A profile has a Stories tab that lists the account's stories and opens each on the web; the in-app player is not reachable from a profile. |
+| Shorts that last a day | The API's stories, shorts to the reader. The rail heads Photos where the server has them, led by "New short"; with none up it shows that tile alone, never an empty-state text. It slides away once the posts are scrolled and back at the top, as everything atop a timeline does. The player is a full-screen dialog over the app; next, previous and pause are also screen-reader actions. A reply is kept beside the short for its poster, not sent as a direct message. Posting is the composer's "Only for 24 hours, for my followers" switch. On a profile the avatar is ringed while the account has shorts up, and plays them. |
 | News | No layout of its own: the timeline row already shows the poster's comment above a full-width link card. A tap on the card opens it in the app where the server finds the post or profile, else in a Custom Tab, with no reader mode for web pages; a long post found that way reads as an article from the thread menu, with its reading time. |
 | Audio | A list with a play button per post; playing one queues the list from it on. The mini player sits above the navigation on every screen. |
 | Media viewer | An overlay over the whole shell, kept through process death; no shared-element transition. Save goes through `DownloadManager` to Pictures, named by the attachment's id, never by the server's file name. |
@@ -207,11 +207,11 @@ unit tests over a fixture corpus. It is the single place the rule lives.
 - Preload: the next **3** items' first segments and the previous 1. At most 3
   live `AVPlayer` instances (the `VideoPlayerCoordinator` pool); everything
   else is a poster image.
-- Gestures: vertical swipe advances, double-tap favourites (with a heart burst
+- Gestures: vertical swipe advances, double-tap favorites (with a heart burst
   that respects Reduce Motion), long-press pauses and reveals the scrubber,
   horizontal swipe from the right edge opens the author's profile.
 - Action rail on the trailing edge: avatar (tap → profile, with a follow badge),
-  favourite, boost, comment count → thread sheet, share, more.
+  favorite, boost, comment count → thread sheet, share, more.
 - Caption overlay at the bottom: author handle, the status body truncated to two
   lines and expandable, hashtags tappable.
 - Sensitive shorts are **not** autoplayed under `default` or `hide_all` policy;
@@ -294,19 +294,19 @@ Where the Pixelfed routes are present: trending posts
 can be popular on one and absent from the other — do not merge or dedupe them,
 just pick the Pixelfed shape here because it is image-first.
 
-## 6. Stories
+## 6. Shorts that last a day
 
-Where `capabilities.stories`.
+Where `capabilities.stories`. The API calls them stories; the app says "short".
 
 - A horizontal carousel at the top of **Photos mode** and on profiles: own
-  stories first, then followed accounts', oldest first — the order the server
+  shorts first, then followed accounts', oldest first — the order the server
   returns from `/api/v1/stories/carousel`, which is the order to play them in.
   Unseen ones ring-highlighted from the `seen` flag.
-- Tapping opens a full-screen story player: tap-forward, tap-back, hold-to-pause,
+- Tapping opens a full-screen player: tap-forward, tap-back, hold-to-pause,
   swipe-down to dismiss, segment progress bars across the top.
-- `POST /api/v1/stories/{id}/seen` fires as each story becomes visible;
+- `POST /api/v1/stories/{id}/seen` fires as each short becomes visible;
   it is idempotent, so a repeat is a no-op rather than a second view.
-- Own stories additionally show `view_count`, which the server fills in only on
+- Own shorts additionally show `view_count`, which the server fills in only on
   `/stories/carousel` and `/stories/self` — how many people watched is told to
   the poster and to nobody else. Who they were, and what they said back, are
   Pixelfed's `v1.2` routes: `/stories/viewers`, `/stories/reactions`,
@@ -314,7 +314,7 @@ Where `capabilities.stories`.
   parameter rather than in the path** — `PixelfedController` serves no
   `/api/v1/stories/{id}/…` shape at all, so a path-style call 404s however
   reasonable it looks.
-- Posting: one image or video from the composer's Story affordance —
+- Posting: one image or video from the composer's 24-hour switch —
   `media_id` required, `caption` ≤ 500 characters, `duration` clamped to 3–30
   seconds, max 40 live at once.
 - Expiry: never longer than 24 h from insert, enforced client-side as well as by
@@ -323,10 +323,10 @@ Where `capabilities.stories`.
   own `POST /api/v1.1/stories/self-expire/{id}` on a 404 — a server that serves
   its story routes and not Mastodon's answers there instead, and a 404 on the
   first must not read to the poster as "could not be deleted".
-- **Expect the carousel to be sparse.** Pixelfed only fans stories out to
-  instances it has identified as Pixelfed, so stories from Pixelfed accounts do
-  not arrive at a Nextcloud Social instance at all. The empty state says
-  "No stories right now", never anything that reads as an error.
+- **Expect the carousel to be sparse.** Pixelfed only fans them out to
+  instances it has identified as Pixelfed, so those of Pixelfed accounts do
+  not arrive at a Nextcloud Social instance at all. With none up the
+  rail is its "New short" tile alone, never anything that reads as an error.
 
 ## 7. News and Audio modes
 

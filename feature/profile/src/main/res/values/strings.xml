@@ -96,7 +96,7 @@
     <string name="profile_play_shorts">Play %1$s’s shorts</string>
     <!-- Profile tab with the account's collections, named sets of posts with pictures -->
     <string name="profile_tab_collections">Collections</string>
-    <!-- Tab on the reader's own profile only: the posts they liked and the ones they bookmarked -->
+    <!-- Tab on the reader's own profile only: the posts they favorited and the ones they bookmarked -->
     <string name="profile_tab_saved">Saved</string>
     <!-- Tab on the reader's own profile only: their drafts, scheduled posts and archived posts -->
     <string name="profile_tab_drafts">Drafts</string>

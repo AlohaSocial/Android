@@ -116,8 +116,8 @@
     <string name="keys_previous">Previous post</string>
     <!-- Keyboard shortcut O (or Enter): opens the selected post's thread -->
     <string name="keys_open">Open post</string>
-    <!-- Keyboard shortcuts F and L: favourite the selected post -->
-    <string name="keys_favourite">Like</string>
+    <!-- Keyboard shortcuts F and L: favorite the selected post -->
+    <string name="keys_favourite">Favorite</string>
     <!-- Keyboard shortcut B: boosts the selected post -->
     <string name="keys_boost">Boost</string>
     <!-- Keyboard shortcut R: replies to the selected post -->
@@ -130,7 +130,7 @@
     <string name="lock_unlock">Unlock</string>
     <!-- Title of the system prompt that unlocks the app -->
     <string name="lock_prompt">Unlock Aloha Social</string>
-    <!-- A toast once a post was boosted, favourited or bookmarked as another account; %1$s is that account -->
+    <!-- A toast once a post was boosted, favorited or bookmarked as another account; %1$s is that account -->
     <string name="acted">Done as %1$s</string>
     <!-- Said when it did not: the post was not found on that account's server, or the server refused -->
     <string name="act_failed">That didn’t go through. The account’s server may not know the post yet.</string>
@@ -146,8 +146,8 @@
     <string name="tile_new_post">New post</string>
     <!-- Quick Settings tile that opens a new short, a short vertical video, with the camera recording -->
     <string name="tile_new_short">New short</string>
-    <!-- Quick Settings tile that opens a new story with the camera taking a picture -->
-    <string name="tile_story_camera">Story camera</string>
+    <!-- Quick Settings tile that opens a new short, a post that lasts a day, with the camera taking a picture -->
+    <string name="tile_story_camera">Short camera</string>
     <!-- The assistant’s name for opening a new post, e.g. “Hey Google, new post in Aloha Social” -->
     <string name="assistant_compose">New post</string>
     <!-- The assistant’s name for opening the notifications and mentions -->

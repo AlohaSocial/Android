@@ -25,7 +25,7 @@ Navigation 3 destinations, dismissed by swiping as on every watch app:
 
 - **Home:** the newest twenty posts of the home timeline, as plain text (`StatusHtmlParser.plainText`); a post behind a content warning shows the warning.
 - **Notifications:** the newest twenty, who did what, and the post it is about.
-- **A post:** its text, or its content warning with "Show post"; Favourite, Boost and Bookmark as switches; Reply through Wear's own answer screen, with a few ready answers next to the voice and the keyboard, addressed to the author and as visible as the post.
+- **A post:** its text, or its content warning with "Show post"; Favorite, Boost and Bookmark as switches; Reply through Wear's own answer screen, with a few ready answers next to the voice and the keyboard, addressed to the author and as visible as the post.
 - **Account:** who the watch is signed in as, and Sign out.
 
 The watch never polls. It asks the server when a screen opens or the person retries.
@@ -41,11 +41,11 @@ Both use the watch's own account, so they work the same in both flavours. A serv
 
 ## Notifications from the phone
 
-Wear OS shows the phone's notifications on the watch by itself, with their actions: Reply (with the system's suggested answers), Favourite, and Boost or Mute ([08-notifications-sync.md](08-notifications-sync.md)). They run on the phone. The watch app adds no notifications of its own.
+Wear OS shows the phone's notifications on the watch by itself, with their actions: Reply (with the system's suggested answers), Favorite, and Boost or Mute ([08-notifications-sync.md](08-notifications-sync.md)). They run on the phone. The watch app adds no notifications of its own.
 
 ## Tested, and not yet
 
-- Unit tests: the watch's own sign-in against the mock server (its own client and token, a refusal on the phone, sign-out revoking), the phone's account kept without revoking it, the timeline and the favourite round trip, a refused token signing the watch out, signing out telling the listeners before the server.
+- Unit tests: the watch's own sign-in against the mock server (its own client and token, a refusal on the phone, sign-out revoking), the phone's account kept without revoking it, the timeline and the favorite round trip, a refused token signing the watch out, signing out telling the listeners before the server.
 - Screenshots: sign-in in every state, home, notifications and a post, on a large round watch, a square watch and at 200 % font.
 - On a Wear OS 7 emulator: the sign-in screen and Wear's input, the tile in the tile carousel, the complication in a watch face's picker.
 - Not yet: the sign-in through the phone and the handover end to end, which need a phone paired with the watch; the emulator pairing assistant did not complete.

@@ -10,7 +10,7 @@ Two kinds of document. The **ported** ones are the Apple app's product specifica
 | [03-auth-and-accounts.md](03-auth-and-accounts.md) | Android | Finding the API base, signing in, the vault, many accounts, the Nextcloud connection, certificates, signing out |
 | [04-data-model.md](04-data-model.md) | Android | What is stored where, gaps, sweeping, backups, what is never stored |
 | [05-core-ui.md](05-core-ui.md) | Ported | Timelines, threads, profiles, notifications, search, settings |
-| [06-media-modes.md](06-media-modes.md) | Ported | Photos, video, shorts, audio, news, stories, the media viewer |
+| [06-media-modes.md](06-media-modes.md) | Ported | Photos, video, shorts, audio, news, shorts that last a day, the media viewer |
 | [07-composer.md](07-composer.md) | Ported | Posting |
 | [08-notifications-sync.md](08-notifications-sync.md) | Ported | Polling, background refresh, push |
 | [09-platform-integrations.md](09-platform-integrations.md) | Android | Widgets, shortcuts, sharing, links, windows, keyboard, media sessions, the app lock |

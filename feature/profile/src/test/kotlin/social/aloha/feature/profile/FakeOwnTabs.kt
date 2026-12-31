@@ -19,7 +19,7 @@ internal class FakeOwnTabs : OwnProfileTabs {
     @Composable
     override fun saved(bookmarks: Boolean, snackbars: SnackbarHostState): ListSection {
         asked += "saved:$bookmarks"
-        return part("Saved", if (bookmarks) "The bookmarks" else "The liked posts")
+        return part("Saved", if (bookmarks) "The bookmarks" else "The favorites")
     }
 
     @Composable

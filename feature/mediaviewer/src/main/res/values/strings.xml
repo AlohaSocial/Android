@@ -61,9 +61,9 @@
     <!-- Viewer button, on a post the reader boosted -->
     <string name="viewer_unboost">Undo boost</string>
     <!-- Viewer button -->
-    <string name="viewer_favourite">Like</string>
-    <!-- Viewer button, on a post the reader favourited -->
-    <string name="viewer_unfavourite">Unlike</string>
+    <string name="viewer_favourite">Favorite</string>
+    <!-- Viewer button, on a post the reader favorited -->
+    <string name="viewer_unfavourite">Remove from favorites</string>
     <!-- Viewer button -->
     <string name="viewer_bookmark">Bookmark</string>
     <!-- Viewer button, on a post the reader bookmarked -->

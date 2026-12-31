@@ -6,16 +6,16 @@
 <resources>
     <!-- Saved tab of the reader's own profile: choice that shows the posts they bookmarked -->
     <string name="saved_bookmarks">Bookmarks</string>
-    <!-- Saved tab of the reader's own profile: choice that shows the posts they liked -->
+    <!-- Saved tab of the reader's own profile: choice that shows the posts they favorited -->
     <string name="saved_favourites">Favorites</string>
     <!-- Drafts tab of the reader's own profile: heading over their posts taken off the profile without deleting them -->
     <string name="saved_archived">Archived posts</string>
-    <!-- Spoken for the choice between liked and bookmarked posts on the Saved tab of the reader's own profile -->
+    <!-- Spoken for the choice between favorited and bookmarked posts on the Saved tab of the reader's own profile -->
     <string name="saved_which">Which saved posts to show</string>
     <!-- Shown when the reader has bookmarked nothing -->
     <string name="saved_bookmarks_none">Nothing bookmarked yet. A post’s bookmark keeps it here, for you alone.</string>
-    <!-- Shown when the reader has favourited nothing -->
-    <string name="saved_favourites_none">Nothing liked yet.</string>
+    <!-- Shown when the reader has favorited nothing -->
+    <string name="saved_favourites_none">No favorites yet.</string>
     <!-- Shown when the reader has archived nothing -->
     <string name="saved_archived_none">Nothing archived. An archived post is off your profile but not deleted, and can be put back from here.</string>
     <!-- Shown when the posts could not be loaded -->

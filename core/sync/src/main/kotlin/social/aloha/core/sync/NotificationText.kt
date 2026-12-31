@@ -8,7 +8,7 @@ import social.aloha.core.model.NotificationKind
 
 /**
  * What a notification says happened, in one wording for the list in the app and for the one the device
- * raises: "Alice and 34 others favourited your post".
+ * raises: "Alice and 34 others favorited your post".
  */
 public object NotificationText {
     /**

@@ -144,7 +144,7 @@
     <string name="moderation_activity_active">People posting a day, on average</string>
     <!-- Number: accounts of this server that were created -->
     <string name="moderation_activity_new">New people</string>
-    <!-- Number: favourites and boosts recorded on this server -->
+    <!-- Number: favorites and boosts recorded on this server -->
     <string name="moderation_activity_interactions">Interactions</string>
     <!-- Number: reports filed -->
     <string name="moderation_activity_reports_opened">Reports filed</string>

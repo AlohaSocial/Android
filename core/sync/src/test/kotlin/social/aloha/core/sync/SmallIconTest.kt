@@ -55,4 +55,16 @@ class SmallIconTest {
             NotificationText.summary(context.resources, NotificationKind.Tagged, "Bob", others = 0),
         )
     }
+
+    @Test
+    fun `a favorite and an answer to a short are told in the web's words`() {
+        mapOf(
+            NotificationKind.Favourite to "Bob favorited your post",
+            NotificationKind.StoryReaction to "Bob reacted to your short",
+            NotificationKind.StoryComment to "Bob replied to your short",
+            NotificationKind.BlueskyRepostLiked to "Bob favorited your repost on Bluesky",
+        ).forEach { (kind, told) ->
+            assertEquals(told, NotificationText.summary(context.resources, kind, "Bob", others = 0))
+        }
+    }
 }

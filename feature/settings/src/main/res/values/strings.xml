@@ -253,7 +253,7 @@
     <!-- Reading switch: every popularity number in the app -->
     <string name="reading_counts">Show the numbers</string>
     <!-- Summary of the Show numbers switch -->
-    <string name="reading_counts_summary">How many replied, boosted, liked or follow, on posts, profiles and activities. Off, the people stay and the numbers go.</string>
+    <string name="reading_counts_summary">How many replied, boosted, favorited or follow, on posts, profiles and activities. Off, the people stay and the numbers go.</string>
     <!-- Added to the summary above where several accounts are signed in; the placeholder is the handle of the account the switch is about -->
     <string name="reading_counts_account">For %1$s.</string>
     <!-- Under the Show numbers switch, once the server refused the change -->
@@ -292,10 +292,10 @@
     <string name="reading_badge">Unread count on Activities</string>
     <!-- Settings section: haptic feedback and notification sounds -->
     <string name="sound_title">Sound and haptics</string>
-    <!-- Switch: a light vibration as a post is boosted, favourited or bookmarked -->
+    <!-- Switch: a light vibration as a post is boosted, favorited or bookmarked -->
     <string name="sound_haptics">Haptic feedback</string>
     <!-- Summary of the Haptic feedback switch -->
-    <string name="sound_haptics_summary">A light tick as you boost, like or bookmark</string>
+    <string name="sound_haptics_summary">A light tick as you boost, favorite or bookmark</string>
     <!-- Opens Android's settings for this app's notifications -->
     <string name="sound_notifications">Notification sounds</string>
     <!-- Summary of the row above -->
@@ -326,8 +326,8 @@
     <string name="year_top_boosts">Boosted most</string>
     <!-- Above a top post: the most replied to -->
     <string name="year_top_replies">Most replies</string>
-    <!-- Above a top post: the most favourited -->
-    <string name="year_top_favourites">Liked most</string>
+    <!-- Above a top post: the most favorited -->
+    <string name="year_top_favourites">Most favorited</string>
     <!-- A top post with no text, only media -->
     <string name="year_post_no_text">A post without text</string>
     <!-- Archetype: wrote almost nothing -->
@@ -618,8 +618,8 @@
     </plurals>
     <!-- Statistics section: how people responded -->
     <string name="statistics_engagement">Engagement</string>
-    <!-- Statistics number: favourites received -->
-    <string name="statistics_favourites">Likes</string>
+    <!-- Statistics number: favorites received -->
+    <string name="statistics_favourites">Favorites</string>
     <!-- Statistics number: boosts received -->
     <string name="statistics_boosts">Boosts</string>
     <!-- Statistics number: replies received -->
@@ -771,7 +771,7 @@
     <!-- Closes the time dialog without changing anything -->
     <string name="on_server_pick_cancel">Cancel</string>
     <!-- Toolbar button on the year in review: shows the year as full-screen cards, one after another -->
-    <string name="year_story_play">Play as story</string>
+    <string name="year_story_play">Play as cards</string>
     <!-- Button that closes the year shown as full-screen cards -->
     <string name="year_story_close">Close</string>
     <!-- Button under a card of the year in review: shares the card as a picture -->

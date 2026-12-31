@@ -4,7 +4,8 @@ A fediverse client for Android phones, tablets and foldables. It speaks the
 Mastodon client API, so it works with Mastodon, GoToSocial, Akkoma and anything
 else that serves that protocol, and its primary target is
 [Nextcloud Social](https://github.com/AlohaSocial/social), whose photo, video,
-short-video, news and story extensions it uses where the server offers them.
+short-video and news extensions, and shorts that last a day, it uses where the
+server offers them.
 
 The Android sibling of [Aloha Social for Apple platforms](https://github.com/AlohaSocial/Apple),
 built to the same product contract and to Material Design.
@@ -19,11 +20,11 @@ built to the same product contract and to Material Design.
   with as many accounts as wanted, and connects the Nextcloud underneath for
   push, files and account deletion.
 - Reads Home, local and federated timelines, threads, profiles, hashtags, lists,
-  bookmarks, favourites, direct messages and Your year, from a local cache that
+  bookmarks, favorites, direct messages and Your year, from a local cache that
   works offline.
 - Six modes: Home, Photos, Video, Shorts, and News and Audio on request, with
-  stories, picture-in-picture and background playback.
-- Writes posts, threads, polls, scheduled posts, drafts and stories, with media,
+  shorts that last a day, picture-in-picture and background playback.
+- Writes posts, threads, polls, scheduled posts, drafts and shorts, with media,
   descriptions and edits, through an outbox that waits for a network.
 - Notifies by polling and by UnifiedPush, from Mastodon's Web Push or from the
   Nextcloud's.

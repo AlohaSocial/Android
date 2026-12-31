@@ -46,7 +46,7 @@ Everything that arrives from outside, from a share, a shortcut, a notification o
 
 ## Keyboard
 
-With a hardware keyboard the timeline takes focus and the same keys as the web work: `J`/`K` select a post, which is highlighted and scrolled to, `L` or `F` favourites it, `B` boosts, `R` replies, `O` or Enter opens; `N` starts a new post (`TimelineCommand.kt`). `?` and Meta+`/` open the system's keyboard shortcuts list, which the app fills (`MainActivity.onProvideKeyboardShortcuts`), instead of a list of its own. A key held with Ctrl, Alt or Meta is left to the system.
+With a hardware keyboard the timeline takes focus and the same keys as the web work: `J`/`K` select a post, which is highlighted and scrolled to, `L` or `F` favorites it, `B` boosts, `R` replies, `O` or Enter opens; `N` starts a new post (`TimelineCommand.kt`). `?` and Meta+`/` open the system's keyboard shortcuts list, which the app fills (`MainActivity.onProvideKeyboardShortcuts`), instead of a list of its own. A key held with Ctrl, Alt or Meta is left to the system.
 
 ## Media sessions and picture-in-picture
 

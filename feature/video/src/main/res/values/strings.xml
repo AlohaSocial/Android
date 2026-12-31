@@ -16,10 +16,10 @@
     <string name="watch_follow">Follow</string>
     <!-- Stops following who posted the video -->
     <string name="watch_unfollow">Following</string>
-    <!-- How many liked a video -->
+    <!-- How many favorited a video -->
     <plurals name="watch_likes">
-        <item quantity="one">%d like</item>
-        <item quantity="other">%d likes</item>
+        <item quantity="one">%d favorite</item>
+        <item quantity="other">%d favorites</item>
     </plurals>
     <!-- Toggle on the watch page that dislikes the video (PeerTube's thumbs-down), or takes the dislike back -->
     <string name="watch_dislike">Dislike</string>

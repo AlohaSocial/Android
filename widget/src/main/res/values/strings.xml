@@ -60,10 +60,10 @@
     <string name="widget_locked">Locked. Open Aloha Social to see posts.</string>
     <!-- What a screen reader says for a widget: %1$s is what it shows or does (“3 unread activities”, “New post”), %2$s the account it is for (@alice@example.social) -->
     <string name="widget_for_account">%1$s, %2$s</string>
-    <!-- Read aloud for the button on a widget’s post that favourites it -->
-    <string name="widget_favourite">Favourite</string>
-    <!-- Read aloud for the button on a widget’s post the reader favourited, which takes the favourite back -->
-    <string name="widget_unfavourite">Remove favourite</string>
+    <!-- Read aloud for the button on a widget’s post that favorites it -->
+    <string name="widget_favourite">Favorite</string>
+    <!-- Read aloud for the button on a widget’s post the reader favorited, which takes the favorite back -->
+    <string name="widget_unfavourite">Remove from favorites</string>
     <!-- Read aloud for the button on a widget’s post that bookmarks it -->
     <string name="widget_bookmark">Bookmark</string>
     <!-- Read aloud for the button on a widget’s post the reader bookmarked, which takes the bookmark back -->

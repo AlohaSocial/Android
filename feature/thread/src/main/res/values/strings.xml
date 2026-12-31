@@ -10,8 +10,8 @@
     <string name="thread_back">Back</string>
     <!-- Line above a thread's replies: the server put the newest first, as the reader's thread setting in a Bluesky app asks -->
     <string name="thread_order_newest">Newest replies first, as your Bluesky thread setting asks</string>
-    <!-- Line above a thread's replies: the server put the most-liked first, as the reader's thread setting in a Bluesky app asks -->
-    <string name="thread_order_most_likes">Most-liked replies first, as your Bluesky thread setting asks</string>
+    <!-- Line above a thread's replies: the server put the most favorited first, as the reader's thread setting in a Bluesky app asks -->
+    <string name="thread_order_most_likes">Most favorited replies first, as your Bluesky thread setting asks</string>
     <!-- Line above a thread's replies: the server shuffles them on every load, as the reader's thread setting in a Bluesky app asks -->
     <string name="thread_order_random">Replies in random order, as your Bluesky thread setting asks</string>
     <!-- Row under a reply chain too deep to indent further; opens it as its own conversation. %d is how many replies -->
@@ -19,18 +19,18 @@
         <item quantity="one">Show %d more reply</item>
         <item quantity="other">Show %d more replies</item>
     </plurals>
-    <!-- Button under the post: how many favourited it; opens the list of who did -->
+    <!-- Button under the post: how many favorited it; opens the list of who did -->
     <plurals name="thread_favourites">
-        <item quantity="one">%d like</item>
-        <item quantity="other">%d likes</item>
+        <item quantity="one">%d favorite</item>
+        <item quantity="other">%d favorites</item>
     </plurals>
     <!-- Button under the post: how many boosted it; opens the list of who did -->
     <plurals name="thread_boosts">
         <item quantity="one">%d boost</item>
         <item quantity="other">%d boosts</item>
     </plurals>
-    <!-- The favourites button while the reader hides the numbers -->
-    <string name="thread_favourites_plain">Likes</string>
+    <!-- The favorites button while the reader hides the numbers -->
+    <string name="thread_favourites_plain">Favorites</string>
     <!-- The boosts button while the reader hides the numbers -->
     <string name="thread_boosts_plain">Boosts</string>
     <!-- Button under the post that opens the posts quoting it -->
@@ -87,8 +87,8 @@
     <string name="thread_reply_level">Reply, level %1$d</string>
     <!-- Read aloud while the conversation loads -->
     <string name="thread_loading">Loading the conversation</string>
-    <!-- Title of the list of accounts that favourited a post -->
-    <string name="thread_list_favourited_by">Liked by</string>
+    <!-- Title of the list of accounts that favorited a post -->
+    <string name="thread_list_favourited_by">Favorited by</string>
     <!-- Title of the list of accounts that boosted a post -->
     <string name="thread_list_boosted_by">Boosted by</string>
     <!-- Title of the list of posts quoting a post -->

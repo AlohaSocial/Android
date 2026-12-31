@@ -37,7 +37,7 @@ internal data class QuoteUi(
     val own: Boolean,
 )
 
-/** What the composer says once about a quote: what quoting a quiet public post does, or why it is a link. */
+/** What the composer says once about a quote: what quoting an unlisted post does, or why it is a link. */
 internal enum class QuoteNotice { Unlisted, Linked }
 
 /** A completion offered for the word at the cursor. */

@@ -106,7 +106,7 @@ A repository call answers an `Answer<T>`: `Got(value)` or `Missed(error)`, where
 
 For the screen, an error collapses to a `Trouble`: `Offline` (no transport), `RateLimited` (429) or `Server` (everything else). A list that has cached content keeps showing it and adds a `TroubleStrip` (`core/ui/.../TroubleStrip.kt`): an inline strip announced politely to a screen reader, never a blocking overlay. Each feature words the strip for what it was doing. A 401 never deletes anything: the account is marked as needing to sign in again and keeps its cache; see [03-auth-and-accounts.md](03-auth-and-accounts.md).
 
-Writes made offline wait in the outbox and are sent by a WorkManager worker once a network is back; a favourite, boost, bookmark or pin is written to the cache first and put back if the server refuses (`StatusInteractions`).
+Writes made offline wait in the outbox and are sent by a WorkManager worker once a network is back; a favorite, boost, bookmark or pin is written to the cache first and put back if the server refuses (`StatusInteractions`).
 
 ## Logging
 

@@ -94,7 +94,7 @@ Full treatment in [06-media-modes.md](06-media-modes.md).
 
 - Unlimited accounts across mixed servers, fast switching, per-account settings.
 - All Mastodon timelines: home, local, federated, list, hashtag, account,
-  favourites, bookmarks, conversations/DMs.
+  favorites, bookmarks, conversations/DMs.
 - Full thread view with ancestors and descendants, edit history, quote posts
   where the server supports them, emoji reactions where the server supports them.
 - Profiles: view, follow/unfollow, notify bell, hide-boosts, block, mute,
@@ -107,7 +107,7 @@ Full treatment in [06-media-modes.md](06-media-modes.md).
   replies, threads, polls, media with alt text, video and short-video capture
   and upload, drafts, scheduled posts.
 - Four media modes with idiomatic UI, plus a shared full-screen media viewer.
-- Stories where the server serves them.
+- Shorts that last a day (the API's stories) where the server serves them.
 - Filters (v2), domain blocks, blocked/muted account management.
 - Opt-in on-device AI: rewrite, alt text generation, summarise, translate.
 - Widgets, App Intents/Shortcuts, share extension, deep links, Handoff,

@@ -8,7 +8,7 @@ This is the Apple app's specification, carried over as the product contract for 
 |---|---|
 | Onboarding | The terms first, once per version, with Accept and Decline (Decline leaves the app); before the first account a welcome that says what the fediverse is, names Nextcloud Social first and links to a list of servers that take new accounts; after it, the optional modes (News, Audio) offered once in a sheet on Home. Adding a further account goes straight to the server's address. |
 | Navigation | `NavigationSuiteScaffold` (`Destinations.kt`), as the Apple app has it. A phone's bar holds My Feed, three modes and Discover, five at most as Material 3 allows; Activities and Direct messages stand at the top right of every feed, each with its unread count. News or Audio, once on, takes the place of the one of Photos, Videos or Shorts chosen in Settings. A rail or drawer holds every place in the web's order: My Feed, Photos, Videos, Shorts, News and Audio where on, Activities, Direct messages, Discover; a window wide enough for a rail but too short for all of them keeps the bar's five. Profile is reached through the account avatar. Audio's mini player sits between the screens and the navigation. |
-| Colour | The server's theming colour seeds a Material 3 scheme (tonal spot); Android dynamic colour is an opt-in; boost, favourite and bookmark stay fixed (`SemanticContrastTest`). |
+| Colour | The server's theming colour seeds a Material 3 scheme (tonal spot); Android dynamic colour is an opt-in; boost, favorite and bookmark stay fixed (`SemanticContrastTest`). |
 | Themes | Mode × contrast × Black instead of seven named themes; no Dim. |
 | Accessibility | TalkBack semantics, 48 dp targets, 200 % font with non-linear scaling. |
 | Account sheet | The sheet behind the account avatar lists, in the web's order, My profile, Follow requests, Blocked and muted, Your lists, Collections (where the server keeps them), Followed hashtags, Interests (on Aloha Social), Filtered words, Announcements, About this server and Settings, then focus mode, the accounts, Add an account and Sign out. Activities, Direct messages and Discover are main places, so it does not list them. While announcements are unread, My Feed says how many above its timeline. |
@@ -22,7 +22,7 @@ This is the Apple app's specification, carried over as the product contract for 
 | Your year (§9) | A section of its own in Settings, not under an account. |
 | Deleting the account | Settings → Delete account. On Nextcloud Social, once the Nextcloud is connected, after the handle is typed out (the server's own confirmation, never a password); elsewhere the server's website does it. |
 | Caught-up line | Home draws "You’re caught up" above the newest post read before this visit, the newer of the position this device stored and the server's home read marker; it stays for the visit while the marker moves on, and a tap returns to the newest posts. Notifications draws the same line between the rows newer than the notifications marker and the rest; a long press on a mention or reply row mutes its conversation. |
-| Show the numbers | Settings → Reading → Show the numbers hides every popularity number at once: the counts beside reply, boost, favourite and reactions, a video's views and likes, the favourites and boosts buttons under an open post, a profile's posts, following and followers, "and 34 others" in a grouped notification, the year's followers. Poll results, unread counts and limits always show. It is each account's own. Aloha Social keeps it for the person (`GET` and `PATCH /api/v1/social/counts` with `hide`), hides the numbers unless told otherwise and sends 0 for them meanwhile, so the app follows it (`ServerCounts`, `core/data`): it reads the setting of the account in use on launch, after sign-in, on each switch of account and each return to the app, and a read that fails keeps what was known. It writes only when the person moves the switch, for the account in use, which the row names where several are signed in; a change the server could not be told is kept with the account and sent on the next of those occasions, or once a network is back, and one the server refuses goes back. Any other server has no such setting: the choice stays on this device, and the numbers are hidden until it is made, as in the Apple app. Focus mode hides them on this device alone and tells no server. |
+| Show the numbers | Settings → Reading → Show the numbers hides every popularity number at once: the counts beside reply, boost, favorite and reactions, a video's views and favorites, the favorites and boosts buttons under an open post, a profile's posts, following and followers, "and 34 others" in a grouped notification, the year's followers. Poll results, unread counts and limits always show. It is each account's own. Aloha Social keeps it for the person (`GET` and `PATCH /api/v1/social/counts` with `hide`), hides the numbers unless told otherwise and sends 0 for them meanwhile, so the app follows it (`ServerCounts`, `core/data`): it reads the setting of the account in use on launch, after sign-in, on each switch of account and each return to the app, and a read that fails keeps what was known. It writes only when the person moves the switch, for the account in use, which the row names where several are signed in; a change the server could not be told is kept with the account and sent on the next of those occasions, or once a network is back, and one the server refuses goes back. Any other server has no such setting: the choice stays on this device, and the numbers are hidden until it is made, as in the Apple app. Focus mode hides them on this device alone and tells no server. |
 | Post header | Two lines instead of one: the name with its marks (bot, edited, visibility), then "age · @handle" with the handle always in full, host included. It costs about 16 dp a post; the trade is open for review. The age is "now" under a minute and for a post dated ahead of the phone. |
 | Motion | Settings → Reading → Reduce motion, as well as the system's animation scale at 0, makes every animation jump to its end rather than cross-fade. Screens move along a shared x axis, mirrored right to left, and a back gesture shrinks the screen being left (predictive back). |
 | Reading extras | Settings → Reading adds a text size (80–150 %, on top of the system font size), "Times instead of ages" ("14:32", "3 Oct"; a tap on any age shows the full date), and "Fold boosts in a row" (off by default): three or more boosts in a row on Home become one row of cards to swipe through. |
@@ -82,7 +82,7 @@ No custom blur stacks, no reimplemented navigation bars.
 - Every role defined for light and dark, and for increased-contrast variants of
   both. Asset catalog colour sets with all four appearances; never a literal
   colour in a view.
-- The accent is a warm coral-to-amber; boost is green, favourite is amber,
+- The accent is a warm coral-to-amber; boost is green, favorite is amber,
   bookmark is violet — kept distinct at the smallest size a badge is drawn and
   distinguishable under the common colour-vision deficiencies, verified by the
   contrast test (`SemanticContrastTest`, see [12-conventions-quality.md](12-conventions-quality.md)).
@@ -129,7 +129,7 @@ quite theirs.
 
 `onAccent` follows the same rule, measured against the *adjusted* colour, and
 prefers the server's `color-text` only where that passes too. Boost green,
-favourite amber and bookmark violet never move: they carry meaning.
+favorite amber and bookmark violet never move: they carry meaning.
 
 The **app icon** is still a choice (`AlohaIconVariant`), because an icon is
 about finding the app on a crowded Home Screen rather than about the server.
@@ -199,8 +199,8 @@ Rules:
   Share, Copy Link, Open in Browser, Translate, Report, Mute Conversation, and
   (own posts) Edit, Delete, Delete & Redraft, Pin.
 - **Swipe actions** are configurable: leading pair and trailing pair, each
-  chosen from reply / boost / favourite / bookmark / share / none. Both are
-  none until chosen: a boost or a favourite shows to everyone, and a sideways
+  chosen from reply / boost / favorite / bookmark / share / none. Both are
+  none until chosen: a boost or a favorite shows to everyone, and a sideways
   drag by mistake should not make one. With no swipe on posts, a sideways
   swipe moves between Home's feeds.
 
@@ -252,7 +252,7 @@ hit-testing and to put a container in the accessibility tree that VoiceOver must
 then be driven through. The `⌘` shortcuts work everywhere.
 
 `J`/`K` move a focus ring through the posts and scroll it into view; `L` or `F`
-likes the one in focus, `B` boosts it, `R` replies, `O` or `Return` opens it;
+favorites the one in focus, `B` boosts it, `R` replies, `O` or `Return` opens it;
 `?` shows the list of them. `⌘N`, `⌘F` and `⌘⏎` work anywhere. The list is
 generated from one table, so a shortcut cannot be documented without existing or
 exist undocumented.
@@ -278,7 +278,7 @@ exist undocumented.
   (read from source, `StreamThreads::getDescendants`; `thread_sort` checked
   live) Nextcloud Social orders the replies by the reader's Bluesky thread
   setting; where that is not the oldest first, a line above the replies
-  says so ("Newest replies first", "Most-liked replies first", "Replies in
+  says so ("Newest replies first", "Most favorited replies first", "Replies in
   random order"). Lines are keyed by post id, so a `random` order that changes
   on a refresh moves no reply's identity.
 - The focused status scrolls to a stable position on open, with ancestors
@@ -287,7 +287,7 @@ exist undocumented.
   behind "Show N more replies".
 - Edit history (`/history`) is available from the status's menu when
   `edited_at` is non-nil, shown as a diff between versions.
-- Favourited-by / boosted-by / quotes / reactions lists are pushed views.
+- Favorited-by / boosted-by / quotes / reactions lists are pushed views.
 
 ## 5. Profile
 
@@ -353,12 +353,12 @@ exist undocumented.
 
 - Prefers `GET /api/v2/notifications` (grouped) where
   `capabilities.groupedNotifications`; falls back to v1.
-- Groups render as one row: "Alice, Bob and 34 others favourited your post",
+- Groups render as one row: "Alice, Bob and 34 others favorited your post",
   with a stacked avatar row. Tapping the count opens
   `/api/v2/notifications/{group_key}/accounts`.
 - Mentions never group. Polls, edits and moderation decisions never group.
-- Filter chips across the top: All · Mentions · Boosts · Favourites · Follows ·
-  Polls · Updates. Backed by `types`/`exclude_types`. Each choice keeps its
+- Filter chips across the top: All · Mentions · Favorites · Boosts · Follows ·
+  Polls · Edits. Backed by `types`/`exclude_types`. Each choice keeps its
   list as last loaded, so turning back to it shows it at once while it
   refreshes; after the whole list loads, each chip's kind is fetched once in
   the background, so even a first tap shows its list without waiting.
@@ -455,7 +455,7 @@ conversation off the list and leaves the messages alone on both sides — a late
 message brings it back — which the row says, because "delete" reads stronger
 than what it does.
 
-## 8. Lists, hashtags, bookmarks, favourites, conversations
+## 8. Lists, hashtags, bookmarks, favorites, conversations
 
 - **Lists**: CRUD, membership management, per-list `replies_policy` and
   `exclusive` where supported. A list's timeline is
@@ -468,7 +468,7 @@ than what it does.
 - **Tag groups**: a local-only feature — several hashtags viewed as one
   timeline, merged client-side from parallel requests, deduplicated by status
   id, ordered by `created_at`.
-- **Bookmarks** and **Favourites**: plain timelines.
+- **Bookmarks** and **Favorites**: plain timelines.
 - **Conversations** (`/api/v1/conversations`): a chat-shaped view of direct
   messages, one row per conversation with the last message and unread state;
   opening it shows the thread and a reply field pre-filled with the
@@ -512,7 +512,7 @@ The numbers are only held back on this device: no account's own setting changes.
   cached content immediately. An expiry kept as it is, run out or not, is not
   sent at all, for the same reason; and a filter that blurs keeps blurring when
   it is edited, though only such a filter is offered blurring.
-- **Sound & touch** — a tick on a like, a breath of air on a post, a two-note
+- **Sound & touch** — a tick on a favorite, a breath of air on a post, a two-note
   chime for a direct message, and a tap in the hand. Device-local, never sent to
   the server. Sound is off until it is turned on; touch follows Reduce Motion.
 - **Moderation** — the moderator's screens, where the account's role on its
