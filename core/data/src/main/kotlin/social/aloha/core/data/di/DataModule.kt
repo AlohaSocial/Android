@@ -3,6 +3,7 @@
 
 package social.aloha.core.data.di
 
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -15,6 +16,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import social.aloha.core.data.AccountRemovalListener
 import social.aloha.core.data.TokenRenewalListener
+import social.aloha.core.data.directory.ServerDirectory
+import social.aloha.core.data.directory.SignedServerDirectory
 import social.aloha.core.html.RichTextCache
 
 /** A scope that lives as long as the process, for state shared across screens. */
@@ -46,4 +49,7 @@ internal interface DataBindings {
     /** Whoever holds a copy of an account's token joins this set, to hear of the token that replaced it. */
     @Multibinds
     fun renewalListeners(): Set<TokenRenewalListener>
+
+    @Binds
+    fun serverDirectory(directory: SignedServerDirectory): ServerDirectory
 }

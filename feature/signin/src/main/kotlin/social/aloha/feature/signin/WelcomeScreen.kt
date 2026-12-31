@@ -83,7 +83,7 @@ internal fun WelcomeScreen(onAddAccount: () -> Unit, onFindServer: () -> Unit, m
                 Button(onClick = onAddAccount, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.welcome_add_account))
                 }
-                TextButton(onClick = onFindServer) { Text(stringResource(R.string.welcome_find_server)) }
+                TextButton(onClick = onFindServer) { Text(stringResource(R.string.directory_find)) }
                 Text(
                     stringResource(R.string.welcome_footnote),
                     style = MaterialTheme.typography.bodySmall,

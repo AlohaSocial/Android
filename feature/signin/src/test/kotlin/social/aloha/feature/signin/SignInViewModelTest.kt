@@ -37,6 +37,7 @@ import social.aloha.core.data.AccountRepository
 import social.aloha.core.data.ClientFactory
 import social.aloha.core.data.OAuthCallbackInbox
 import social.aloha.core.data.ServerFinder
+import social.aloha.core.data.ServerLookup
 import social.aloha.core.data.SignInCoordinator
 import social.aloha.core.data.SignInProblem
 import social.aloha.core.database.AccountsDatabase
@@ -77,21 +78,23 @@ class SignInViewModelTest {
         scope,
     )
     private val inbox = OAuthCallbackInbox()
+    private lateinit var finder: ServerFinder
     private lateinit var viewModel: SignInViewModel
 
     @Before
     fun create() {
         val http = OkHttpClient()
         val limiter = RateLimiter(nowMillis = Clock.systemUTC()::millis)
+        finder = ServerFinder(
+            ServerProbe(http, limiter, Dispatchers.IO),
+            UserTrustStore(File.createTempFile("trust", ".p12").apply { delete() }),
+            ClientCertificateAliases(File.createTempFile("aliases", ".properties").apply { delete() }),
+            cleartextAllowed = true,
+            ioDispatcher = Dispatchers.IO,
+        )
         viewModel = main.keep(
             SignInViewModel(
-                finder = ServerFinder(
-                    ServerProbe(http, limiter, Dispatchers.IO),
-                    UserTrustStore(File.createTempFile("trust", ".p12").apply { delete() }),
-                    ClientCertificateAliases(File.createTempFile("aliases", ".properties").apply { delete() }),
-                    cleartextAllowed = true,
-                    ioDispatcher = Dispatchers.IO,
-                ),
+                finder = finder,
                 coordinator = SignInCoordinator(
                     accounts,
                     vault,
@@ -186,6 +189,24 @@ class SignInViewModelTest {
             val account = withTimeout(15.seconds) { accounts.activeAccount.filterNotNull().first() }
             assertEquals(mock.origin.host, account.host)
         }
+
+    @Test
+    fun `a server chosen in the directory goes straight on to its sign-up page`() = runBlocking<Unit> {
+        val signup = mock.origin.resolve("/index.php/apps/social/signup").toString()
+        mock.pin(
+            "GET",
+            "/api/v2/instance",
+            200,
+            """{"domain":"nextcloud.local","registrations":{"enabled":true,"url":"$signup"}}""",
+        )
+        val chosen = (finder.find(mock.origin.toString()) as ServerLookup.Found).server
+        viewModel.onCreateAccountAt(chosen)
+        val opened = withTimeout(15.seconds) { viewModel.pendingBrowserUrl.filterNotNull().first() }.toHttpUrl()
+        assertEquals("/index.php/apps/social/signup", opened.encodedPath)
+        assertTrue(checkNotNull(opened.queryParameter("return")).contains("/oauth/authorize"))
+        assertEquals(SignInStep.WaitingForBrowser, awaitStep { it == SignInStep.WaitingForBrowser })
+        assertEquals(mock.origin.host, viewModel.uiState.value.server)
+    }
 
     @Test
     fun `a closed sign-up offers no account to create, even where it names a page`() = runBlocking<Unit> {

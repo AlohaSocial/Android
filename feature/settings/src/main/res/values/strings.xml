@@ -89,7 +89,7 @@
     <!-- Privacy statement, first paragraph -->
     <string name="privacy_nothing">Aloha Social collects nothing about you and sends nothing to its developers: no analytics, no crash reports, no advertising.</string>
     <!-- Privacy statement, second paragraph -->
-    <string name="privacy_servers">It talks to the servers you sign in to, and loads the photos, videos and link previews their posts point at from where they are kept. Your sign-in stays on this device, encrypted.</string>
+    <string name="privacy_servers">It talks to the servers you sign in to, and loads the photos, videos and link previews their posts point at from where they are kept. When you open the list of the Aloha Directory to find a server, it fetches that list, without saying who you are. Your sign-in stays on this device, encrypted.</string>
     <!-- Privacy statement, third paragraph -->
     <string name="privacy_notifications">Notifications come through the push app you choose, which learns that a notification is waiting but not what it says, or from asking your server now and then. Translate sends a post’s text to your server, which hands it to its translation service; where this device translates, the text stays on it.</string>
     <!-- Privacy statement, paragraph on Android's own backup, which the person turns on or off in Android's settings -->

@@ -18,7 +18,7 @@ How the Android app is put together: its modules and the rules between them, the
 | `:core:network` | OkHttp and kotlinx.serialization: `ApiClient`, the endpoint objects, DTOs, server probing, OAuth, TLS trust |
 | `:core:database` | The three Room databases; see [04-data-model.md](04-data-model.md) |
 | `:core:datastore` | DataStore preferences, the per-account settings file and the encrypted `TokenVault` |
-| `:core:data` | Repositories over network, database and datastore: accounts, sign-in, timelines, compose and the outbox, notifications, moderation, the Nextcloud connection |
+| `:core:data` | Repositories over network, database and datastore: accounts, sign-in, timelines, compose and the outbox, notifications, moderation, the Nextcloud connection, the signed lists of the Aloha Directory |
 | `:core:sync` | WorkManager workers, polling (`SyncEngine`), push, raised notifications, upload notifications |
 | `:core:media` | Coil image loading, the shared Media3 player session service, the source ladder (`LadderPlayback`) and the shorts' preloading player (`ShortsPlayback`) |
 | `:core:designsystem` | Theme, colours, type, `@AlohaPreviews`, the QR code (`QrCode`) |

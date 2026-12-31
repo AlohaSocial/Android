@@ -53,29 +53,73 @@ public fun SignInEntry(
     val terms: TermsViewModel = hiltViewModel()
     val accepted by terms.accepted.collectAsStateWithLifecycle()
     val activity = LocalActivity.current
-    val context = LocalContext.current
     // Back from the server's address returns to the welcome
     var welcomed by rememberSaveable { mutableStateOf(!welcome) }
     BackHandler(enabled = welcome && welcomed) { welcomed = false }
+    var finding by rememberSaveable { mutableStateOf(false) }
     when (accepted) {
         null -> Unit
 
         false -> TermsScreen(onAccept = terms::accept, onDecline = { activity?.finish() }, modifier = modifier)
 
-        true -> if (welcomed) {
-            SignInRoute(modifier, onCancel)
-        } else {
-            WelcomeScreen(
+        true -> when {
+            finding -> DirectoryRoute(
+                onBack = { finding = false },
+                onSignIn = {
+                    welcomed = true
+                    finding = false
+                },
+                modifier = modifier,
+            )
+
+            welcomed -> SignInRoute(modifier, onCancel, onFindServer = { finding = true })
+
+            else -> WelcomeScreen(
                 onAddAccount = { welcomed = true },
-                onFindServer = { openInBrowser(context, FIND_SERVER) },
+                onFindServer = { finding = true },
                 modifier = modifier,
             )
         }
     }
 }
 
+/** The list of the Aloha Directory; [onSignIn] shows the sign-in, which goes on with what was chosen here. */
 @Composable
-private fun SignInRoute(modifier: Modifier, onCancel: (() -> Unit)?) {
+private fun DirectoryRoute(onBack: () -> Unit, onSignIn: () -> Unit, modifier: Modifier) {
+    BackHandler(onBack = onBack)
+    val viewModel: DirectoryViewModel = hiltViewModel()
+    val signIn: SignInViewModel = hiltViewModel()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val back by rememberUpdatedState(onBack)
+    val toSignIn by rememberUpdatedState(onSignIn)
+    LaunchedEffect(viewModel) { viewModel.onShown() }
+    val exits = remember(viewModel, signIn, context) {
+        DirectoryExits(
+            onBack = { back() },
+            onPage = { openInBrowser(context, it) },
+            onEnterAddress = {
+                signIn.onOtherServer()
+                toSignIn()
+            },
+            onSignIn = { domain ->
+                signIn.onServerChange(domain)
+                signIn.onContinue()
+                toSignIn()
+            },
+            onCreateAccount = {
+                viewModel.chosen?.let {
+                    signIn.onCreateAccountAt(it)
+                    toSignIn()
+                }
+            },
+        )
+    }
+    DirectoryScreen(state, viewModel, exits, modifier)
+}
+
+@Composable
+private fun SignInRoute(modifier: Modifier, onCancel: (() -> Unit)?, onFindServer: () -> Unit) {
     val viewModel: SignInViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val browserUrl by viewModel.pendingBrowserUrl.collectAsStateWithLifecycle()
@@ -114,7 +158,7 @@ private fun SignInRoute(modifier: Modifier, onCancel: (() -> Unit)?) {
             }
         }
     }
-    SignInScreen(state, actions, modifier, onCancel)
+    SignInScreen(state, actions, onFindServer, modifier, onCancel)
 }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
@@ -135,9 +179,6 @@ private fun openInBrowser(context: Context, url: String) {
         context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }
-
-/** The Aloha Directory: servers running Aloha Social that take new accounts, each looked at by its curators. */
-private const val FIND_SERVER = "https://directory.aloha.social"
 
 /** The web-server rules that ship with Aloha Social, with notes on proxies and the Authorization header. */
 private const val WEB_SERVER_RULES = "https://github.com/AlohaSocial/social/tree/master/contrib/webserver"

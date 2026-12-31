@@ -186,7 +186,7 @@ class SignInScreenshotTest {
         compose.setContent {
             // Robolectric does not apply the locale's direction to Compose by itself
             CompositionLocalProvider(LocalLayoutDirection provides direction) {
-                AlohaTheme(ThemeSettings(mode = mode)) { SignInScreen(state, NoActions) }
+                AlohaTheme(ThemeSettings(mode = mode)) { SignInScreen(state, NoActions, onFindServer = {}) }
             }
         }
         compose.onRoot().checkAccessibility()

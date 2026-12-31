@@ -92,13 +92,17 @@ private fun SignUpOffer(signUp: SignUp, actions: SignInActions) {
         Text(stringResource(R.string.signin_create_account))
     }
     if (signUp.approvalRequired) {
-        Text(
-            stringResource(
-                if (signUp.continuesSignIn) R.string.signin_approval_then_email else R.string.signin_approval,
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        ApprovalNote(signUp)
     }
+}
+
+/** What follows the sign-up where an administrator approves new accounts. */
+@Composable
+internal fun ApprovalNote(signUp: SignUp) {
+    Text(
+        stringResource(if (signUp.continuesSignIn) R.string.signin_approval_then_email else R.string.signin_approval),
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 /** Who the server is: its name and domain, its software where its name does not say it, how many, what languages. */

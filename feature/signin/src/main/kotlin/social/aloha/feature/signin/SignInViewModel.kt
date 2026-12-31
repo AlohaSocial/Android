@@ -107,6 +107,16 @@ internal class SignInViewModel @Inject constructor(
         browser.value = invite
     }
 
+    /** Creates an account on [server], chosen in the directory: its card shows, and its sign-up page opens. */
+    fun onCreateAccountAt(server: DiscoveredServer) {
+        previewing?.cancel()
+        savedState[SERVER] = server.host
+        discovered = server
+        state.update { it.copy(server = server.host, preview = null, clientCertificate = null) }
+        show(SignInStep.Instance(server.toCard()))
+        onSignIn(newAccount = true)
+    }
+
     /** A card for the server being typed: loading at once for anything that can be an address, then what it says. */
     private fun preview(text: String) {
         previewing?.cancel()

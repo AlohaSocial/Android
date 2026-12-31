@@ -131,8 +131,6 @@
     <string name="welcome_nextcloud">Aloha Social puts such a server into a Nextcloud. If yours has it, you sign in with your Nextcloud account; if it has not, its administrator can add it.</string>
     <!-- Welcome screen: the button that starts adding the first account -->
     <string name="welcome_add_account">Add your account</string>
-    <!-- Welcome screen: link to a list of servers that take new accounts -->
-    <string name="welcome_find_server">No account yet? Find a server</string>
     <!-- Welcome screen footnote: the servers the app works with -->
     <string name="welcome_footnote">Works with Aloha Social, Mastodon, and anything else that speaks the Mastodon API.</string>
     <!-- Card under the server field while the server typed is looked up; %1$s is its address -->
@@ -145,4 +143,78 @@
     <string name="signin_invite_use">Open the invite</string>
     <!-- Button on that card: leaves the invite alone -->
     <string name="signin_invite_dismiss">Not now</string>
+    <!-- Welcome and sign-in screen: opens the list of servers that take new accounts; "Aloha Directory" is its name -->
+    <string name="directory_find">Find a server in the Aloha Directory</string>
+    <!-- Title of the list of servers that take new accounts: the name of the directory it comes from -->
+    <string name="directory_title">Aloha Directory</string>
+    <!-- Button that leaves the list of servers; spoken by screen readers -->
+    <string name="directory_back">Back</string>
+    <!-- Above the list of servers -->
+    <string name="directory_intro">Servers where you can create an account. Whichever you choose, you can follow people on all the others.</string>
+    <!-- Above the list of servers, when no newer list could be loaded; %1$s is the date it was made -->
+    <string name="directory_as_of">This list is from %1$s and may be out of date.</string>
+    <!-- Spoken while the list of servers loads -->
+    <string name="directory_loading">Loading the list of servers…</string>
+    <!-- In place of the list, while the directory lists no server -->
+    <string name="directory_empty">No servers are listed yet.</string>
+    <!-- Under "No servers are listed yet."; the two buttons below it do what it says -->
+    <string name="directory_empty_body">If you know a server, you can enter its address. The directory’s website says how servers get listed.</string>
+    <!-- In place of the list, when it could not be loaded or did not pass its check -->
+    <string name="directory_not_loaded">The list of servers could not be loaded.</string>
+    <!-- Under "The list of servers could not be loaded.", when the directory could not be reached -->
+    <string name="directory_offline">Check your connection and try again.</string>
+    <!-- Below the list: goes to the sign-in screen, where a server’s address is typed -->
+    <string name="directory_enter_address">Enter a server’s address</string>
+    <!-- Below the list: opens the directory’s website in the browser -->
+    <string name="directory_website">Open directory.aloha.social</string>
+    <!-- On a server of the list, and the filter that shows only such servers: people there can reach Bluesky, another network -->
+    <string name="directory_bluesky">Works with Bluesky</string>
+    <!-- On a server of the list: people there cannot reach Bluesky -->
+    <string name="directory_no_bluesky">No Bluesky</string>
+    <!-- In place of the servers, when the filter "Works with Bluesky" leaves none -->
+    <string name="directory_none_with_bluesky">None of the servers listed works with Bluesky right now.</string>
+    <!-- Marks the server at the top of the list, the one that fits best -->
+    <string name="directory_suggested">Suggested</string>
+    <!-- On a server of the list: anybody can create an account -->
+    <string name="directory_join_open">Open sign-up</string>
+    <!-- On a server of the list: its administrator approves each new account -->
+    <string name="directory_join_approval">Sign-up with approval</string>
+    <!-- On a server of the list: it takes no new accounts -->
+    <string name="directory_join_closed">Sign-up closed</string>
+    <!-- On a server of the list: the directory has not heard from it for some hours -->
+    <string name="directory_join_unavailable">Not reachable right now</string>
+    <!-- On a server of the list: room for a hundred new accounts or more -->
+    <string name="directory_places_plenty">Plenty of places</string>
+    <!-- On a server of the list: room for some dozens of new accounts -->
+    <string name="directory_places_some">Places available</string>
+    <!-- On a server of the list: room for less than twenty new accounts -->
+    <string name="directory_places_few">A few places left</string>
+    <!-- On a server of the list: no room for new accounts -->
+    <string name="directory_places_full">Full</string>
+    <!-- On a server of the list: how to join and how much room there is; %1$s is e.g. "Open sign-up", %2$s e.g. "Places available" -->
+    <string name="directory_join_and_places">%1$s · %2$s</string>
+    <!-- On a server of the list: the country it is hosted in, %1$s -->
+    <string name="directory_country">Hosted in: %1$s</string>
+    <!-- In a server’s details: the person or organization that runs it, %1$s -->
+    <string name="directory_operator">Run by %1$s</string>
+    <!-- In a server’s details: opens its terms of use in the browser -->
+    <string name="directory_terms">Terms</string>
+    <!-- In a server’s details: opens its privacy policy in the browser -->
+    <string name="directory_privacy">Privacy policy</string>
+    <!-- In a server’s details, when it is full, closed or not reachable -->
+    <string name="directory_not_joinable">You can’t create an account here right now.</string>
+    <!-- In a server’s details: chooses it for a new account -->
+    <string name="directory_choose">Choose this server</string>
+    <!-- After a server was chosen, while it is asked; announced by screen readers -->
+    <string name="directory_checking">Asking whether it still takes new accounts…</string>
+    <!-- After a server was chosen; %1$s is its address. "Create an account" and "I already have an account" follow -->
+    <string name="directory_open_now">%1$s takes new accounts.</string>
+    <!-- After a server was chosen that is full or closed by now; %1$s is its address -->
+    <string name="directory_closed_now">%1$s doesn’t take new accounts any more. Choose another server.</string>
+    <!-- After a server was chosen that did not answer; %1$s is its address -->
+    <string name="directory_no_answer">%1$s didn’t answer. Try again, or choose another server.</string>
+    <!-- After a server was chosen that takes new accounts but names no page of its own for it; %1$s is its address -->
+    <string name="directory_no_sign_up_page">%1$s takes new accounts, but names no page for it that this app can open. Look for it on the server’s website.</string>
+    <!-- After a server was chosen: signs in there instead of creating an account -->
+    <string name="directory_have_account">I already have an account</string>
 </resources>
