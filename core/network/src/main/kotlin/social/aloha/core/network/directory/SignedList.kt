@@ -28,23 +28,25 @@ internal class DirectoryKeys(val serial: Long, val keys: Map<String, ByteArray>)
  * signs `servers.json`. The signature covers the payload's exact bytes, so it is checked before they are read.
  */
 internal object SignedList {
-    /** The active keys of [file]; null when none of [roots] signed it. */
-    fun keys(file: String, roots: Map<String, ByteArray>, now: Instant): DirectoryKeys? = reading {
-        val payload = open(file, roots) ?: return null
-        val header = header(payload, "keys", now) ?: return null
-        val active = decode(KeysPayload.serializer(), payload).keys.filter { key ->
-            key.alg == ALGORITHM && key.status == "active" && key.countsAt(now)
+    /** The active keys of [file]; null when none of [roots] signed it. [kept] as for [header]. */
+    fun keys(file: String, roots: Map<String, ByteArray>, now: Instant, kept: Boolean = false): DirectoryKeys? =
+        reading {
+            val payload = open(file, roots) ?: return null
+            val header = header(payload, "keys", now, kept) ?: return null
+            val active = decode(KeysPayload.serializer(), payload).keys.filter { key ->
+                key.alg == ALGORITHM && key.status == "active" && key.countsAt(now)
+            }
+            DirectoryKeys(header.serial, active.associate { it.kid to bytes(it.publicKey) })
         }
-        DirectoryKeys(header.serial, active.associate { it.kid to bytes(it.publicKey) })
-    }
 
-    /** The servers of [file]; null when none of [keys] signed it. */
-    fun servers(file: String, keys: Map<String, ByteArray>, now: Instant): DirectoryList? = reading {
-        val payload = open(file, keys) ?: return null
-        val header = header(payload, "servers", now) ?: return null
-        val entries = decode(ServersPayload.serializer(), payload).entries
-        DirectoryList(header.serial, Instant.parse(header.issuedAt), entries.mapNotNull(::server))
-    }
+    /** The servers of [file]; null when none of [keys] signed it. [kept] as for [header]. */
+    fun servers(file: String, keys: Map<String, ByteArray>, now: Instant, kept: Boolean = false): DirectoryList? =
+        reading {
+            val payload = open(file, keys) ?: return null
+            val header = header(payload, "servers", now, kept) ?: return null
+            val entries = decode(ServersPayload.serializer(), payload).entries
+            DirectoryList(header.serial, Instant.parse(header.issuedAt), entries.mapNotNull(::server))
+        }
 
     /** One entry this version cannot read is left out, and hides none of the others. */
     private fun server(entry: JsonElement): DirectoryServer? = reading {
@@ -64,9 +66,13 @@ internal object SignedList {
         }
     }
 
-    private fun header(payload: ByteArray, list: String, now: Instant): Header? =
+    /**
+     * Null for another list, or one from the future. The date of a [kept] file was judged when it was accepted: a
+     * clock set back since does not drop it, and with it the serial that keeps older lists out.
+     */
+    private fun header(payload: ByteArray, list: String, now: Instant, kept: Boolean): Header? =
         decode(Header.serializer(), payload).takeIf {
-            it.list == list && it.version == 1 && Instant.parse(it.issuedAt) <= now + CLOCK_SKEW
+            it.list == list && it.version == 1 && (kept || Instant.parse(it.issuedAt) <= now + CLOCK_SKEW)
         }
 
     private fun <T> decode(serializer: KSerializer<T>, payload: ByteArray): T =

@@ -244,6 +244,24 @@ class ServerDirectoryTest {
     }
 
     @Test
+    fun `a clock set back brings back neither a revoked key nor an older list`() = runTest {
+        keys = "keysRotated"
+        servers = "serversRotated"
+        assertEquals(6L, directory().servers()?.serial)
+        val before = NOW - Duration.ofDays(400)
+        keys = "gone"
+        servers = "gone"
+        assertEquals(6L, directory(before).servers()?.serial)
+        keys = "keys"
+        servers = "serversForged"
+        assertEquals(6L, directory(before).servers()?.serial)
+        assertEquals(6L, directory().servers()?.serial)
+        // nothing kept: a list from the future is refused as before
+        File(folder, "kept/directory.json").delete()
+        assertNull(directory(before).servers())
+    }
+
+    @Test
     fun `the directory's own lists verify with the root key the app has`() = runTest {
         keys = "directory/live-keys"
         servers = "directory/live-servers"

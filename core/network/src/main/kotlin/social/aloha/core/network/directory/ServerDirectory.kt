@@ -60,11 +60,11 @@ public class ServerDirectory(
 
     private suspend fun refresh(kept: Kept): Pair<DirectoryList?, Kept> {
         val now = clock.instant()
-        val (keys, keysFile) = newest(kept.keys, fetch("keys.json"), { it.serial }) {
-            SignedList.keys(it, roots, now)
+        val (keys, keysFile) = newest(kept.keys, fetch("keys.json"), { it.serial }) { file, isKept ->
+            SignedList.keys(file, roots, now, isKept)
         } ?: return null to Kept()
-        val servers = newest(kept.servers, fetch("servers.json"), { it.serial }) {
-            SignedList.servers(it, keys.keys, now)
+        val servers = newest(kept.servers, fetch("servers.json"), { it.serial }) { file, isKept ->
+            SignedList.servers(file, keys.keys, now, isKept)
         }
         return servers?.first to Kept(keysFile, servers?.second)
     }
@@ -74,10 +74,10 @@ public class ServerDirectory(
         kept: String?,
         fetched: String?,
         serial: (T) -> Long,
-        verify: (String) -> T?,
+        verify: (file: String, isKept: Boolean) -> T?,
     ): Pair<T, String>? {
-        val held = kept?.let { text -> verify(text)?.let { it to text } }
-        val fresh = fetched?.let { text -> verify(text)?.let { it to text } }
+        val held = kept?.let { text -> verify(text, true)?.let { it to text } }
+        val fresh = fetched?.let { text -> verify(text, false)?.let { it to text } }
         if (fetched != null && fresh == null) Timber.tag(LogArea.Network.name).w("Directory list refused")
         return when {
             fresh == null -> held
