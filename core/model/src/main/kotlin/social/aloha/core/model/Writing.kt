@@ -9,10 +9,10 @@ package social.aloha.core.model
  * @param numberThreads each part of a thread ends in its number, `1/3`, counted in its length.
  * @param visibility posts start out with it instead of the server's default; null for the server's.
  * @param language posts start out in it instead of the server's default; null for the server's.
- * @param quoteUnlistedNoted the writer was told, once, what quoting a quiet public post does.
+ * @param quoteUnlistedNoted the writer was told, once, what quoting an unlisted post does.
  * @param askBeforeFollowersQuote quoting someone else's followers-only post asks first.
  * @param replyPrefix when a reply's inherited content warning starts with `re: `.
- * @param quietReplies a reply to a public post starts out quiet public.
+ * @param quietReplies a reply to a public post starts out unlisted, instead of public as the post it answers.
  * @param postAtBottom the Post button sits beside the count above the keyboard, not in the top bar.
  */
 public data class Writing(
@@ -24,7 +24,7 @@ public data class Writing(
     val quoteUnlistedNoted: Boolean = false,
     val askBeforeFollowersQuote: Boolean = true,
     val replyPrefix: ReplyPrefix = ReplyPrefix.Always,
-    val quietReplies: Boolean = true,
+    val quietReplies: Boolean = false,
     val postAtBottom: Boolean = false,
 ) {
     public companion object {

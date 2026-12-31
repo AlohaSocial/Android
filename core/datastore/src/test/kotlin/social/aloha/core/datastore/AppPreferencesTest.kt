@@ -5,6 +5,7 @@ package social.aloha.core.datastore
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -13,8 +14,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import social.aloha.core.model.SwipeAction
+import social.aloha.core.model.Writing
 
 class AppPreferencesTest {
     private class Memory(initial: Preferences) : DataStore<Preferences> {
@@ -23,6 +28,22 @@ class AppPreferencesTest {
 
         override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
             transform(state.value).also { state.value = it }
+    }
+
+    @Test
+    fun `replies to public posts are public until the writer chooses otherwise, and a stored choice stays`() = runTest {
+        val key = booleanPreferencesKey("quiet_public_replies")
+        val store = Memory(emptyPreferences())
+        val preferences = AppPreferences(store)
+        assertFalse(preferences.writing.first().quietReplies)
+        // another setting saved leaves this one unchosen
+        preferences.setWriting(Writing(numberThreads = true))
+        assertNull(store.data.first()[key])
+        preferences.setWriting(Writing(quietReplies = true))
+        assertTrue(preferences.writing.first().quietReplies)
+        preferences.setWriting(Writing(quietReplies = false))
+        assertEquals(false, store.data.first()[key])
+        assertTrue(AppPreferences(Memory(mutablePreferencesOf(key to true))).writing.first().quietReplies)
     }
 
     @Test

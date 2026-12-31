@@ -108,7 +108,10 @@ choose is worse than saying so.
 
 - Visibility: Public · Unlisted · Followers only · Direct. Default from
   `preferences["posting:default:visibility"]`. A reply **cannot be less
-  restrictive than the post it replies to**; the picker clamps and says why.
+  restrictive than the post it replies to**; the picker clamps and says why. A
+  reply to a public post starts out public like it, or narrower where the
+  writer's own default is; *Unlisted replies to public posts* in Writing, off
+  until chosen, starts those unlisted.
 - Direct replies lock to Direct and show the participant list.
 - Content warning: a toggle that reveals the `spoiler_text` field; a setting
   makes it always visible. `sensitive` is set automatically when a CW is present

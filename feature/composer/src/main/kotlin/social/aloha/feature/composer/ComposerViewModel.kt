@@ -635,7 +635,7 @@ private fun ComposerUiState.withDefaults(preferences: Preferences?, writing: Wri
 )
 
 /**
- * A reply's start: in the language of the post it answers, its [warning] open, and quiet public in answer to a
+ * A reply's start: in the language of the post it answers, its [warning] open, and unlisted in answer to a
  * public post where the writer chose so and nothing narrower was chosen already.
  */
 internal fun ComposerUiState.answering(status: Status, writing: Writing, warning: String = ""): ComposerUiState = copy(

@@ -25,13 +25,13 @@ class ReplyStartTest {
     }
 
     @Test
-    fun `a reply to a public post starts quiet public, in the language of the post`() {
+    fun `a reply to a public post is public too, and unlisted for a writer who chose so`() {
         val public = StatusSamples.post().copy(visibility = Visibility.Public, language = "haw")
         val answered = ComposerUiState(visibility = Visibility.Public, language = "en").answering(public, Writing())
-        assertEquals(Visibility.Unlisted, answered.visibility)
+        assertEquals(Visibility.Public, answered.visibility)
         assertEquals("haw", answered.language)
-        val loud = ComposerUiState(visibility = Visibility.Public).answering(public, Writing(quietReplies = false))
-        assertEquals(Visibility.Public, loud.visibility)
+        val unlisted = ComposerUiState(visibility = Visibility.Public).answering(public, Writing(quietReplies = true))
+        assertEquals(Visibility.Unlisted, unlisted.visibility)
         // a narrower choice already made stays
         val private = ComposerUiState(visibility = Visibility.Private).answering(public, Writing())
         assertEquals(Visibility.Private, private.visibility)

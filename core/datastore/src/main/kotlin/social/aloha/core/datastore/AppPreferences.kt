@@ -132,7 +132,7 @@ public class AppPreferences(private val store: DataStore<Preferences>) {
             quoteUnlistedNoted = it[QUOTE_UNLISTED_NOTED] ?: false,
             askBeforeFollowersQuote = it[ASK_FOLLOWERS_QUOTE] ?: true,
             replyPrefix = choice(it[REPLY_PREFIX], ReplyPrefix.Always),
-            quietReplies = it[QUIET_REPLIES] ?: true,
+            quietReplies = it[QUIET_REPLIES] ?: false,
             postAtBottom = it[POST_AT_BOTTOM] ?: false,
         )
     }
@@ -147,7 +147,8 @@ public class AppPreferences(private val store: DataStore<Preferences>) {
             it[QUOTE_UNLISTED_NOTED] = writing.quoteUnlistedNoted
             it[ASK_FOLLOWERS_QUOTE] = writing.askBeforeFollowersQuote
             it[REPLY_PREFIX] = writing.replyPrefix.name
-            it[QUIET_REPLIES] = writing.quietReplies
+            // stored only once chosen, not along with another setting
+            if ((it[QUIET_REPLIES] ?: false) != writing.quietReplies) it[QUIET_REPLIES] = writing.quietReplies
             it[POST_AT_BOTTOM] = writing.postAtBottom
         }
     }
