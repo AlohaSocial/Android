@@ -31,6 +31,7 @@ import social.aloha.tv.home.HomeUiState
 import social.aloha.tv.signin.TvSignInProblem
 import social.aloha.tv.signin.TvSignInScreen
 import social.aloha.tv.signin.TvSignInState
+import social.aloha.tv.signin.TvWelcomeScreen
 import social.aloha.tv.watch.ShortsScreen
 import social.aloha.tv.watch.WatchScreen
 
@@ -53,6 +54,9 @@ class TvScreenshotTest {
         compose.onRoot().checkAccessibility()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
+
+    @Test
+    fun welcome() = capture("tv-welcome") { TvWelcomeScreen(onSignIn = {}) }
 
     @Test
     fun signInServer() = capture("tv-sign-in") { TvSignInScreen(TvSignInState.Server(), {}, {}, {}) }

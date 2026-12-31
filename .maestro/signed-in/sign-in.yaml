@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: MIT
 #
 # Signs in to the mock server (scripts/ui-flows.sh serves it at ${SERVER}) the way a person does: the
-# terms, the server address, the browser's consent page, back into the app, the home timeline.
+# first screen, the terms, the server address, the browser's consent page, back into the app, the home timeline.
 appId: social.aloha.android
 ---
 - launchApp:
     clearState: true
 - runFlow: system-ui.yaml
+- tapOn: "I have an account.*"
 - tapOn: "Agree and continue"
-- tapOn: "Add your account"
 - tapOn: "Your server"
 - inputText: ${SERVER}
 # the server's card and the keyboard push the button below the fold on a short screen

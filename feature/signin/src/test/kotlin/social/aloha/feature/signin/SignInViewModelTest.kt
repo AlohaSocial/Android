@@ -188,6 +188,36 @@ class SignInViewModelTest {
         }
 
     @Test
+    fun `an account on a server picked from the directory leads straight to its sign-up page`() = runBlocking<Unit> {
+        val signup = mock.origin.resolve("/index.php/apps/social/signup").toString()
+        mock.pin(
+            "GET",
+            "/api/v2/instance",
+            200,
+            """{"domain":"nextcloud.local","registrations":{"enabled":true,"url":"$signup"}}""",
+        )
+        viewModel.createAccount(mock.origin.toString())
+        val opened = withTimeout(15.seconds) { viewModel.pendingBrowserUrl.filterNotNull().first() }.toHttpUrl()
+        assertEquals("/index.php/apps/social/signup", opened.encodedPath)
+        awaitStep { it == SignInStep.WaitingForBrowser }
+        assertTrue(viewModel.uiState.value.creatingAccount)
+    }
+
+    @Test
+    fun `an account on a server that has closed since says so, and opens nothing`() = runBlocking<Unit> {
+        mock.pin(
+            "GET",
+            "/api/v2/instance",
+            200,
+            """{"domain":"nextcloud.local","title":"Example","registrations":{"enabled":false}}""",
+        )
+        viewModel.createAccount(mock.origin.toString())
+        val failed = awaitStep { it is SignInStep.Failed } as SignInStep.Failed
+        assertEquals(SignInFailure.SignUpClosed("Example"), failed.failure)
+        assertNull(viewModel.pendingBrowserUrl.value)
+    }
+
+    @Test
     fun `a closed sign-up offers no account to create, even where it names a page`() = runBlocking<Unit> {
         val signup = mock.origin.resolve("/index.php/apps/social/signup").toString()
         mock.pin(

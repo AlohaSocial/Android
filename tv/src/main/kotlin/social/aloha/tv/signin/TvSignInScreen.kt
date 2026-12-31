@@ -3,6 +3,7 @@
 
 package social.aloha.tv.signin
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,7 +48,14 @@ import social.aloha.tv.tap
 @Composable
 internal fun TvSignInRoute(viewModel: TvSignInViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    TvSignInScreen(state, viewModel::onServer, viewModel::onCode, viewModel::onStartOver)
+    // a sign-in under way, as after a restart, is past choosing how to start
+    var choosing by rememberSaveable { mutableStateOf(true) }
+    if (choosing && state == TvSignInState.Server()) {
+        TvWelcomeScreen(onSignIn = { choosing = false })
+    } else {
+        BackHandler(enabled = state is TvSignInState.Server) { choosing = true }
+        TvSignInScreen(state, viewModel::onServer, viewModel::onCode, viewModel::onStartOver)
+    }
 }
 
 @Composable
@@ -128,13 +136,19 @@ private fun CodeStep(state: TvSignInState.Code, onCode: (String) -> Unit, onStar
                 }
             }
         }
-        Box(
-            Modifier.size(QR_SIZE).clip(MaterialTheme.shapes.medium).background(Color.White).padding(12.dp),
-        ) {
-            QrCode(state.url, Modifier.fillMaxSize().semantics { contentDescription = described })
-        }
+        PageCode(state.url, described)
     }
     LaunchedEffect(state.url) { focus.requestFocus() }
+}
+
+/** The QR code of [url], for a phone to open. */
+@Composable
+internal fun PageCode(url: String, described: String) {
+    Box(
+        Modifier.size(QR_SIZE).clip(MaterialTheme.shapes.medium).background(Color.White).padding(12.dp),
+    ) {
+        QrCode(url, Modifier.fillMaxSize().semantics { contentDescription = described })
+    }
 }
 
 @Composable

@@ -18,9 +18,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -44,10 +46,11 @@ private val ContentWidth = 560.dp
 internal fun SignInScreen(
     state: SignInUiState,
     actions: SignInActions,
+    onFindServer: () -> Unit,
     modifier: Modifier = Modifier,
     onCancel: (() -> Unit)? = null,
 ) {
-    val title = stringResource(R.string.signin_title)
+    val title = stringResource(if (onCancel == null) R.string.signin_title_first else R.string.signin_title)
     Scaffold(
         modifier = modifier.semantics { paneTitle = title },
         topBar = {
@@ -76,19 +79,19 @@ internal fun SignInScreen(
                     .padding(AlohaSpacing.l),
                 verticalArrangement = Arrangement.spacedBy(AlohaSpacing.l),
             ) {
-                SignInStepContent(state, actions)
+                SignInStepContent(state, actions, onFindServer)
             }
         }
     }
 }
 
 @Composable
-private fun SignInStepContent(state: SignInUiState, actions: SignInActions) {
+private fun SignInStepContent(state: SignInUiState, actions: SignInActions, onFindServer: () -> Unit) {
     when (val step = state.step) {
-        is SignInStep.EnterServerWith -> ServerEntry(state, step.problem, actions)
+        is SignInStep.EnterServerWith -> ServerEntry(state, step.problem, actions, onFindServer)
         SignInStep.Probing -> StatusMessage(stringResource(R.string.signin_probing))
         is SignInStep.Instance -> InstanceCardContent(step.card, actions)
-        SignInStep.WaitingForBrowser -> WaitingForBrowser(actions)
+        SignInStep.WaitingForBrowser -> WaitingForBrowser(state, actions)
         SignInStep.Finishing -> StatusMessage(stringResource(R.string.signin_finishing))
         is SignInStep.Failed -> FailureContent(state, step.failure, actions)
         is SignInStep.UntrustedCertificate -> CertificatePrompt(step.certificate, actions)
@@ -96,7 +99,13 @@ private fun SignInStepContent(state: SignInUiState, actions: SignInActions) {
 }
 
 @Composable
-private fun ServerEntry(state: SignInUiState, problem: AddressProblem?, actions: SignInActions) {
+private fun ServerEntry(
+    state: SignInUiState,
+    problem: AddressProblem?,
+    actions: SignInActions,
+    onFindServer: () -> Unit,
+) {
+    Text(stringResource(R.string.signin_explanation), style = MaterialTheme.typography.bodyMedium)
     state.invite?.let { InviteCard(it, actions) }
     val invalid = problem != null
     val invalidText = when (problem) {
@@ -128,6 +137,9 @@ private fun ServerEntry(state: SignInUiState, problem: AddressProblem?, actions:
     state.preview?.let { PreviewCard(it) }
     Button(onClick = actions::onContinue, enabled = state.server.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.signin_continue))
+    }
+    TextButton(onClick = onFindServer, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.signin_no_account))
     }
     ManualApiAddress(state, actions)
 }

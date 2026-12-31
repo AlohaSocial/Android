@@ -22,6 +22,8 @@ internal data class SignInUiState(
     val preview: ServerPreview? = null,
     /** An invite link found on the clipboard, offered once. */
     val invite: String? = null,
+    /** The browser is out for the server's sign-up page rather than its sign-in page. */
+    val creatingAccount: Boolean = false,
 )
 
 /** The server being typed, looked up as it is typed. */
@@ -96,6 +98,9 @@ internal sealed interface SignInFailure {
 
     /** A step answered with a problem other than an untrusted certificate, which has its own step. */
     data class Problem(val problem: SignInProblem) : SignInFailure
+
+    /** An account was to be created on [server], which takes no new people. */
+    data class SignUpClosed(val server: String) : SignInFailure
 }
 
 @Immutable

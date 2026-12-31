@@ -6,8 +6,28 @@
 <resources>
     <!-- The TV app's name in the TV's app row -->
     <string name="tv_app_name">Aloha Social</string>
+    <!-- First screen: headline -->
+    <string name="tv_welcome_headline">A calmer and better social network</string>
+    <!-- First screen, under the headline: what the app is -->
+    <string name="tv_welcome_client">A client for the social web</string>
+    <!-- First screen: what a server is -->
+    <string name="tv_welcome_explanation">Your account lives on a server, and all the servers are connected: from any of them you can follow and talk to people on all the others.</string>
+    <!-- First screen, first of three choices: leads to signing in -->
+    <string name="tv_welcome_have_account">I have an account</string>
+    <!-- First screen, second of three choices: a QR code for a list of servers -->
+    <string name="tv_welcome_find">Find a server with free accounts</string>
+    <!-- First screen, third of three choices: a QR code for the documentation -->
+    <string name="tv_welcome_host">Run your own server</string>
+    <!-- Next to the QR code of the list of servers; “Aloha Directory” is a name -->
+    <string name="tv_welcome_find_scan">Scan the code with your phone to see the servers in the Aloha Directory. Create your account there, then sign in here.</string>
+    <!-- Next to the QR code of the documentation -->
+    <string name="tv_welcome_host_scan">Scan the code with your phone to read how to host Aloha Social yourself.</string>
+    <!-- Spoken description of the QR code; %1$s is the web address it holds -->
+    <string name="tv_welcome_qr_described">QR code of %1$s</string>
+    <!-- Button that goes back to the three choices -->
+    <string name="tv_welcome_back">Back</string>
     <!-- Heading of the TV's sign-in screen -->
-    <string name="tv_sign_in_title">Sign in to Aloha Social</string>
+    <string name="tv_sign_in_title">Sign in to your server</string>
     <!-- Asks for the server before signing in on the TV -->
     <string name="tv_sign_in_body">Enter the server your account is on. You’ll finish signing in on your phone.</string>
     <!-- Label of the input where the server address is entered -->
