@@ -6,6 +6,12 @@
 <resources>
     <!-- Title of the sign-in screen, where a person adds an account -->
     <string name="signin_title">Add account</string>
+    <!-- Title of the sign-in screen for the first account -->
+    <string name="signin_title_first">Sign in to your server</string>
+    <!-- Above the server field: where the login and password are typed -->
+    <string name="signin_explanation">Your server’s own page opens in the browser. You type your login and password there, never in this app, and come straight back.</string>
+    <!-- Button under the server field that leads to the servers with free accounts -->
+    <string name="signin_no_account">Don’t have an account yet?</string>
     <!-- Button that leaves adding an account, back to the accounts already signed in -->
     <string name="signin_cancel">Cancel</string>
     <!-- Label of the text field where a person types their server, e.g. cloud.example.com -->
@@ -43,6 +49,8 @@
     <string name="signin_waiting">Waiting for your server…</string>
     <!-- Explanation while the browser is open for signing in -->
     <string name="signin_waiting_detail">Finish in the browser and you’ll come straight back here.</string>
+    <!-- Explanation while the browser is open for creating an account -->
+    <string name="signin_waiting_new_account">Create your account in the browser and you’ll come straight back here. If the server has to approve it first, sign in here once it is ready.</string>
     <!-- Button that opens the browser again when a person closed it too early -->
     <string name="signin_open_browser_again">Open the browser again</string>
     <!-- Status while the account is being set up after signing in -->
@@ -59,6 +67,8 @@
     <string name="signin_failure_server">Your server had a problem: %s</string>
     <!-- Failure: the server answered with a problem and gave no detail -->
     <string name="signin_failure_server_no_detail">Your server had a problem. Try again in a moment.</string>
+    <!-- Failure: an account was to be created on a server that takes no one; %s is the server’s name -->
+    <string name="signin_failure_sign_up_closed">%s is not taking new people right now.</string>
     <!-- Heading above the list of addresses the app tried -->
     <string name="signin_attempted">What was tried</string>
     <!-- Reason an address was tried: the server’s own OAuth discovery document named it -->
@@ -119,22 +129,94 @@
     <string name="terms_accept">Agree and continue</string>
     <!-- Button that declines the terms and leaves the app -->
     <string name="terms_decline">Decline</string>
-    <!-- Welcome screen heading: the app's name, which is not translated -->
-    <string name="welcome_title" translatable="false">Aloha Social</string>
-    <!-- Welcome screen, under the app's name: what the app is for -->
-    <string name="welcome_subtitle">Text, photos, video and shorts from across the fediverse, in one app.</string>
-    <!-- Welcome screen: heading of the short explanation of the fediverse -->
-    <string name="welcome_fediverse_title">What is the fediverse?</string>
-    <!-- Welcome screen: what the fediverse is -->
-    <string name="welcome_fediverse_body">Many independent servers, run by people and organizations, that talk to each other. Your account lives on one of them, and you follow people on any of the others.</string>
-    <!-- Welcome screen: Aloha Social, named first -->
-    <string name="welcome_nextcloud">Aloha Social puts such a server into a Nextcloud. If yours has it, you sign in with your Nextcloud account; if it has not, its administrator can add it.</string>
-    <!-- Welcome screen: the button that starts adding the first account -->
-    <string name="welcome_add_account">Add your account</string>
-    <!-- Welcome screen: link to a list of servers that take new accounts -->
-    <string name="welcome_find_server">No account yet? Find a server</string>
-    <!-- Welcome screen footnote: the servers the app works with -->
-    <string name="welcome_footnote">Works with Aloha Social, Mastodon, and anything else that speaks the Mastodon API.</string>
+    <!-- First screen: headline -->
+    <string name="welcome_headline">A calmer and better social network</string>
+    <!-- First screen, under the headline: what the app is -->
+    <string name="welcome_client">A client for the social web</string>
+    <!-- First screen: what a server is -->
+    <string name="welcome_explanation">Your account lives on a server, and all the servers are connected: from any of them you can follow and talk to people on all the others.</string>
+    <!-- First screen, first of three choices: leads to signing in -->
+    <string name="welcome_have_account">I have an account</string>
+    <!-- Under “I have an account” -->
+    <string name="welcome_have_account_detail">Sign in to your Aloha Social or Mastodon server.</string>
+    <!-- First screen, second of three choices: leads to a list of servers -->
+    <string name="welcome_find">Find a server with free accounts</string>
+    <!-- Under “Find a server with free accounts” -->
+    <string name="welcome_find_detail">No account yet? See who offers one, and pick a server you like.</string>
+    <!-- First screen, third of three choices: opens the documentation in the browser -->
+    <string name="welcome_host">Run your own server</string>
+    <!-- Under “Run your own server” -->
+    <string name="welcome_host_detail">Read how to host Aloha Social yourself.</string>
+    <!-- Title of the list of servers a newcomer can join -->
+    <string name="find_title">Servers with free accounts</string>
+    <!-- Button that leaves the list of servers, or one server for the list -->
+    <string name="find_back">Back</string>
+    <!-- Above the list of servers with free accounts -->
+    <string name="find_explanation">Pick a server and create your account there. You can follow people on every other server from it, and move to another one later.</string>
+    <!-- Status while the list of servers loads; “Aloha Directory” is a name -->
+    <string name="find_loading">Asking the Aloha Directory…</string>
+    <!-- The list of servers did not load -->
+    <string name="find_failed">The Aloha Directory could not be reached.</string>
+    <!-- The list of servers is empty -->
+    <string name="find_none">The Aloha Directory lists no server with free accounts right now. Please look again later.</string>
+    <!-- Button that opens the directory’s website -->
+    <string name="find_directory">Open the Aloha Directory</string>
+    <!-- Button that opens the Mastodon project’s list of servers -->
+    <string name="find_mastodon">Find a Mastodon server</string>
+    <!-- Fact about a server: the country it stands in -->
+    <string name="find_country">Country</string>
+    <!-- Fact about a server: the languages spoken there -->
+    <string name="find_languages">Languages</string>
+    <!-- Fact about a server: the person or organization behind it -->
+    <string name="find_run_by">Run by</string>
+    <!-- One of several facts in a line about a server; %1$s is a person or organization -->
+    <string name="find_run_by_name">run by %1$s</string>
+    <!-- Who runs a server; %1$s is a person or organization, %2$s their country -->
+    <string name="find_run_by_name_country">%1$s (%2$s)</string>
+    <!-- Fact about a server: the website of who runs it -->
+    <string name="find_website">Website</string>
+    <!-- Fact about a server: an address to write to -->
+    <string name="find_contact">Contact</string>
+    <!-- In place of the contact address while the server is asked for it -->
+    <string name="find_contact_asking">Asking the server…</string>
+    <!-- In place of the contact address when the server did not answer -->
+    <string name="find_contact_silent">The server does not answer right now.</string>
+    <!-- Fact about a server: how to get a free account -->
+    <string name="find_accounts">Free accounts</string>
+    <!-- Free accounts left on a server: many -->
+    <string name="find_places_plenty">Plenty of places</string>
+    <!-- Free accounts left on a server: few -->
+    <string name="find_places_few">A few places left</string>
+    <!-- Free accounts left on a server: how many is not known -->
+    <string name="find_places">Places free</string>
+    <!-- One of several facts about getting an account on a server -->
+    <string name="find_needs_approval">the moderators approve each new account</string>
+    <!-- One of several facts about getting an account on a server -->
+    <string name="find_needs_email">you need an email address</string>
+    <!-- Fact about a server: how old one must be -->
+    <string name="find_age">Minimum age</string>
+    <!-- Fact about a server: space per account -->
+    <string name="find_storage">Storage</string>
+    <!-- Fact about a server: how it is moderated -->
+    <string name="find_moderation">Moderation</string>
+    <!-- How many people moderate a server -->
+    <plurals name="find_moderators">
+        <item quantity="one">%d moderator</item>
+        <item quantity="other">%d moderators</item>
+    </plurals>
+    <!-- How fast a server’s moderators answer -->
+    <plurals name="find_response_hours">
+        <item quantity="one">usually answer within %d hour</item>
+        <item quantity="other">usually answer within %d hours</item>
+    </plurals>
+    <!-- Fact about a server: link to its terms of use -->
+    <string name="find_terms">Terms</string>
+    <!-- Fact about a server: link to its privacy policy -->
+    <string name="find_privacy">Privacy</string>
+    <!-- In place of “Create an account here” when the server takes no one -->
+    <string name="find_closed">This server is not taking new people right now.</string>
+    <!-- Button that opens the sign-up page of the server shown -->
+    <string name="find_create_account">Create an account here</string>
     <!-- Card under the server field while the server typed is looked up; %1$s is its address -->
     <string name="signin_preview_loading">Looking up %1$s…</string>
     <!-- On a server’s card: the languages it says it speaks; %1$s is their names, joined -->

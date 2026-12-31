@@ -87,6 +87,14 @@ internal class SignInViewModel @Inject constructor(
         look { finder.find(state.value.server) }
     }
 
+    /** Looks for [domain], a server picked from the directory, and opens its sign-up page at once. */
+    fun createAccount(domain: String) {
+        savedState[SERVER] = domain
+        previewing?.cancel()
+        state.update { it.copy(server = domain, preview = null, clientCertificate = null) }
+        look(newAccount = true) { finder.find(domain) }
+    }
+
     /** An invite link found on the clipboard, offered while no server is typed yet. */
     fun onInviteFound(url: String) {
         // offered once: put away, it stays away, a turned screen too
@@ -138,17 +146,19 @@ internal class SignInViewModel @Inject constructor(
     override fun onSignIn(newAccount: Boolean) {
         val server = discovered ?: return
         val signUp = server.toCard().signUp.takeIf { newAccount }
-        when {
-            newAccount && signUp == null -> Unit
-            signUp != null && !signUp.continuesSignIn -> browser.value = signUp.page
-            else -> start { authorize(server, signUp) }
-        }
+        if (newAccount && signUp == null) return
+        start { authorize(server, signUp) }
     }
 
     private suspend fun authorize(server: DiscoveredServer, signUp: SignUp?) {
+        if (signUp?.continuesSignIn == false) {
+            browser.value = signUp.page
+            return
+        }
         when (val begun = coordinator.beginAuthorization(server)) {
             is Authorization.Started -> {
                 browser.value = signUp?.let { signUpUrl(it.page, begun.url, inviteFor(it.page)) } ?: begun.url
+                state.update { it.copy(creatingAccount = signUp != null) }
                 show(SignInStep.WaitingForBrowser)
             }
 
@@ -206,13 +216,19 @@ internal class SignInViewModel @Inject constructor(
         work = viewModelScope.launch { block() }
     }
 
-    private fun look(lookup: suspend () -> ServerLookup) {
+    private fun look(newAccount: Boolean = false, lookup: suspend () -> ServerLookup) {
         show(SignInStep.Probing)
         start {
             when (val found = lookup()) {
                 is ServerLookup.Found -> {
                     discovered = found.server
-                    show(SignInStep.Instance(found.server.toCard()))
+                    val card = found.server.toCard()
+                    if (newAccount && card.signUp == null) {
+                        show(SignInStep.Failed(SignInFailure.SignUpClosed(card.title)))
+                    } else {
+                        show(SignInStep.Instance(card))
+                        if (newAccount) authorize(found.server, card.signUp)
+                    }
                 }
 
                 is ServerLookup.NothingAnswered -> show(SignInStep.Failed(SignInFailure.NothingAnswered(found.tried)))
